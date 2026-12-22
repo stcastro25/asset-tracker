@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#006E9E">
+<title>MAIR Biomed</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MAIR Biomed">
+<style>
+:root{--brand:#006E9E;--ink:#14212b;--mute:#5b6b78;--line:#e3e8ec;--bg:#f5f7f9;--side:232px;--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+nav{width:var(--side);flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font-weight:700;font-size:16px}
+.brand img{width:30px;height:30px;border-radius:8px}
+.it{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;text-align:left;font-weight:500}
+.it:hover{background:#eef3f6}.it.on{background:#e3f0f6;color:var(--brand);font-weight:600}
+.it svg{width:20px;height:20px;flex:none}
+.it .dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:#1f9d55;opacity:0}.it.open .dot{opacity:1}
+#items{display:contents}.sp{flex:1}.foot{font-size:12px;color:var(--mute);padding:8px 10px}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:15px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;font-size:13px;color:var(--mute)}.ib:hover{background:#eef3f6;color:var(--ink)}
+.ib svg{width:17px;height:17px}
+#stage{flex:1;position:relative;min-height:0}
+#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}#stage iframe.on{display:block}
+#home{position:absolute;inset:0;overflow:auto;padding:28px}
+#home h2{margin:0 0 4px;font-size:24px}#home p.sub{margin:0 0 22px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;max-width:1000px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:8px;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 6px 20px rgba(0,40,70,.08);transform:translateY(-1px)}
+.card .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;color:#fff}.card .ic svg{width:22px;height:22px}
+.card b{font-size:16px}.card span{color:var(--mute);font-size:13.5px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
+@media(max-width:760px){
+ body{flex-direction:column-reverse}
+ nav{width:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:4px 4px calc(4px + var(--sb));gap:0;justify-content:space-around}
+ .brand,.sp,.foot{display:none}
+ .it{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 2px;justify-content:center;text-align:center;width:auto;flex:1;min-width:0}
+ .it .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.it .dot{display:none}
+ header{height:44px}.ib .t{display:none}#home{padding:18px}
+}
+</style></head>
+<body>
+<nav id="nav" aria-label="Apps">
+  <div class="brand"><img src="/assets/icon-192.png" alt="">MAIR Biomed</div>
+  <button class="it" data-app="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">All apps</span></button>
+  <div id="items"></div>
+  <div class="sp"></div>
+  <div class="foot">Sign in once — all apps share your login.</div>
+</nav>
+<main>
+  <header><h1 id="title">All apps</h1>
+    <button class="ib" id="reload" title="Reload this app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="t">Reload</span></button>
+    <button class="ib" id="newtab" title="Open in its own tab" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg><span class="t">New tab</span></button>
+  </header>
+  <div id="stage"><div id="home"><h2>MAIR Biomed apps</h2><p class="sub">Choose an app. Apps you open stay ready in the background, so switching is instant.</p><div class="grid" id="grid"></div></div></div>
+</main>
+<script>
+{
+const APPS=[
+ {id:'assets',name:'Asset Tracker',short:'Assets',url:'/assets/',color:'#006E9E',desc:'Find, add and edit equipment, PPM due, barcode scan, labels, Excel.',
+  ic:'<path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"/>'},
+ {id:'audit',name:'Equipment Audit',short:'Audit',url:'/',color:'#2f7d4f',desc:'Verify PPM, location, file and registration for each device.',
+  ic:'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>'},
+ {id:'endorse',name:'Biomed Endorsement',short:'Endorse',url:'/endorse/',color:'#8a5a00',desc:'Tasks, progress and shift handover with the team.',
+  ic:'<path d="M8 6h11M8 12h11M8 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'},
+ {id:'hours',name:'My Hours',short:'Hours',url:'/hours/',color:'#6b4fa3',desc:'Overtime and hours tracker.',
+  ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'}];
+const $=s=>document.querySelector(s),svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+$('#items').innerHTML=APPS.map(a=>`<button class="it" data-app="${a.id}" title="${a.name}">${svg(a.ic)}<span class="lbl">${innerWidth<760?a.short:a.name}</span><i class="dot"></i></button>`).join('');
+$('#grid').innerHTML=APPS.map(a=>`<button class="card" data-app="${a.id}"><div class="ic" style="background:${a.color}">${svg(a.ic)}</div><b>${a.name}</b><span>${a.desc}</span></button>`).join('');
+const frames={};let cur='home';
+function show(id,push){
+  const a=APPS.find(x=>x.id===id);if(!a)id='home';
+  cur=id;try{localStorage.setItem('hub-last',id)}catch(e){}
+  $('#home').style.display=id==='home'?'block':'none';
+  for(const k in frames)frames[k].classList.toggle('on',k===id);
+  if(a&&!frames[id]){const f=document.createElement('iframe');f.src=a.url;f.title=a.name;f.allow='camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture';f.className='on';$('#stage').appendChild(f);frames[id]=f;}
+  document.querySelectorAll('[data-app]').forEach(b=>{b.classList.toggle('on',b.dataset.app===id);if(frames[b.dataset.app])b.classList.add('open')});
+  $('#title').textContent=a?a.name:'All apps';document.title=a?a.name+' · MAIR Biomed':'MAIR Biomed';
+  $('#reload').hidden=$('#newtab').hidden=!a;
+  if(push!==false)try{history.replaceState(null,'','#'+id)}catch(e){}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b)show(b.dataset.app);});
+$('#reload').onclick=()=>{const f=frames[cur];if(f)f.src=APPS.find(x=>x.id===cur).url;};
+$('#newtab').onclick=()=>{const a=APPS.find(x=>x.id===cur);if(a)window.open(a.url,'_blank');};
+addEventListener('keydown',e=>{if(e.altKey&&/^[0-4]$/.test(e.key)){e.preventDefault();show(e.key==='0'?'home':APPS[+e.key-1].id);}});
+let start=location.hash.slice(1);if(!start){try{start=localStorage.getItem('hub-last')||'home'}catch(e){start='home'}}
+show(start);
+}
+</script>
+</body></html>
