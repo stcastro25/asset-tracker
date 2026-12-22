@@ -8,10 +8,10 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MAIR Biomed">
 <style>
-:root{--brand:#006E9E;--ink:#14212b;--mute:#5b6b78;--line:#e3e8ec;--bg:#f5f7f9;--side:232px;--sb:env(safe-area-inset-bottom,0px)}
+:root{--brand:#006E9E;--ink:#14212b;--mute:#5b6b78;--line:#e3e8ec;--bg:#f5f7f9;--side:232px;--sb:env(safe-area-inset-bottom,0px);--bad:#b42318;--ok:#1f7a45}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}html,body{height:100%;margin:0}
 body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 nav{width:var(--side);flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:4px}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font-weight:700;font-size:16px}
 .brand img{width:30px;height:30px;border-radius:8px}
@@ -19,7 +19,9 @@ nav{width:var(--side);flex:none;background:#fff;border-right:1px solid var(--lin
 .it:hover{background:#eef3f6}.it.on{background:#e3f0f6;color:var(--brand);font-weight:600}
 .it svg{width:20px;height:20px;flex:none}
 .it .dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:#1f9d55;opacity:0}.it.open .dot{opacity:1}
-#items{display:contents}.sp{flex:1}.foot{font-size:12px;color:var(--mute);padding:8px 10px}
+#items{display:contents}.sp{flex:1}
+.me{border-top:1px solid var(--line);padding:10px 8px 2px;font-size:13px}.me b{display:block;font-size:14px}.me .r{color:var(--mute)}
+.me .row{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.lk{color:var(--brand);font-size:13px;padding:3px 4px;border-radius:6px}.lk:hover{background:#eef3f6}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line)}
 header h1{font-size:15px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -27,47 +29,92 @@ header h1{font-size:15px;margin:0;font-weight:600;flex:1;white-space:nowrap;over
 .ib svg{width:17px;height:17px}
 #stage{flex:1;position:relative;min-height:0}
 #stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}#stage iframe.on{display:block}
-#home{position:absolute;inset:0;overflow:auto;padding:28px;outline:0;-webkit-overflow-scrolling:touch}
-#home h2{margin:0 0 4px;font-size:24px}#home p.sub{margin:0 0 22px;color:var(--mute)}
+.page{position:absolute;inset:0;overflow:auto;padding:28px;outline:0;-webkit-overflow-scrolling:touch}
+.page h2{margin:0 0 4px;font-size:24px}.page p.sub{margin:0 0 22px;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;max-width:1000px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:8px;transition:box-shadow .15s,transform .15s}
-.card:hover{box-shadow:0 6px 20px rgba(0,40,70,.08);transform:translateY(-1px)}
+button.card:hover{box-shadow:0 6px 20px rgba(0,40,70,.08);transform:translateY(-1px)}
 .card .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;color:#fff}.card .ic svg{width:22px;height:22px}
 .card b{font-size:16px}.card span{color:var(--mute);font-size:13.5px}
-.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
+.acct{display:none;align-items:center;gap:4px;margin:-6px 0 12px;font-size:13px;color:var(--mute)}.acct .sp{flex:1}
+.empty{max-width:520px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+/* sign-in */
+#gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+.box{width:100%;max-width:380px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 10px 30px rgba(0,40,70,.06)}
+.box .logo{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:16px;text-align:center}.box .logo img{width:52px;height:52px;border-radius:13px}
+.box .logo b{font-size:19px}.box .logo small{color:var(--mute)}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+.in{width:100%;padding:10px 12px;border:1px solid #cfd8df;border-radius:10px;background:#fff;font-size:15px}.in:focus{outline:2px solid #9cd0e8;border-color:var(--brand)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px}
+.btn:hover{border-color:#b9c7d2}.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.pri:hover{background:#005c85}.btn:disabled{opacity:.55;cursor:default}
+.btn.wide{width:100%;margin-top:16px;padding:11px}.btn.sm{padding:5px 10px;font-size:13px}
+.msg{min-height:20px;margin-top:10px;font-size:13.5px;color:var(--bad)}.hint{font-size:12.5px;color:var(--mute);margin-top:10px}
+.spin{color:var(--mute);text-align:center}
+/* team */
+.tw{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;max-width:1000px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);background:#fafbfc;position:sticky;top:0}
+td.c,th.c{text-align:center}tr:last-child td{border-bottom:0}
+.tick{width:20px;height:20px;accent-color:var(--brand);cursor:pointer}.tick:disabled{cursor:default}
+.tag{font-size:11.5px;padding:2px 7px;border-radius:20px;background:#eef3f6;color:var(--mute)}.tag.a{background:#e3f0f6;color:var(--brand)}.tag.w{background:#fff4e5;color:#9a5b00}
+.tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;max-width:1000px}
+.note{max-width:1000px;font-size:13px;color:var(--mute);margin-top:10px}
+dialog{border:0;border-radius:16px;padding:0;max-width:440px;width:calc(100% - 32px);box-shadow:0 20px 50px rgba(0,0,0,.25)}dialog::backdrop{background:rgba(15,25,35,.45)}
+.dh{padding:18px 20px 0;font-weight:700;font-size:17px}.db{padding:6px 20px 4px}.df{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px 18px}
+.otp{font:800 24px/1.2 ui-monospace,monospace;letter-spacing:.15em;margin:8px 0}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14212b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}#toast.on{opacity:1}
 @media(max-width:760px){
  body{flex-direction:column-reverse}
  nav{width:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:4px 4px calc(4px + var(--sb));gap:0;justify-content:space-around}
- .brand,.sp,.foot{display:none}
- .it{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 2px;justify-content:center;text-align:center;width:auto;flex:1;min-width:0}
- .it .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.it .dot{display:none}
+ .brand,.sp,.me{display:none}
+ .it{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 2px;justify-content:center;text-align:center;width:auto;flex:1;min-width:0;min-height:52px}
+ .it .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.it .dot{display:none}.it svg{width:22px;height:22px}
  header{height:calc(44px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}.ib .t{display:none}
- body.inapp header{display:none} /* each app has its own header: give it the whole screen */
+ body.inapp header{display:none}
  body.inapp #stage{padding-top:env(safe-area-inset-top,0px)}
- #home{padding:16px}#home h2{font-size:20px}#home p.sub{font-size:13.5px;margin-bottom:14px}
+ .page{padding:16px}.page h2{font-size:20px}.page p.sub{font-size:13.5px;margin-bottom:14px}
  .grid{grid-template-columns:1fr 1fr;gap:10px}
  .card{padding:14px;gap:6px;border-radius:12px}.card .ic{width:38px;height:38px}.card b{font-size:14.5px}.card span{font-size:12.5px}
- .it{min-height:52px}.it svg{width:22px;height:22px}
+ .acct{display:flex}
+ /* team: one card per person on phones */
+ .tw{background:none;border:0;overflow:visible}table,tbody{display:block}thead{display:none}
+ #tBody tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+ #tBody td{border:0;padding:4px 0;white-space:normal}#tBody td:first-child{grid-column:1}#tBody td:nth-child(2){text-align:right}
+ #tBody td.c{display:flex;align-items:center;gap:8px;text-align:left;font-size:13.5px;min-height:36px}
+ #tBody td.c::before{content:attr(data-l);order:2;color:var(--ink)}#tBody td.c .tick{order:1;width:22px;height:22px}
 }
 @media(max-width:340px){.grid{grid-template-columns:1fr}}
 </style></head>
 <body>
+<div id="gate"><div class="box" id="gbox"><div class="spin">Connecting…</div></div></div>
 <nav id="nav" aria-label="Apps">
   <div class="brand"><img src="/assets/icon-192.png" alt="">MAIR Biomed</div>
   <button class="it" data-app="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">All apps</span></button>
   <div id="items"></div>
   <div class="sp"></div>
-  <div class="foot">Asset Tracker and Equipment Audit share one sign-in. Endorsement and My Hours keep their own.</div>
+  <div class="me"><b id="meName"></b><span class="r" id="meRole"></span><div class="row"><button class="lk" id="pwBtn">Change password</button><button class="lk" id="outBtn">Sign out</button></div></div>
 </nav>
 <main>
   <header><h1 id="title">All apps</h1>
     <button class="ib" id="reload" title="Reload this app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="t">Reload</span></button>
     <button class="ib" id="newtab" title="Open in its own tab" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg><span class="t">New tab</span></button>
+    <button class="ib" id="hOut" title="Sign out" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg><span class="t">Sign out</span></button>
   </header>
-  <div id="stage"><div id="home"><h2>MAIR Biomed apps</h2><p class="sub">Choose an app. Apps you open stay ready in the background, so switching is instant.</p><div class="grid" id="grid"></div></div></div>
+  <div id="stage">
+    <div class="page" id="home"><div class="acct"><span id="acName"></span><span class="sp"></span><button class="lk" id="acPw">Change password</button><button class="lk" id="acOut">Sign out</button></div><h2>MAIR Biomed apps</h2><p class="sub" id="hello">Choose an app. Apps you open stay ready in the background, so switching is instant.</p><div class="grid" id="grid"></div></div>
+    <div class="page" id="team" hidden><h2>Team &amp; access</h2><p class="sub">Tick the apps each person can use. Changes apply straight away. Admins can use every app.</p>
+      <div class="tbar"><button class="btn pri" id="addBtn">Add a person</button><span class="sp"></span><span class="hint" id="tStat" style="margin:0"></span></div>
+      <div class="tw"><table><thead><tr><th>Name</th><th>Role</th><th class="c">Asset Tracker</th><th class="c">Equipment Audit</th><th class="c">Endorsement</th><th class="c">My Hours</th></tr></thead><tbody id="tBody"></tbody></table></div>
+      <p class="note">New passwords, changing someone to admin, and removing a person: Equipment Audit → Account. Removing a person there removes their access to every app.</p>
+    </div>
+  </div>
 </main>
-<script>
-{
+<dialog id="dlg"><div class="dh" id="dT"></div><div class="db" id="dB"></div><div class="df" id="dF"></div></dialog>
+<div id="toast" role="status"></div>
+<script type="module">
+const CFG={apiKey:"AIzaSyDO-ExsJJiUpiomn3TjbHLMxoP0O4MBhIo",authDomain:"mair-equipment-audit.firebaseapp.com",projectId:"mair-equipment-audit",storageBucket:"mair-equipment-audit.firebasestorage.app",messagingSenderId:"858188173440",appId:"1:858188173440:web:030092fdd35754942f5665"};
+const G='https://www.gstatic.com/firebasejs/10.12.2/';
 const APPS=[
  {id:'assets',name:'Asset Tracker',short:'Assets',url:'/assets/',color:'#006E9E',desc:'Find, add and edit equipment, PPM due, barcode scan, labels, Excel.',
   ic:'<path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"/>'},
@@ -75,29 +122,177 @@ const APPS=[
   ic:'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>'},
  {id:'endorse',name:'Biomed Endorsement',short:'Endorse',url:'/endorse/',color:'#8a5a00',desc:'Tasks, progress and shift handover with the team.',
   ic:'<path d="M8 6h11M8 12h11M8 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'},
- {id:'hours',name:'My Hours',short:'Hours',url:'/hours/',color:'#6b4fa3',desc:'Overtime and hours tracker.',
+ {id:'hours',name:'My Hours',short:'Hours',url:'/hours/',color:'#6b4fa3',desc:'Your own worked hours, overtime and banked hours.',
   ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'}];
+const TEAM_IC='<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3 3 0 0 1 0 6M18 20a5.5 5.5 0 0 0-3-4.9"/>';
 const $=s=>document.querySelector(s),svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-$('#items').innerHTML=APPS.map(a=>`<button class="it" data-app="${a.id}" title="${a.name}">${svg(a.ic)}<span class="lbl">${innerWidth<760?a.short:a.name}</span><i class="dot"></i></button>`).join('');
-$('#grid').innerHTML=APPS.map(a=>`<button class="card" data-app="${a.id}"><div class="ic" style="background:${a.color}">${svg(a.ic)}</div><b>${a.name}</b><span>${a.desc}</span></button>`).join('');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LASTN='eqaudit_online_lastname',DOMAIN='mairaudit.app';
+const slug=n=>n.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'')||'user';
+const emailFor=n=>slug(n)+'.'+Math.random().toString(36).slice(2,7)+'@'+DOMAIN;
+const otp=()=>{const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(const x of crypto.getRandomValues(new Uint32Array(8)))s+=c[x%c.length];return s};
+let T=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(T);T=setTimeout(()=>t.classList.remove('on'),2600)}
+function dialog(title,body,foot){$('#dT').textContent=title;$('#dB').innerHTML=body;$('#dF').innerHTML=foot;const d=$('#dlg');if(!d.open)d.showModal();return d}
+const closeDlg=()=>{const d=$('#dlg');if(d.open)d.close()};
+function errText(e){const c=(e&&e.code)||'';
+  if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return 'Wrong password. Try again, or ask an admin for a new one-time password.';
+  if(/too-many-requests/.test(c))return 'Too many tries. Wait a few minutes and try again.';
+  if(/network|unavailable/.test(c))return 'No connection to the server. Check the internet, or try mobile data.';
+  if(/permission/.test(c))return 'Your account is not allowed to do that.';
+  if(/requires-recent-login/.test(c))return 'Please sign out and sign in again first.';
+  return (e&&(e.code||e.message))||'Something went wrong.'}
+
+// ---------- Firebase (same version, app slot and sign-in storage as every MAIR app) ----------
+let A,au,fs,app,auth,db;
+try{A=await import(G+'firebase-app.js');au=await import(G+'firebase-auth.js');fs=await import(G+'firebase-firestore.js');}
+catch(e){$('#gbox').innerHTML='<div class="logo"><b>MAIR Biomed</b></div><p class="msg">Can’t load the sign-in. Check the internet connection and reload.</p><button class="btn wide" onclick="location.reload()">Reload</button>';throw e}
+app=A.getApps().find(x=>x.name==='[DEFAULT]')||A.initializeApp(CFG);
+auth=au.getAuth(app);try{await au.setPersistence(auth,au.browserLocalPersistence)}catch(e){}
+try{db=fs.initializeFirestore(app,{experimentalForceLongPolling:true,localCache:fs.memoryLocalCache()})}catch(e){db=fs.getFirestore(app)}
+const ref=p=>fs.doc(db,...p.split('/'));
+const getD=async p=>{const s=await fs.getDoc(ref(p));return s.exists()?s.data():null};
+window.__hub={auth,db,fs,au};
+
+// ---------- who can use what ----------
+let ME=null,ROSTER=null,UNSUBME=null;
+const isAdmin=()=>ME&&ME.role==='admin';
+// people set up before app access existed keep what they had: Equipment Audit + Asset Tracker
+const effApps=u=>u.role==='admin'?{assets:true,audit:true,endorse:true,hours:true}:(u.apps?{...u.apps}:{assets:true,audit:true,endorse:false,hours:false});
+const allowed=id=>id==='home'||(id==='team'&&isAdmin())||(!!ME&&!!effApps(ME)[id]);
+
+// ---------- sign-in gate ----------
+async function loadRoster(){try{ROSTER=await getD('public/roster')}catch(e){ROSTER=null}return ROSTER}
+function gateMsg(html){$('#gate').hidden=false;$('#gbox').innerHTML=html}
+async function signInScreen(msg){
+  await loadRoster();
+  const names=((ROSTER&&ROSTER.users)||[]).map(u=>u.name).sort((a,b)=>a.localeCompare(b));
+  if(!names.length){gateMsg(`<div class="logo"><img src="/assets/icon-192.png" alt=""><b>MAIR Biomed</b></div><p class="msg">${ROSTER===null?'Can’t reach the server. Check the internet and reload.':'No accounts yet. Set up the first admin in Equipment Audit.'}</p><button class="btn wide" onclick="location.href='/'">Open Equipment Audit</button>`);return}
+  gateMsg(`<div class="logo"><img src="/assets/icon-192.png" alt=""><b>MAIR Biomed</b><small>One sign-in for your biomed apps</small></div>
+   <form id="sf"><label class="f" for="sN">Your name</label><select class="in" id="sN">${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
+   <label class="f" for="sP">Password</label><input class="in" id="sP" type="password" autocomplete="current-password">
+   <button class="btn pri wide" id="sGo">Sign in</button><div class="msg" id="sE">${esc(msg||'')}</div>
+   <p class="hint">First time? Use the one-time password an admin gave you. Forgot it? Ask an admin for a new one.</p></form>`);
+  try{const l=localStorage.getItem(LASTN);if(l&&names.includes(l))$('#sN').value=l}catch(e){}
+  setTimeout(()=>$('#sP').focus(),50);
+  $('#sf').onsubmit=async e=>{e.preventDefault();const n=$('#sN').value,p=$('#sP').value;if(!p){$('#sE').textContent='Enter your password.';return}
+    const u=ROSTER.users.find(x=>x.name===n);$('#sGo').disabled=true;$('#sGo').textContent='Signing in…';$('#sE').textContent='';
+    try{await au.signInWithEmailAndPassword(auth,u.email,p);try{localStorage.setItem(LASTN,n)}catch(_){}}
+    catch(x){$('#sGo').disabled=false;$('#sGo').textContent='Sign in';$('#sE').textContent=errText(x)}};
+}
+function choosePw(forced){return new Promise(res=>{
+  dialog(forced?'Choose your password':'Change my password',`${forced?'<p class="hint" style="margin-top:0">Welcome! Choose your own password – at least 6 characters. It works for every MAIR app.</p>':'<label class="f" for="p0">Current password</label><input class="in" id="p0" type="password" autocomplete="current-password">'}
+   <label class="f" for="p1">New password</label><input class="in" id="p1" type="password" autocomplete="new-password"><label class="f" for="p2">Type it again</label><input class="in" id="p2" type="password" autocomplete="new-password"><div class="msg" id="pE"></div>`,
+   `${forced?'':'<button class="btn" id="pX">Cancel</button>'}<button class="btn pri" id="pGo">Save password</button>`);
+  const d=$('#dlg');d.oncancel=e=>{if(forced)e.preventDefault()};if($('#pX'))$('#pX').onclick=()=>{closeDlg();res(false)};
+  $('#pGo').onclick=async()=>{const a=$('#p1').value,b=$('#p2').value;if(a.length<6)return $('#pE').textContent='At least 6 characters.';if(a!==b)return $('#pE').textContent='The two passwords don’t match.';
+    $('#pGo').disabled=true;try{const u=auth.currentUser;
+      if(!forced)await au.reauthenticateWithCredential(u,au.EmailAuthProvider.credential(u.email,$('#p0').value));
+      await au.updatePassword(u,a);if(forced)await fs.updateDoc(ref('users/'+u.uid),{must:false});closeDlg();toast('Password saved');res(true)}
+    catch(x){$('#pGo').disabled=false;$('#pE').textContent=/wrong|invalid/.test(x.code||'')?'Current password is wrong.':errText(x)}};
+  setTimeout(()=>($('#p0')||$('#p1')).focus(),50)})}
+
+let started=false,NEXTMSG='';
+const setMsg=m=>{NEXTMSG=m;try{sessionStorage.setItem('hub-msg',m)}catch(e){}};
+try{NEXTMSG=sessionStorage.getItem('hub-msg')||'';sessionStorage.removeItem('hub-msg')}catch(e){}
+au.onAuthStateChanged(auth,async u=>{
+  if(!u){ME=null;if(UNSUBME){UNSUBME();UNSUBME=null}if(started){location.reload();return}const m=NEXTMSG;NEXTMSG='';await signInScreen(m);return}
+  gateMsg('<div class="spin">Signing in…</div>');
+  let d=null;try{d=await getD('users/'+u.uid)}catch(e){d=null}
+  if(!d||d.active!==true){setMsg('This account is not active or has been removed. Ask an admin.');await au.signOut(auth);return}
+  if(d.must){$('#gate').hidden=false;$('#gbox').innerHTML='<div class="spin">Almost there…</div>';await choosePw(true);d.must=false}
+  ME={uid:u.uid,...d};started=true;$('#gate').hidden=true;
+  try{localStorage.setItem(LASTN,d.name)}catch(e){}
+  renderShell();if(d.role==='admin')initLegacy();
+  // live: when an admin changes this person's access, the menu updates straight away
+  UNSUBME=fs.onSnapshot(ref('users/'+u.uid),s=>{if(!s.exists()||s.data().active!==true){setMsg('You were signed out because your account was changed by an admin.');au.signOut(auth);return}const n=s.data();
+    const before=JSON.stringify(effApps(ME))+ME.role;ME={uid:u.uid,...n};if(JSON.stringify(effApps(ME))+ME.role!==before){renderShell();toast('Your app access was updated')}},
+    e=>{if(e&&/permission/.test(e.code||'')){setMsg('You were signed out because your account was changed by an admin (removed, or given a new password).');au.signOut(auth)}});
+});
+
+// ---------- shell ----------
 const frames={};let cur='home';
+function renderShell(){
+  const mine=APPS.filter(a=>allowed(a.id)),narrow=innerWidth<760;
+  $('#items').innerHTML=mine.map(a=>`<button class="it" data-app="${a.id}" title="${a.name}">${svg(a.ic)}<span class="lbl">${narrow?a.short:a.name}</span><i class="dot"></i></button>`).join('')
+    +(isAdmin()?`<button class="it" data-app="team" title="Team &amp; access">${svg(TEAM_IC)}<span class="lbl">${narrow?'Team':'Team &amp; access'}</span></button>`:'');
+  $('#grid').innerHTML=mine.length?mine.map(a=>`<button class="card" data-app="${a.id}"><div class="ic" style="background:${a.color}">${svg(a.ic)}</div><b>${a.name}</b><span>${a.desc}</span></button>`).join('')
+    :'<div class="empty"><b>No apps yet</b><p class="hint">An admin hasn’t given you access to any app yet. Ask Aasief or Seth to tick the apps you need in Team &amp; access.</p></div>';
+  $('#hello').textContent=`Hello ${ME.name.split(' ')[0]} – choose an app. Apps you open stay ready in the background, so switching is instant.`;
+  $('#meName').textContent=ME.name;$('#acName').textContent=ME.name+(isAdmin()?' · Admin':'');$('#meRole').textContent=isAdmin()?'Admin':'';
+  for(const k in frames)if(!allowed(k)){frames[k].remove();delete frames[k]}  // access removed: close it
+  let start=location.hash.slice(1);if(!start){try{start=localStorage.getItem('hub-last')||'home'}catch(e){start='home'}}
+  show(allowed(cur)&&cur!=='home'?cur:(allowed(start)?start:'home'));
+}
 function show(id,push){
-  const a=APPS.find(x=>x.id===id);if(!a)id='home';
-  cur=id;try{localStorage.setItem('hub-last',id)}catch(e){}
-  $('#home').style.display=id==='home'?'block':'none';
+  if(!allowed(id))id='home';
+  const a=APPS.find(x=>x.id===id);cur=id;try{localStorage.setItem('hub-last',id)}catch(e){}
+  $('#home').hidden=id!=='home';$('#team').hidden=id!=='team';
   for(const k in frames)frames[k].classList.toggle('on',k===id);
-  if(a&&!frames[id]){const f=document.createElement('iframe');f.src=a.url;f.title=a.name;f.allow='camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture';f.className='on';$('#stage').appendChild(f);frames[id]=f;}
-  document.querySelectorAll('[data-app]').forEach(b=>{b.classList.toggle('on',b.dataset.app===id);if(frames[b.dataset.app])b.classList.add('open')});
-  $('#title').textContent=a?a.name:'All apps';document.title=a?a.name+' · MAIR Biomed':'MAIR Biomed';
-  $('#reload').hidden=$('#newtab').hidden=!a;document.body.classList.toggle('inapp',!!a);
+  if(a&&!frames[id]){const f=document.createElement('iframe');f.src=a.url;f.title=a.name;f.allow='camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture';f.className='on';$('#stage').appendChild(f);frames[id]=f}
+  document.querySelectorAll('[data-app]').forEach(b=>{b.classList.toggle('on',b.dataset.app===id);b.classList.toggle('open',!!frames[b.dataset.app])});
+  $('#title').textContent=a?a.name:id==='team'?'Team & access':'All apps';document.title=(a?a.name:id==='team'?'Team & access':'')+(a||id==='team'?' · ':'')+'MAIR Biomed';
+  $('#reload').hidden=$('#newtab').hidden=!a;$('#hOut').hidden=!!a;document.body.classList.toggle('inapp',!!a);
   if(push!==false)try{history.replaceState(null,'','#'+id)}catch(e){}
+  if(id==='team')drawTeam();
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b)show(b.dataset.app);});
-$('#reload').onclick=()=>{const f=frames[cur];if(f)f.src=APPS.find(x=>x.id===cur).url;};
-$('#newtab').onclick=()=>{const a=APPS.find(x=>x.id===cur);if(a)window.open(a.url,'_blank');};
-addEventListener('keydown',e=>{if(e.altKey&&/^[0-4]$/.test(e.key)){e.preventDefault();show(e.key==='0'?'home':APPS[+e.key-1].id);}});
-let start=location.hash.slice(1);if(!start){try{start=localStorage.getItem('hub-last')||'home'}catch(e){start='home'}}
-show(start);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b&&ME)show(b.dataset.app)});
+$('#reload').onclick=()=>{const f=frames[cur];if(f)f.src=APPS.find(x=>x.id===cur).url};
+$('#newtab').onclick=()=>{const a=APPS.find(x=>x.id===cur);if(a)window.open(a.url,'_blank')};
+const signOut=async()=>{await au.signOut(auth)};
+$('#outBtn').onclick=$('#hOut').onclick=$('#acOut').onclick=signOut;$('#pwBtn').onclick=$('#acPw').onclick=()=>choosePw(false);
+addEventListener('keydown',e=>{if(ME&&e.altKey&&/^[0-4]$/.test(e.key)){e.preventDefault();show(e.key==='0'?'home':APPS[+e.key-1].id)}});
+
+// ---------- Team & access (admins) ----------
+const COLS=['assets','audit','endorse','hours'];
+// first time an admin signs in after the switch-over: everyone keeps the access they have today
+// (Equipment Audit + Asset Tracker; Endorsement for people already on the old Endorsement list)
+async function initLegacy(users){
+  if(!users){try{const s=await fs.getDocs(fs.collection(db,'users'));users=s.docs.map(d=>({uid:d.id,...d.data()}))}catch(e){return}}
+  const legacy=users.filter(u=>!u.apps&&u.role!=='admin');if(!legacy.length)return;
+  let eRoster=null;try{eRoster=await getD('public/e_roster')}catch(e){}
+  const eNames=new Set(((eRoster&&eRoster.users)||[]).map(u=>u.name));let set=0;
+  for(const u of legacy){const apps={assets:true,audit:true,endorse:eNames.has(u.name),hours:false};
+    try{await fs.updateDoc(ref('users/'+u.uid),{apps});u.apps=apps;set++}catch(e){}}
+  if(set)toast(`App access set up for ${set} ${set===1?'person':'people'} – same as before`);
 }
+let TEAM=[];
+async function drawTeam(){
+  if(!isAdmin())return;$('#tStat').textContent='Loading…';
+  let users=[];
+  try{const s=await fs.getDocs(fs.collection(db,'users'));users=s.docs.map(d=>({uid:d.id,...d.data()}))}catch(e){$('#tStat').textContent='Could not load the team: '+errText(e);return}
+  await loadRoster();await initLegacy(users);
+  const inRoster=new Set(((ROSTER&&ROSTER.users)||[]).map(u=>u.name));
+  TEAM=users.filter(u=>inRoster.has(u.name)).sort((a,b)=>a.name.localeCompare(b.name));
+  $('#tBody').innerHTML=TEAM.map(u=>{const ea=effApps(u),adm=u.role==='admin';
+    return `<tr><td><b>${esc(u.name)}</b>${u.uid===ME.uid?' <span class="tag">you</span>':''}${u.active!==true?' <span class="tag w">inactive</span>':u.must?' <span class="tag w">not signed in yet</span>':''}</td>
+     <td>${adm?'<span class="tag a">Admin</span>':'<span class="tag">User</span>'}</td>
+     ${COLS.map(c=>`<td class="c" data-l="${APPS.find(a=>a.id===c).name}"><input type="checkbox" class="tick" data-u="${u.uid}" data-c="${c}" ${ea[c]?'checked':''} ${adm?'disabled title="Admins can use every app"':''} aria-label="${esc(u.name)} – ${APPS.find(a=>a.id===c).name}"></td>`).join('')}</tr>`}).join('');
+  $('#tStat').textContent=TEAM.length+' people';
+}
+$('#tBody').addEventListener('change',async e=>{const t=e.target.closest('.tick');if(!t)return;
+  const u=TEAM.find(x=>x.uid===t.dataset.u);const c=t.dataset.c,v=t.checked,appName=APPS.find(a=>a.id===c).name;t.disabled=true;
+  try{await fs.updateDoc(ref('users/'+u.uid),{['apps.'+c]:v});u.apps={...(u.apps||{}),[c]:v};toast(`${u.name.split(' ')[0]} ${v?'can now use':'can no longer use'} ${appName}`)}
+  catch(x){t.checked=!v;toast('Not saved: '+errText(x))}
+  t.disabled=false});
+$('#addBtn').onclick=()=>{
+  dialog('Add a person',`<label class="f" for="aN">Full name</label><input class="in" id="aN" autocomplete="off">
+   <label class="f" for="aR">Role</label><select class="in" id="aR"><option value="user">User</option><option value="admin">Admin – manages people and app access</option></select>
+   <label class="f">Apps they can use</label>${APPS.map(a=>`<label class="chk"><input type="checkbox" class="tick" data-c="${a.id}"> ${a.name}</label>`).join('')}<div class="msg" id="aE"></div>`,
+   '<button class="btn" id="aX">Cancel</button><button class="btn pri" id="aGo">Add</button>');
+  $('#aX').onclick=closeDlg;setTimeout(()=>$('#aN').focus(),50);
+  $('#aGo').onclick=async()=>{const n=$('#aN').value.trim().replace(/\s+/g,' '),role=$('#aR').value;
+    if(n.length<3)return $('#aE').textContent='Enter the person’s full name.';
+    if(((ROSTER&&ROSTER.users)||[]).some(u=>u.name.toLowerCase()===n.toLowerCase()))return $('#aE').textContent='That name is already on the team.';
+    const apps={};document.querySelectorAll('#dB .tick').forEach(c=>apps[c.dataset.c]=c.checked);
+    $('#aGo').disabled=true;$('#aGo').textContent='Adding…';
+    try{const pw=otp(),email=emailFor(n);
+      const a2=A.initializeApp(CFG,'add'+Date.now());let uid;          // a second sign-in slot, so you stay signed in
+      try{const c=await au.createUserWithEmailAndPassword(au.getAuth(a2),email,pw);uid=c.user.uid;await au.signOut(au.getAuth(a2))}finally{try{await A.deleteApp(a2)}catch(_){}}
+      await fs.setDoc(ref('users/'+uid),{name:n,role,must:true,active:true,email,apps});
+      const r=(await getD('public/roster'))||{users:[]};r.users=(r.users||[]).filter(u=>u.name!==n).concat({name:n,email,role});await fs.setDoc(ref('public/roster'),r);ROSTER=r;
+      dialog('One-time password',`<p>Give this to <b>${esc(n)}</b>. They sign in at this page and choose their own password.</p><div class="otp">${esc(pw)}</div><p class="hint">${esc(location.origin)}/hub/</p>`,'<button class="btn" id="cC">Copy</button><button class="btn pri" id="cD">Done</button>');
+      $('#cC').onclick=()=>navigator.clipboard.writeText(`MAIR Biomed – ${location.origin}/hub/\n${n}: ${pw}`).then(()=>toast('Copied'),()=>{});$('#cD').onclick=()=>{closeDlg();drawTeam()};
+    }catch(x){$('#aGo').disabled=false;$('#aGo').textContent='Add';$('#aE').textContent='Could not add: '+errText(x)}};
+};
 </script>
 </body></html>
