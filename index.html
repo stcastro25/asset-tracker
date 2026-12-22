@@ -333,7 +333,7 @@ body.has-sel .toast{bottom:calc(86px + var(--safe-b))}
 .bootmsg>b{font-size:17px}.bootmsg p{margin:10px 0 0}.bootmsg .err{color:var(--red);font:13px/1.4 ui-monospace,Consolas,monospace}
 
 #nav{align-items:center}#nav .sync{margin-left:auto;font-size:12px;color:var(--mute);padding:0 12px;white-space:nowrap}#nav .sync::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--faint);margin-right:6px;vertical-align:1px}#nav .sync.live::before{background:#1f9d55}#nav .sync.saving::before{background:#d99a00}#nav .sync.away::before,#nav .sync.err::before{background:var(--red)}@media(max-width:600px){#nav .sync{font-size:11px;padding:0 6px}}
-#nav .sync.signin{cursor:pointer;color:var(--brand-ink);text-decoration:underline}#nav .sync.signin::before{background:#d99a00}
+#nav .sync.noaccess{cursor:pointer;color:#b42318}#nav .sync.noaccess::before{background:#d92d20}#nav .sync.signin{cursor:pointer;color:var(--brand-ink);text-decoration:underline}#nav .sync.signin::before{background:#d99a00}
 </style></head>
 <body>
 <header class="top">
@@ -1582,7 +1582,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function chunkOf(k){let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;return 'c'+String(Math.abs(h)%CLOUD.N).padStart(2,'0');}
 function setSync(s){if(s)CLOUD.state=s;const el=document.getElementById('sync');if(!el)return;
   const st=CLOUD.queue.size||CLOUD.busy?'saving':CLOUD.state;
-  const t={live:'Online · up to date',saving:'Saving online…',wait:'Connecting…',away:'Offline · showing this device\'s copy',ro:'Online · view only',err:'Online save failed',empty:'Online list is empty',signin:'Not signed in · tap to sign in'}[st]||'';
+  const t={live:'Online · up to date',saving:'Saving online…',wait:'Connecting…',away:'Offline · showing this device\'s copy',ro:'Online · view only',err:'Online save failed',empty:'Online list is empty',signin:'Not signed in · tap to sign in',noaccess:'No access · this account is not active'}[st]||'';
   el.textContent=t;el.className='sync '+st;el.hidden=!t;}
 function cloudPush(pairs){
   if(!CLOUD.on||CLOUD.ro)return;
@@ -1648,7 +1648,7 @@ async function cloudInit(){
     if(snap.empty){CLOUD.empty=true;setSync('empty');renderBanner();return;}
     if(CLOUD.empty){CLOUD.empty=false;renderBanner();}
     cloudApply(snap);if(CLOUD.live&&CLOUD.state!=='ro'&&CLOUD.state!=='err')setSync('live');
-  },err=>{clearTimeout(timer);setSync('away');});
+  },err=>{clearTimeout(timer);if(err&&err.code==='not_granted'){setSync('noaccess');toast('This account can’t open the shared asset list. Ask an admin to activate your account in the Audit app, or tap the status to sign in with another account.');}else setSync('away');});
 }
 function cloudSeed(){ // first time only: put this device's list online
   if(!CLOUD.on||!CLOUD.empty)return;CLOUD.empty=false;renderBanner();
@@ -1760,7 +1760,7 @@ document.addEventListener('click',e=>{
   const vl=t.closest('[data-vload]');if(vl){const sv=VIEWS_SAVED[+vl.dataset.vload];if(sv){FILT.q=sv.q||'';$('#q').value=FILT.q;FILT.facets=Object.fromEntries(Object.entries(sv.facets||{}).map(([k,a])=>[k,new Set(a)]));FILT.flags={...(sv.flags||{})};FILT.ppm=sv.ppm||'';FILT.cal=sv.cal||'';FILT.check='';closeModal('m1');go('assets');toast(`View: ${sv.name}`);}return;}
   const vd=t.closest('[data-vdel]');if(vd){VIEWS_SAVED.splice(+vd.dataset.vdel,1);savePrefs();closeModal('m1');openFilters();return;}
   const sb=t.closest('[data-sortby]');if(sb){const k=sb.dataset.sortby;SORT=k?{key:k,dir:SORT.key===k?-SORT.dir:1}:{key:'',dir:1};savePrefs();render();return;}
-  if(t.closest('#sync.signin')&&typeof loginBox==='function'){loginBox();return;}
+  if(t.closest('#sync.signin,#sync.noaccess')&&typeof loginBox==='function'){loginBox();return;}
   const a=t.closest('[data-act]');if(a)act(a.dataset.act,a,e);
 });
 document.addEventListener('change',e=>{
