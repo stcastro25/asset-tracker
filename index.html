@@ -1681,15 +1681,25 @@ function loginBox(msg){
 }
 async function firebaseDb(){
   const cfg=window.FIREBASE_CONFIG;if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey))return null;
-  try{await loadLib('fb/firebase-app-compat');await loadLib('fb/firebase-auth-compat');await loadLib('fb/firebase-firestore-compat');}catch(e){return null;}
-  const app=firebase.apps.length?firebase.app():firebase.initializeApp(cfg);
-  const fs=firebase.firestore();try{fs.settings({experimentalForceLongPolling:true,merge:true});}catch(e){} // same connection mode as the Audit app (works on the hospital network); offline copy is kept by the app itself
-  FB.auth=firebase.auth();
-  const mi=document.createElement('button');mi.id='mi-signout';mi.hidden=true;mi.textContent='Sign out';mi.onclick=()=>{FB.auth.signOut().then(()=>location.reload());};
+  // Same Firebase version, app slot and sign-in storage as the Audit, Endorsement and Hours apps: one sign-in covers all of them
+  const G='https://www.gstatic.com/firebasejs/10.12.2/';let A,au,fs;
+  try{A=await import(G+'firebase-app.js');au=await import(G+'firebase-auth.js');fs=await import(G+'firebase-firestore.js');}catch(e){return null;}
+  const app=A.getApps().find(x=>x.name==='[DEFAULT]')||A.initializeApp(cfg);
+  const auth=au.getAuth(app);try{await au.setPersistence(auth,au.browserLocalPersistence);}catch(e){}
+  let db;try{db=fs.initializeFirestore(app,{experimentalForceLongPolling:true,localCache:fs.memoryLocalCache()});}catch(e){db=fs.getFirestore(app);}
+  FB.auth={signInWithEmailAndPassword:(e,p)=>au.signInWithEmailAndPassword(auth,e,p),sendPasswordResetEmail:e=>au.sendPasswordResetEmail(auth,e),signOut:()=>au.signOut(auth)};
+  const col=fs.collection(db,window.FIREBASE_COLLECTION||'asset_tracker_chunks');
+  const adapter={collection:()=>({
+    doc:id=>{const d=fs.doc(col,id);return {
+      update:data=>{const f={};for(const k in data.rows)f['rows.'+k]=data.rows[k];return fbWrap(fs.updateDoc(d,f));},
+      set:data=>fbWrap(fs.setDoc(d,data)),
+      get:()=>fbWrap(fs.getDoc(d)).then(s=>({exists:s.exists()}))};},
+    onSnapshot:(next,err)=>fs.onSnapshot(col,{includeMetadataChanges:true},s=>next({docs:s.docs.map(x=>({id:x.id,exists:true,data:()=>x.data()})),size:s.size,empty:s.empty,metadata:{fromCache:s.metadata.fromCache,hasPendingWrites:s.metadata.hasPendingWrites}}),e=>err&&err({code:fbCode(e)}))})};
+  const mi=document.createElement('button');mi.id='mi-signout';mi.hidden=true;mi.textContent='Sign out (all apps)';mi.onclick=()=>{FB.auth.signOut().then(()=>location.reload());};
   const menu=document.getElementById('menu-main');if(menu)menu.appendChild(mi);
   return await new Promise(res=>{let first=true;
-    FB.auth.onAuthStateChanged(u=>{FB.user=u;mi.hidden=!u;
-      if(u){if(first){first=false;res(fbAdapter(fs));}}
+    au.onAuthStateChanged(auth,u=>{FB.user=u;mi.hidden=!u;
+      if(u){if(first){first=false;res(adapter);}else if(CLOUD.state==='signin')setSync('wait');}
       else{setSync('signin');if(first)loginBox();}
     });});
 }
