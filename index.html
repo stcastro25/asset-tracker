@@ -1683,7 +1683,7 @@ async function firebaseDb(){
   const cfg=window.FIREBASE_CONFIG;if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey))return null;
   try{await loadLib('fb/firebase-app-compat');await loadLib('fb/firebase-auth-compat');await loadLib('fb/firebase-firestore-compat');}catch(e){return null;}
   const app=firebase.apps.length?firebase.app():firebase.initializeApp(cfg);
-  const fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true});}catch(e){} // works offline, sends changes when back online
+  const fs=firebase.firestore();try{fs.settings({experimentalForceLongPolling:true,merge:true});}catch(e){} // same connection mode as the Audit app (works on the hospital network); offline copy is kept by the app itself
   FB.auth=firebase.auth();
   const mi=document.createElement('button');mi.id='mi-signout';mi.hidden=true;mi.textContent='Sign out';mi.onclick=()=>{FB.auth.signOut().then(()=>location.reload());};
   const menu=document.getElementById('menu-main');if(menu)menu.appendChild(mi);
