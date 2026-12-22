@@ -1666,7 +1666,7 @@ function fbAdapter(fs){
       update:data=>{const f={};for(const k in data.rows)f['rows.'+k]=data.rows[k];return fbWrap(d.update(f));}, // only the changed assets
       set:data=>fbWrap(d.set(data)),
       get:()=>fbWrap(d.get()).then(s=>({exists:s.exists}))};},
-    onSnapshot:(next,err)=>col.onSnapshot({includeMetadataChanges:false},s=>next({docs:s.docs.map(x=>({id:x.id,exists:true,data:()=>x.data()})),size:s.size,empty:s.empty,metadata:{fromCache:s.metadata.fromCache,hasPendingWrites:s.metadata.hasPendingWrites}}),e=>err&&err({code:fbCode(e)}))})};
+    onSnapshot:(next,err)=>col.onSnapshot({includeMetadataChanges:true},s=>next({docs:s.docs.map(x=>({id:x.id,exists:true,data:()=>x.data()})),size:s.size,empty:s.empty,metadata:{fromCache:s.metadata.fromCache,hasPendingWrites:s.metadata.hasPendingWrites}}),e=>err&&err({code:fbCode(e)}))})};
 }
 function loginBox(msg){
   const m=openModal('confirm',`${mhead('confirm','Sign in')}<form id="fb-login"><div class="mb"><p class="sm muted" style="margin:0 0 12px">Sign in to use the shared online asset list.</p>
