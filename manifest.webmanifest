@@ -1,0 +1,29 @@
+{
+ "name": "MAIR Asset Tracker",
+ "short_name": "Asset Tracker",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#F7F9FA",
+ "theme_color": "#006E9E",
+ "description": "Find, add, edit and export medical equipment \u2014 works offline.",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

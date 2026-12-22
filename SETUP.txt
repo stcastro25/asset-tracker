@@ -1,0 +1,18 @@
+MAIR Asset Tracker — website set-up (GitHub Pages + Firebase, same as the Audit app)
+=====================================================================================
+1. FIREBASE (use the same Firebase project as the Equipment Audit app)
+   a. Firebase console → Project settings → General → Your apps → Web app → copy the firebaseConfig.
+   b. Open config.js in this folder and paste the values (apiKey, authDomain, projectId, appId…).
+   c. Authentication → Users: make sure you and Ribero have accounts (Add user: email + password).
+   d. Firestore Database → Rules: ADD the "asset_tracker_chunks" block from firestore.rules
+      next to your existing Audit app rules (don't delete those), then Publish.
+2. GITHUB PAGES
+   a. New repository, e.g. mair-asset-tracker. Upload ALL files in this folder (keep the lib and icons folders).
+   b. Settings → Pages → Branch: main, folder / (root) → Save. After a minute the link appears:
+      https://YOUR-USERNAME.github.io/mair-asset-tracker/
+3. FIRST USE
+   Open the link, sign in, then ⋯ → Import → choose asset_inventory_nov26.xlsx.
+   The list goes online automatically; Ribero signs in and sees the same list live.
+Notes: no asset data is stored in these files — only in your Firebase database, behind the login.
+Works on iPhone (Safari → Share → Add to Home Screen), Android and PC, with live camera scanning,
+and keeps working offline: changes are sent when the connection returns.
