@@ -424,7 +424,7 @@ const G='https://www.gstatic.com/firebasejs/10.12.2/';
 try{
  const A=await import(G+'firebase-app.js'),au=await import(G+'firebase-auth.js'),fs=await import(G+'firebase-firestore.js');
  const app=A.getApps().find(x=>x.name==='[DEFAULT]')||A.initializeApp(CFG);
- const auth=au.getAuth(app);try{await au.setPersistence(auth,au.browserLocalPersistence)}catch(e){}
+ const auth=(()=>{try{return au.initializeAuth(app,{persistence:au.browserLocalPersistence})}catch(e){return au.getAuth(app)}})();try{await au.setPersistence(auth,au.browserLocalPersistence)}catch(e){}
  let db;try{db=fs.initializeFirestore(app,{experimentalForceLongPolling:true,localCache:fs.memoryLocalCache()})}catch(e){db=fs.getFirestore(app)}
  au.onAuthStateChanged(auth,async u=>{
   if(!u){window.__alNote(window.__AL_OUT);return}
