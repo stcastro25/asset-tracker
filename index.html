@@ -154,7 +154,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .modal.sm{max-width:440px} .modal.lg{max-width:860px}
 .mh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
 .mh h3{margin:0;font-size:16px;flex:1}
-.mb{padding:16px 18px;overflow:auto;flex:1}
+.mb{padding:16px 18px;overflow:auto;flex:1;min-height:0}
+.modal>form{display:flex;flex-direction:column;flex:1;min-height:0} /* a form wrapping body+footer: keep the footer on screen and scroll the body */
 .mf{display:flex;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);background:#FAFBFC;border-radius:0 0 14px 14px;flex-wrap:wrap}
 .xbtn{border:0;background:none;width:32px;height:32px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:22px;line-height:1;flex:none}
 .xbtn:hover{background:var(--line2);color:var(--ink)}
@@ -693,8 +694,11 @@ const I={
 let toastT;
 function toast(msg,undoFn){
   $('#toast-msg').textContent=msg;const b=$('#toast-btn');b.hidden=!undoFn;b.onclick=()=>{hideToast();undoFn();};
-  $('#toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(hideToast,undoFn?7000:3200);
+  placeToast();$('#toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(hideToast,undoFn?7000:3200);
 }
+// keep the message just above an open window's buttons so it never covers Save/Cancel
+function placeToast(){const t=$('#toast');const ms=[...document.querySelectorAll('.modal')].filter(m=>m.getClientRects().length);const f=ms.length&&ms[ms.length-1].querySelector('.mf');
+  t.style.bottom=f?Math.max(12,innerHeight-f.getBoundingClientRect().top+10)+'px':'';}
 function hideToast(){$('#toast').classList.remove('show');}
 const undoToast=(msg,e)=>toast(msg,e?()=>undo(e):null);
 

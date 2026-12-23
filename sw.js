@@ -1,5 +1,5 @@
 /* MAIR Asset Tracker service worker — works fully offline */
-const CDN=["https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js", "https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/iife/reader/index.js", "https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/reader/zxing_reader.wasm", "https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js"];const V='545758cdab',SHELL='at-shell-'+V,DATA='at-data';
+const CDN=["https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js", "https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/iife/reader/index.js", "https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/reader/zxing_reader.wasm", "https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js"];const V='f238f1d1aa',SHELL='at-shell-'+V,DATA='at-data';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{const c=await caches.open(SHELL);await c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})));await Promise.all(CDN.map(u=>fetch(u,{mode:'cors'}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})));
   const d=await caches.open(DATA);try{const r=await fetch('data.json',{cache:'reload'});if(r.ok)await d.put('data.json',r);}catch(err){}})());});
