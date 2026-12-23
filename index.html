@@ -331,7 +331,7 @@ body.has-sel .toast{bottom:calc(86px + var(--safe-b))}
 
 .selbar .hidn{font-weight:500;opacity:.75}
 .bootmsg{max-width:560px;margin:32px auto;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.5}
-.bootmsg>b{font-size:17px}.bootmsg p{margin:10px 0 0}.bootmsg .err{color:var(--red);font:13px/1.4 ui-monospace,Consolas,monospace}
+.boothelp{visibility:hidden;animation:bh 0s 10s forwards}@keyframes bh{to{visibility:visible}}.bootmsg>b{font-size:17px}.bootmsg p{margin:10px 0 0}.bootmsg .err{color:var(--red);font:13px/1.4 ui-monospace,Consolas,monospace}
 
 #nav{align-items:center}#nav .sync{margin-left:auto;font-size:12px;color:var(--mute);padding:0 12px;white-space:nowrap}#nav .sync::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--faint);margin-right:6px;vertical-align:1px}#nav .sync.live::before{background:#1f9d55}#nav .sync.saving::before{background:#d99a00}#nav .sync.away::before,#nav .sync.err::before{background:var(--red)}@media(max-width:600px){#nav .sync{font-size:11px;padding:0 6px}}
 #nav .sync.noaccess{cursor:pointer;color:#b42318}#nav .sync.noaccess::before{background:#d92d20}#nav .sync.signin{cursor:pointer;color:var(--brand-ink);text-decoration:underline}#nav .sync.signin::before{background:#d99a00}
@@ -362,10 +362,12 @@ body.has-sel .toast{bottom:calc(86px + var(--safe-b))}
 <div id="banner"></div>
 <main id="main"><div class="bootmsg" id="bootmsg">
   <b>Loading assets…</b>
+  <div class="boothelp">
   <p>If this message stays, your phone has opened the file in a <b>preview</b>, which can show the page but can't run the app.</p>
   <p><b>Android:</b> save the file, open the <b>Files</b> app, tap and hold the file → <b>Open with</b> → <b>Chrome</b>.</p>
   <p><b>iPhone / iPad:</b> iPhones can't run an app from a file. Open the app from its web link (https address) in Safari instead, then Share → Add to Home Screen.</p>
   <p><b>Computer:</b> double-click the file to open it in Chrome or Edge.</p>
+  </div>
   <p class="err" id="booterr" hidden></p>
 </div></main>
 <script>window.LIB_URLS={"zxing": "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js", "zxwasm": "https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/iife/reader/index.js", "zxing_reader.wasm": "https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/reader/zxing_reader.wasm", "jsbarcode": "https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js", "fb/firebase-app-compat": "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js", "fb/firebase-auth-compat": "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js", "fb/firebase-firestore-compat": "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"};</script>
