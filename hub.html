@@ -105,7 +105,7 @@ dialog{border:0;border-radius:16px;padding:0;max-width:440px;width:calc(100% - 3
     <div class="page" id="home"><div class="acct"><span id="acName"></span><span class="sp"></span><button class="lk" id="acPw">Change password</button><button class="lk" id="acOut">Sign out</button></div><h2>MAIR Biomed apps</h2><p class="sub" id="hello">Choose an app. Apps you open stay ready in the background, so switching is instant.</p><div class="grid" id="grid"></div></div>
     <div class="page" id="team" hidden><h2>Team &amp; access</h2><p class="sub">Tick the apps each person can use. Changes apply straight away. Admins can use every app.</p>
       <div class="tbar"><button class="btn pri" id="addBtn">Add a person</button><span class="sp"></span><span class="hint" id="tStat" style="margin:0"></span></div>
-      <div class="tw"><table><thead><tr><th>Name</th><th>Role</th><th class="c">Asset Tracker</th><th class="c">Equipment Audit</th><th class="c">Endorsement</th><th class="c">My Hours</th></tr></thead><tbody id="tBody"></tbody></table></div>
+      <div class="tw"><table><thead><tr id="tHead"></tr></thead><tbody id="tBody"></tbody></table></div>
       <p class="note">New passwords, changing someone to admin, and removing a person: Equipment Audit → Account. Removing a person there removes their access to every app.</p>
     </div>
   </div>
@@ -123,7 +123,11 @@ const APPS=[
  {id:'endorse',name:'Biomed Endorsement',short:'Endorse',url:'/endorse/',color:'#8a5a00',desc:'Tasks, progress and shift handover with the team.',
   ic:'<path d="M8 6h11M8 12h11M8 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'},
  {id:'hours',name:'My Hours',short:'Hours',url:'/hours/',color:'#6b4fa3',desc:'Your own worked hours, overtime and banked hours.',
-  ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'}];
+  ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
+ {id:'tickets',name:'Ticket Maker',short:'Tickets',url:'/tickets/',color:'#0b4aa2',desc:'Batch MCME d.Code service requests: by location or many assets, schedule, send.',
+  ic:'<path d="M4 8a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M10 6v12" stroke-dasharray="2 2"/>'},
+ {id:'pdf',name:'PDF Merger',short:'PDF',url:'/pdf/',color:'#d8350c',desc:'Combine PDFs, Word files and images into one PDF. Files never leave this device.',
+  ic:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M12 10v6"/>'}];
 const TEAM_IC='<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3 3 0 0 1 0 6M18 20a5.5 5.5 0 0 0-3-4.9"/>';
 const $=s=>document.querySelector(s),svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -157,7 +161,7 @@ window.__hub={auth,db,fs,au};
 let ME=null,ROSTER=null,UNSUBME=null;
 const isAdmin=()=>ME&&ME.role==='admin';
 // people set up before app access existed keep what they had: Equipment Audit + Asset Tracker
-const effApps=u=>u.role==='admin'?{assets:true,audit:true,endorse:true,hours:true}:(u.apps?{...u.apps}:{assets:true,audit:true,endorse:false,hours:false});
+const effApps=u=>u.role==='admin'?Object.fromEntries(APPS.map(a=>[a.id,true])):(u.apps?{...u.apps}:{assets:true,audit:true,endorse:false,hours:false});
 const allowed=id=>id==='home'||(id==='team'&&isAdmin())||(!!ME&&!!effApps(ME)[id]);
 
 // ---------- sign-in gate ----------
@@ -240,10 +244,10 @@ $('#reload').onclick=()=>{const f=frames[cur];if(f)f.src=APPS.find(x=>x.id===cur
 $('#newtab').onclick=()=>{const a=APPS.find(x=>x.id===cur);if(a)window.open(a.url,'_blank')};
 const signOut=async()=>{await au.signOut(auth)};
 $('#outBtn').onclick=$('#hOut').onclick=$('#acOut').onclick=signOut;$('#pwBtn').onclick=$('#acPw').onclick=()=>choosePw(false);
-addEventListener('keydown',e=>{if(ME&&e.altKey&&/^[0-4]$/.test(e.key)){e.preventDefault();show(e.key==='0'?'home':APPS[+e.key-1].id)}});
+addEventListener('keydown',e=>{if(ME&&e.altKey&&/^[0-6]$/.test(e.key)){e.preventDefault();show(e.key==='0'?'home':APPS[+e.key-1].id)}});
 
 // ---------- Team & access (admins) ----------
-const COLS=['assets','audit','endorse','hours'];
+const COLS=APPS.map(a=>a.id);
 // first time an admin signs in after the switch-over: everyone keeps the access they have today
 // (Equipment Audit + Asset Tracker; Endorsement for people already on the old Endorsement list)
 async function initLegacy(users){
@@ -267,6 +271,7 @@ async function drawTeam(){
     return `<tr><td><b>${esc(u.name)}</b>${u.uid===ME.uid?' <span class="tag">you</span>':''}${u.active!==true?' <span class="tag w">inactive</span>':u.must?' <span class="tag w">not signed in yet</span>':''}</td>
      <td>${adm?'<span class="tag a">Admin</span>':'<span class="tag">User</span>'}</td>
      ${COLS.map(c=>`<td class="c" data-l="${APPS.find(a=>a.id===c).name}"><input type="checkbox" class="tick" data-u="${u.uid}" data-c="${c}" ${ea[c]?'checked':''} ${adm?'disabled title="Admins can use every app"':''} aria-label="${esc(u.name)} – ${APPS.find(a=>a.id===c).name}"></td>`).join('')}</tr>`}).join('');
+  $('#tHead').innerHTML='<th>Name</th><th>Role</th>'+APPS.map(a=>`<th class="c">${a.name.replace('Biomed ','')}</th>`).join('');
   $('#tStat').textContent=TEAM.length+' people';
 }
 $('#tBody').addEventListener('change',async e=>{const t=e.target.closest('.tick');if(!t)return;
