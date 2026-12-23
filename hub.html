@@ -106,7 +106,7 @@ dialog{border:0;border-radius:16px;padding:0;max-width:440px;width:calc(100% - 3
     <div class="page" id="team" hidden><h2>Team &amp; access</h2><p class="sub">Tick the apps each person can use. Changes apply straight away. Admins can use every app.</p>
       <div class="tbar"><button class="btn pri" id="addBtn">Add a person</button><span class="sp"></span><span class="hint" id="tStat" style="margin:0"></span></div>
       <div class="tw"><table><thead><tr id="tHead"></tr></thead><tbody id="tBody"></tbody></table></div>
-      <p class="note">New passwords, changing someone to admin, and removing a person: Equipment Audit → Account. Removing a person there removes their access to every app.</p>
+      <p class="note">New password: the person gets a one-time password and chooses their own the first time they sign in. Their app access and My Hours are kept. Changing someone to admin or removing a person: Equipment Audit → Account.</p>
     </div>
   </div>
 </main>
@@ -270,8 +270,8 @@ async function drawTeam(){
   $('#tBody').innerHTML=TEAM.map(u=>{const ea=effApps(u),adm=u.role==='admin';
     return `<tr><td><b>${esc(u.name)}</b>${u.uid===ME.uid?' <span class="tag">you</span>':''}${u.active!==true?' <span class="tag w">inactive</span>':u.must?' <span class="tag w">not signed in yet</span>':''}</td>
      <td>${adm?'<span class="tag a">Admin</span>':'<span class="tag">User</span>'}</td>
-     ${COLS.map(c=>`<td class="c" data-l="${APPS.find(a=>a.id===c).name}"><input type="checkbox" class="tick" data-u="${u.uid}" data-c="${c}" ${ea[c]?'checked':''} ${adm?'disabled title="Admins can use every app"':''} aria-label="${esc(u.name)} – ${APPS.find(a=>a.id===c).name}"></td>`).join('')}</tr>`}).join('');
-  $('#tHead').innerHTML='<th>Name</th><th>Role</th>'+APPS.map(a=>`<th class="c">${a.name.replace('Biomed ','')}</th>`).join('');
+     ${COLS.map(c=>`<td class="c" data-l="${APPS.find(a=>a.id===c).name}"><input type="checkbox" class="tick" data-u="${u.uid}" data-c="${c}" ${ea[c]?'checked':''} ${adm?'disabled title="Admins can use every app"':''} aria-label="${esc(u.name)} – ${APPS.find(a=>a.id===c).name}"></td>`).join('')}<td data-l="Password"><button class="btn sm" data-pw="${u.uid}">${u.uid===ME.uid?'Change mine':'New password'}</button></td></tr>`}).join('');
+  $('#tHead').innerHTML='<th>Name</th><th>Role</th>'+APPS.map(a=>`<th class="c">${a.name.replace('Biomed ','')}</th>`).join('')+'<th>Password</th>';
   $('#tStat').textContent=TEAM.length+' people';
 }
 $('#tBody').addEventListener('change',async e=>{const t=e.target.closest('.tick');if(!t)return;
@@ -279,6 +279,25 @@ $('#tBody').addEventListener('change',async e=>{const t=e.target.closest('.tick'
   try{await fs.updateDoc(ref('users/'+u.uid),{['apps.'+c]:v});u.apps={...(u.apps||{}),[c]:v};toast(`${u.name.split(' ')[0]} ${v?'can now use':'can no longer use'} ${appName}`)}
   catch(x){t.checked=!v;toast('Not saved: '+errText(x))}
   t.disabled=false});
+$('#tBody').addEventListener('click',async e=>{const b=e.target.closest('[data-pw]');if(!b||!isAdmin())return;
+  const u=TEAM.find(x=>x.uid===b.dataset.pw);if(!u)return;
+  if(u.uid===ME.uid){$('#acPw').click();return}
+  dialog('New password for '+u.name+'?',`<p>Their old password stops working straight away and you get a one-time password to give them. They choose their own the first time they sign in. Their app access and My Hours stay the same.</p><div class="msg" id="rE"></div>`,
+   '<button class="btn" id="rX">Cancel</button><button class="btn pri" id="rGo">Make new password</button>');
+  $('#rX').onclick=closeDlg;
+  $('#rGo').onclick=async()=>{$('#rGo').disabled=true;$('#rGo').textContent='Working…';
+   try{const pw=otp(),email=emailFor(u.name);
+    const a2=A.initializeApp(CFG,'reset'+Date.now());let uid;          // a second sign-in slot, so you stay signed in
+    try{const c=await au.createUserWithEmailAndPassword(au.getAuth(a2),email,pw);uid=c.user.uid;await au.signOut(au.getAuth(a2))}finally{try{await A.deleteApp(a2)}catch(_){}}
+    const keep={name:u.name,role:u.role||'user',must:true,active:u.active!==false,email,hrsKey:u.hrsKey||u.uid};
+    if(u.apps)keep.apps=u.apps;if(u.seen)keep.seen=u.seen;
+    await fs.setDoc(ref('users/'+uid),keep);
+    const r=(await getD('public/roster'))||{users:[]};r.users=(r.users||[]).map(x=>x.name===u.name?{...x,email,role:keep.role}:x);await fs.setDoc(ref('public/roster'),r);ROSTER=r;
+    await fs.deleteDoc(ref('users/'+u.uid));
+    dialog('One-time password',`<p>Give this to <b>${esc(u.name)}</b>. They sign in at this page and choose their own password.</p><div class="otp">${esc(pw)}</div><p class="hint">${esc(location.origin)}/hub/</p>`,'<button class="btn" id="cC">Copy</button><button class="btn pri" id="cD">Done</button>');
+    $('#cC').onclick=()=>navigator.clipboard.writeText(`MAIR Biomed – ${location.origin}/hub/\n${u.name}: ${pw}`).then(()=>toast('Copied'),()=>{});$('#cD').onclick=()=>{closeDlg();drawTeam()};
+   }catch(x){$('#rGo').disabled=false;$('#rGo').textContent='Make new password';$('#rE').textContent='Could not make a new password: '+errText(x)}};
+});
 $('#addBtn').onclick=()=>{
   dialog('Add a person',`<label class="f" for="aN">Full name</label><input class="in" id="aN" autocomplete="off">
    <label class="f" for="aR">Role</label><select class="in" id="aR"><option value="user">User</option><option value="admin">Admin – manages people and app access</option></select>
