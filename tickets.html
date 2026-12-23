@@ -104,12 +104,15 @@ kbd{background:#eef2f7;border:1px solid #d6dde8;border-radius:5px;padding:0 5px;
 
 <div class="card">
  <h2><span class="num">3</span> Send to d.Code</h2>
- <div class="hint" id="dueInfo" style="margin-bottom:8px"></div><div class="bar"><button class="pri big" id="sendBtn" onclick="send()">📤 Copy batch &amp; open d.Code</button><span class="hint">Then on the d.Code page click your <b>🎫 Ticket filler</b> bookmark → <b>Load batch</b> → <b>▶ Fill</b> → <b>Submit</b>. Repeat ▶ Fill for each ticket.</span></div>
+ <div class="hint" id="dueInfo" style="margin-bottom:8px"></div>
+ <div id="hlpOn" style="display:none;margin-bottom:10px"><div class="bar"><button class="pri big" id="autoBtn" onclick="autoSend()">⚡ Send to d.Code</button><span class="hint">Goes straight into d.Code – no bookmark needed. Scheduled tickets are sent on their day by themselves, even with this PC off.</span></div><div id="autoRes" style="margin-top:8px"></div></div>
+ <div class="bar" id="manBar"><button class="pri big" id="sendBtn" onclick="send()">📤 Copy batch &amp; open d.Code</button><span class="hint" id="manHint">Then on the d.Code page click your <b>🎫 Ticket filler</b> bookmark → <b>Load batch</b> → <b>▶ Fill</b> → <b>Submit</b>. Repeat ▶ Fill for each ticket.</span></div>
  <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Copy didn't work? Copy the batch by hand</summary><textarea id="manual" rows="3" readonly style="margin-top:6px;font-size:11px"></textarea></details>
 </div>
 
 <div class="card">
  <h2>🕘 Sent history</h2>
+ <div id="hlpQ"></div>
  <div class="stat" id="stats"></div>
  <div class="bar" style="margin:10px 0"><button onclick="exportCSV()">⬇ Export to Excel (CSV)</button><button onclick="reQueue()">↩ Put last batch back in queue</button><span class="sp"></span><button class="ghost" onclick="clearHist()">Clear history</button></div>
  <div style="overflow:auto;max-height:320px"><table class="tbl"><thead><tr><th>Sent</th><th>Asset</th><th>Location</th><th>Description</th></tr></thead><tbody id="hBody"></tbody></table></div>
@@ -227,7 +230,8 @@ function schUI(){const m=$('sch').value;document.querySelectorAll('.schO').forEa
 $('dWho').addEventListener('change',()=>{SS('who',$('dWho').value);preview()});
 const isDue=t=>!t.at||t.at.slice(0,10)<=todayS();
 function dueBar(){const due=Q.filter(isDue).length,later=Q.length-due,od=Q.filter(t=>t.at&&t.at.slice(0,10)<todayS()).length;
- $('sendBtn').innerHTML=later?`📤 Send today's ${due} ticket${due==1?'':'s'}`:'📤 Copy batch &amp; open d.Code';$('sendBtn').disabled=!due;
+ $('sendBtn').innerHTML=HELP?'📋 Use the bookmark instead':later?`📤 Send today's ${due} ticket${due==1?'':'s'}`:'📤 Copy batch &amp; open d.Code';$('sendBtn').disabled=!due;
+ if(HELP){$('autoBtn').innerHTML=!Q.length?'⚡ Send to d.Code':later?(due?`⚡ Send ${due} now + schedule ${later}`:`⚡ Schedule ${later} ticket${later==1?'':'s'}`):`⚡ Send ${due} ticket${due==1?'':'s'} to d.Code`;$('autoBtn').disabled=HBUSY||!Q.length;$('manHint').textContent='Backup: copies the batch and opens d.Code, then use your 🎫 Ticket filler bookmark there.'}
  const nx=Q.filter(t=>!isDue(t)).map(t=>t.at).sort()[0];
  $('dueInfo').innerHTML=Q.length?`<b>${due}</b> ready to send today${od?` (<span class="req">${od} overdue</span>)`:''}`+(later?` · <b>${later}</b> scheduled for later – next on ${fmtAt(nx)}`:''):'';
  $('topDue').style.display=Q.some(t=>t.at)&&due?'':'none';$('topDue').innerHTML=`📅 <b>${due}</b> scheduled ticket${due==1?' is':'s are'} due today. <button class="pri" onclick="document.getElementById('sendBtn').scrollIntoView({block:'center'})">Go to send</button>`}
@@ -271,7 +275,7 @@ function updProbs(){const nb=Q.filter(t=>rowBad(t)).length;$('qProbs').innerHTML
 function drawQ(){$('qCount').textContent=Q.length;updProbs();setTimeout(dueBar);$('qEmpty').style.display=Q.length?'none':'';$('sendBtn').disabled=!Q.length;
  const inp=(i,f,val,ph,extra='')=>`<input class="sm" data-i="${i}" data-f="${f}" value="${esc(val||'')}" placeholder="${ph}" autocomplete="off" ${extra}>`;
  $('qBody').innerHTML=Q.map((t,i)=>`<tr><td><input type="checkbox" class="qs" data-i="${i}" style="width:auto"></td><td>${i+1}</td>
- <td>${inp(i,'asset',t.asset,'Asset no.','list="dlAs"')}${inp(i,'equip',t.equip,'Equipment','list="dlEq"')}<span class="pill">${esc(t.type||'')}</span><div class="lg" style="margin-top:4px"><select class="sm" data-i="${i}" data-f="who" title="Assigned to"><option value="">👤 none</option>${people().concat(t.who&&!people().includes(t.who)?[t.who]:[]).map(p=>`<option${p===t.who?' selected':''}>${esc(p)}</option>`).join('')}</select><input class="sm" type="date" data-i="${i}" data-f="atD" value="${(t.at||'').slice(0,10)}" title="Submit on (empty = now)"></div>${t.at?`<span class="pill when">📅 ${fmtAt(t.at)}${isDue(t)?' · due':''}</span>`:''}</td>
+ <td>${inp(i,'asset',t.asset,'Asset no.','list="dlAs"')}${inp(i,'equip',t.equip,'Equipment','list="dlEq"')}<span class="pill">${esc(t.type||'')}</span><div class="lg" style="margin-top:4px"><select class="sm" data-i="${i}" data-f="who" title="Assigned to"><option value="">👤 none</option>${people().concat(t.who&&!people().includes(t.who)?[t.who]:[]).map(p=>`<option${p===t.who?' selected':''}>${esc(p)}</option>`).join('')}</select><input class="sm" type="date" data-i="${i}" data-f="atD" value="${(t.at||'').slice(0,10)}" title="Submit on (empty = now)"></div>${t.at?`<span class="pill when">📅 ${fmtAt(t.at)}${isDue(t)?' · due':''}</span>`:''}${t.err?`<div class="req" style="font-size:12px;margin-top:4px">⚠ Not sent: ${esc(t.err)}</div>`:''}</td>
  <td class="lc">${locCell(i)}</td>
  <td><textarea rows="3" data-i="${i}" data-f="desc">${esc(t.desc)}</textarea></td><td style="white-space:nowrap"><button class="ghost" title="Duplicate" onclick="Q.splice(${i}+1,0,{...Q[${i}]});saveQ()">⧉</button><button class="ghost" title="Delete" onclick="UNDO=Q.slice();Q.splice(${i},1);saveQ()">🗑</button></td></tr>`).join('');
  Q.forEach((t,i)=>{t.__prev={building:t.building,floor:t.floor,dept:t.dept,room:t.room};markRow(i)});$('manual').value=Q.length?batchJSON():''}
@@ -306,11 +310,70 @@ async function send(){const SQ=Q.filter(isDue);if(!SQ.length)return toast('Nothi
  const when=new Date().toISOString();H.unshift(...SQ.map(t=>({...t,sent:when,batch:BID})));SS('hist',H.slice(0,5000));SS('lastBatch',SQ);
  Q=Q.filter(t=>!isDue(t));saveQ();drawH();toast(ok?`📋 ${H.filter(h=>h.batch===BID).length} tickets copied – opening d.Code…`:'Copy the batch from the box below');
  if(ok)setTimeout(()=>window.open(DCODE,'_blank'),500)}
+
+/* ---------- one-click send through the MAIR helper (Google Apps Script) ---------- */
+let HELP=null,HBUSY=false;
+const dueMs=at=>{if(!at)return 0;const m=String(at).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);if(!m)return 0;return Date.UTC(+m[1],+m[2]-1,+m[3],(m[4]?+m[4]:7)-4,m[5]?+m[5]:0)};
+const newId=()=>'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+window.__setHelper=h=>{HELP=h&&h.url&&h.key?{url:h.url,key:h.key}:null;$('hlpOn').style.display=HELP?'':'none';
+ $('sendBtn').classList.toggle('pri',!HELP);$('sendBtn').classList.toggle('big',!HELP);dueBar();if(HELP)hlpStatus()};
+async function hcall(body){
+ const r=await fetch(HELP.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},body,{key:HELP.key})),redirect:'follow'});
+ if(!r.ok)throw new Error('the helper answered HTTP '+r.status);
+ let j;try{j=await r.json()}catch(e){throw new Error('the helper gave an unreadable answer')}
+ if(!j.ok)throw new Error(j.error||'helper error');return j}
+const WORK=/@(dcode\.ae|mediclinic\.ae|adnhc\.ae)$/i;
+async function autoSend(){
+ if(!HELP||HBUSY)return;if(!Q.length)return toast('The queue is empty');
+ if(!ME.name||!ME.email||!ME.phone){toast('Add your details first');return openM('mSet')}
+ if(!WORK.test(String(ME.email).trim())){toast('d.Code only accepts @mediclinic.ae, @adnhc.ae or @dcode.ae emails – change it in My details');return openM('mSet')}
+ const badI=Q.findIndex(t=>rowBad(t));if(badI>=0){toast('Ticket '+(badI+1)+': '+rowBad(Q[badI]));const r=$('qBody').children[badI];r&&r.scrollIntoView({block:'center'});return}
+ Q.forEach(t=>{if(!t.id)t.id=newId()});SS('queue',Q);
+ const now=Date.now(),wire=t=>({id:t.id,at:t.at||'',who:t.who||'',asset:t.asset||'',desc:t.desc||'',building:t.building||'',floor:t.floor||'',dept:t.dept||'',room:t.room||'',cid:t.cid||'',fid:t.fid||'',lid:t.lid||'',rid:t.rid||''});
+ const dueT=Q.filter(t=>dueMs(t.at)<=now+60000),laterT=Q.filter(t=>dueMs(t.at)>now+60000);
+ const chunks=[];for(let i=0;i<dueT.length;i+=35)chunks.push(dueT.slice(i,i+35));if(!chunks.length)chunks.push([]);chunks[0]=chunks[0].concat(laterT);
+ HBUSY=true;const btn=$('autoBtn'),lbl=btn.innerHTML;btn.disabled=true;$('sendBtn').disabled=true;
+ const res={sent:[],sched:[],fail:[]},batch='B'+Date.now(),byId={};Q.forEach(t=>byId[t.id]=t);let stopErr='';
+ try{
+  let done=0;
+  for(const ch of chunks){
+   btn.innerHTML=`⏳ Sending ${Math.min(done+1,dueT.length||1)}–${Math.min(done+ch.filter(t=>dueMs(t.at)<=now+60000).length,dueT.length)} of ${dueT.length}…`;if(!dueT.length)btn.innerHTML='⏳ Handing over scheduled tickets…';
+   let j;try{j=await hcall({action:'send',batch,me:ME,fmap:FMAP,tickets:ch.map(wire)})}catch(e){stopErr=String(e.message||e).replace(/[.\s]+$/,'');break}
+   for(const r of j.results){const t=byId[r.id];if(!t)continue;
+    if(r.scheduled)res.sched.push(t);else if(r.ok){t.where=r.where||'';res.sent.push(t)}else{t.err=r.msg||'not accepted';res.fail.push(t)}}
+   done+=ch.filter(t=>dueMs(t.at)<=now+60000).length;
+   if(j.results.some(r=>r.retry&&!r.ok))break}
+ }finally{HBUSY=false;btn.disabled=false;btn.innerHTML=lbl;$('sendBtn').disabled=!Q.length}
+ const when=new Date().toISOString(),gone=new Set(res.sent.concat(res.sched).map(t=>t.id));
+ res.sent.forEach(t=>{delete t.err;H.unshift(Object.assign({},t,{desc:String(t.desc||'').replace(/\{location\}/g,t.where||'the location'),where:t.where||'',sent:when,batch,via:'helper'}))});SS('hist',H.slice(0,5000));
+ const OH=LS('onHelper')||[];res.sched.forEach(t=>{delete t.err;OH.push(Object.assign({},t,{handed:when}))});SS('onHelper',OH);
+ Q=Q.filter(t=>!gone.has(t.id));saveQ();drawH();hlpDraw();
+ const parts=[];if(res.sent.length)parts.push(`✅ ${res.sent.length} sent`);if(res.sched.length)parts.push(`⏰ ${res.sched.length} scheduled on the helper`);if(res.fail.length)parts.push(`⚠ ${res.fail.length} not sent – see the red notes in the queue`);
+ if(stopErr)parts.push(`⛔ Stopped: ${stopErr}. Unsent tickets are still in the queue – try again, or use the bookmark below.`);
+ $('autoRes').innerHTML=parts.length?`<div class="${stopErr||res.fail.length?'req':'hint'}" style="font-size:13.5px">${parts.map(esc).join(' · ')}</div>`:'';
+ toast(parts.join(' · ')||'Nothing sent');if(HELP)setTimeout(hlpStatus,800)}
+function hlpDraw(st){const OH=LS('onHelper')||[];const el=$('hlpQ');if(!HELP||!OH.length){el.innerHTML='';return}
+ const live=st?new Set(st.queued.map(q=>q.id)):null;
+ el.innerHTML=`<div class="card" style="background:#f5f3ff;border-color:#ddd6fe;margin:0 0 12px;padding:12px"><b>⏰ Waiting on the helper: ${OH.length}</b> <span class="hint">– sent to d.Code on their day by themselves</span>
+ <div style="overflow:auto;max-height:220px;margin-top:6px"><table class="tbl"><tbody>${OH.slice().sort((a,b)=>dueMs(a.at)-dueMs(b.at)).map(t=>`<tr><td class="hint" style="white-space:nowrap">📅 ${fmtAt(t.at)}</td><td><b>${esc(t.asset||'—')}</b></td><td>${esc((t.desc||'').slice(0,90))}</td><td><button class="sm" data-hc="${esc(t.id)}">↩ Take back</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="bar" style="margin-top:6px"><button class="sm" onclick="hlpStatus(true)">↻ Check now</button>${live?'':' <span class="hint">checking…</span>'}</div></div>`}
+async function hlpStatus(manual){if(!HELP)return;let st;try{st=await hcall({action:'status'})}catch(e){if(manual)toast('Helper not reachable: '+e.message);return}
+ let OH=LS('onHelper')||[];const live=new Set(st.queued.map(q=>q.id)),logBy={};(st.log||[]).forEach(l=>{if(!logBy[l.id])logBy[l.id]=l});
+ const keep=[],back=[];let moved=0;
+ OH.forEach(t=>{if(live.has(t.id))return keep.push(t);const l=logBy[t.id];
+  if(l&&l.ok){const w=String(l.msg||'').replace(/^Sent – /,'');H.unshift(Object.assign({},t,{desc:String(t.desc||'').replace(/\{location\}/g,w||'the location'),where:w,sent:l.when,via:'helper (scheduled)'}));moved++}
+  else if(l&&!l.ok){t.err=l.msg||'not accepted';back.push(t)}
+  else keep.push(t)});
+ if(moved)SS('hist',H.slice(0,5000));if(back.length){Q=Q.concat(back);saveQ();toast(back.length+' scheduled ticket(s) could not be sent – back in the queue with the reason')}
+ SS('onHelper',keep);drawH();hlpDraw(st);if(manual)toast(moved?moved+' scheduled ticket(s) were sent':'Up to date')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-hc]');if(!b||!HELP)return;b.disabled=true;
+ try{await hcall({action:'cancel',ids:[b.dataset.hc]});let OH=LS('onHelper')||[];const t=OH.find(x=>x.id===b.dataset.hc);SS('onHelper',OH.filter(x=>x.id!==b.dataset.hc));if(t){Q.push(t);saveQ()}hlpDraw();toast('Taken back into the queue – you can edit it and send again')}
+ catch(x){b.disabled=false;toast('Could not take it back: '+x.message)}});
 function reQueue(){const l=LS('lastBatch');if(!l||!l.length)return toast('No batch to restore');Q=Q.concat(l);saveQ();toast('Last batch put back in the queue')}
 /* ---------- history ---------- */
 function drawH(){const today=new Date().toISOString().slice(0,10),mon=today.slice(0,7);
  $('stats').innerHTML=`<div><b>${H.filter(h=>h.sent.startsWith(today)).length}</b><span class="hint">today</span></div><div><b>${H.filter(h=>h.sent.startsWith(mon)).length}</b><span class="hint">this month</span></div><div><b>${H.length}</b><span class="hint">total</span></div>`;
- $('hBody').innerHTML=H.slice(0,300).map(h=>`<tr><td class="hint">${new Date(h.sent).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})}</td><td><b>${esc(h.asset||'—')}</b>${h.who?'<br><span class="pill who">👤 '+esc(h.who)+'</span>':''}</td><td>${locTxt(h)}</td><td>${esc(h.desc)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Nothing sent yet</td></tr>'}
+ $('hBody').innerHTML=H.slice(0,300).map(h=>`<tr><td class="hint">${new Date(h.sent).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})}</td><td><b>${esc(h.asset||'—')}</b>${h.who?'<br><span class="pill who">👤 '+esc(h.who)+'</span>':''}</td><td>${h.where?esc(h.where):locTxt(h)}</td><td>${esc(h.desc)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Nothing sent yet</td></tr>'}
 function exportCSV(){if(!H.length)return toast('No history yet');const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const rows=[['Sent','Type','Assigned to','Asset','Equipment','Building','Floor','Department','Room','Description'].map(c).join(',')].concat(H.map(h=>[new Date(h.sent).toLocaleString('en-GB'),h.type,h.who,h.asset,h.equip,h.building,h.floor,h.dept,h.room,h.desc].map(c).join(',')));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv'}));a.download='MCME_tickets_'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
@@ -337,7 +400,10 @@ function useAssets(list){ // fill the asset list in place (other code keeps its 
  for(const k in AMAP)delete AMAP[k];ASSETS.forEach(a=>AMAP[a[0].toUpperCase()]=a[1]);
  EQL.length=0;[...new Set(ASSETS.map(a=>a[1]).filter(Boolean))].sort().forEach(x=>EQL.push([x,'']));
  $('dlAs').innerHTML=ASSETS.map(a=>`<option value="${esc(a[0])}">${esc(a[1])}</option>`).join('');$('dlEq').innerHTML=EQL.map(x=>`<option value="${esc(x[0])}">`).join('');
- const n=$('alMsg');if(n){n.textContent=ASSETS.length?'':'Asset list not loaded yet – sign in on MAIR Biomed to load it. Equipment names will not fill in by themselves until then.';n.style.display=ASSETS.length?'none':''}}
+ alNote(ASSETS.length?'':'Loading the asset list…')}
+function alNote(t){const n=$('alMsg');if(n){n.textContent=t;n.style.display=t?'':'none'}}
+window.__alNote=t=>{if(!ASSETS.length)alNote(t)};
+window.__AL_OUT='Asset list not loaded – sign in on MAIR Biomed to load it. Equipment names will not fill in by themselves until then.';
 window.__useAssets=list=>{useAssets(list);try{localStorage.setItem('tm_assetList',JSON.stringify(ASSETS))}catch(e){}try{preview()}catch(e){}};
 useAssets(ASSETS.slice());
 {const d=new Date();$('dMon').value=MON[d.getMonth()]+' '+d.getFullYear();$('dDate').value=d.toLocaleDateString('en-GB')}
@@ -353,10 +419,12 @@ try{
  const auth=au.getAuth(app);try{await au.setPersistence(auth,au.browserLocalPersistence)}catch(e){}
  let db;try{db=fs.initializeFirestore(app,{experimentalForceLongPolling:true,localCache:fs.memoryLocalCache()})}catch(e){db=fs.getFirestore(app)}
  au.onAuthStateChanged(auth,async u=>{
-  if(!u)return;
+  if(!u){window.__alNote(window.__AL_OUT);return}
   try{const d=await fs.getDoc(fs.doc(db,'tickets_ref','assets'));
-   if(d.exists()){const v=JSON.parse(d.data().list||'[]');if(Array.isArray(v)&&v.length)window.__useAssets(v)}}
-  catch(e){console.warn('Asset list not loaded:',e&&e.code||e)}
+   if(d.exists()){const v=JSON.parse(d.data().list||'[]');if(Array.isArray(v)&&v.length)window.__useAssets(v)}else window.__alNote(window.__AL_OUT)}
+  catch(e){console.warn('Asset list not loaded:',e&&e.code||e);window.__alNote(window.__AL_OUT)}
+  try{const h=await fs.getDoc(fs.doc(db,'tickets_ref','helper'));if(h.exists())window.__setHelper(h.data())}
+  catch(e){console.warn('Helper settings not loaded:',e&&e.code||e)}
  });
-}catch(e){console.warn('Sign-in not available; using the saved asset list',e)}
+}catch(e){console.warn('Sign-in not available; using the saved asset list',e);window.__alNote(window.__AL_OUT)}
 </script></body></html>
