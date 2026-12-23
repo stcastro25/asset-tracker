@@ -43,7 +43,7 @@ kbd{background:#eef2f7;border:1px solid #d6dde8;border-radius:5px;padding:0 5px;
 <main>
 <div class="duebar" id="topDue" style="display:none"></div>
 <div class="card" id="firstRun" style="display:none;border-color:#f59e0b;background:#fffbeb">
- <b>First time?</b> Do the 1-minute setup: add your details and the <b>Ticket filler</b> bookmark. <button class="pri" onclick="openM('mHelp')">Start setup</button>
+ <b>First time?</b> Do the 1-minute setup: add your name, work email and phone. <button class="pri" onclick="openM('mHelp')">Start setup</button>
 </div>
 
 <div class="card">
@@ -124,22 +124,30 @@ kbd{background:#eef2f7;border:1px solid #d6dde8;border-radius:5px;padding:0 5px;
  <div><label>Phone</label><input id="mePhone"></div><div style="grid-column:1/-1"><label>People you assign tickets to (one per line)</label><textarea id="mePeople" rows="3" placeholder="Seth&#10;Ribero"></textarea></div><div><label>Team</label><select id="meTeam"><option>MAIR Bio Medical</option><option>MAIR Engineering</option></select></div></div>
  <div class="bar" style="margin-top:14px"><span class="sp"></span><button class="pri" onclick="saveMe()">Save</button></div></div></div>
 
-<div class="modal" id="mHelp"><div class="card"><h2>❓ One-time setup (PC)</h2>
+<div class="modal" id="mHelp"><div class="card"><h2>❓ One-time setup</h2>
  <ol class="steps">
-  <li>Click <b>⚙ My details</b> and enter your name, email and phone.</li>
-  <li><b>Already have the bookmark?</b> If its panel doesn't say <b>v7</b>, right-click the old <b>Ticket filler</b> bookmark → Delete, then do step 3 again.</li>
+  <li>Click <b>⚙ My details</b> and enter your name, phone and your <b>work email</b> (@mediclinic.ae – d.Code doesn't accept Gmail).</li>
+ </ol>
+ <p class="hint">That's all. No bookmark is needed.</p>
+ <h2 style="margin-top:14px">Every time</h2>
+ <ol class="steps">
+  <li>Add your tickets to the queue here.</li>
+  <li>Press <b>⚡ Send to d.Code</b>. The tickets go straight into d.Code and move to <b>History</b> with their location.</li>
+  <li>Tickets with a later date are handed to the helper and sent on their day by themselves, even with this PC off. They show under <b>⏰ Waiting on the helper</b> until then.</li>
+ </ol>
+ <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Backup only: the Ticket filler bookmark (if ⚡ Send to d.Code ever stops working)</summary>
+ <ol class="steps">
+  <li><b>Already have the bookmark?</b> If its panel doesn't say <b>v7</b>, right-click the old <b>Ticket filler</b> bookmark → Delete, then do the drag step again.</li>
   <li>Show your bookmarks bar: press <b>Ctrl+Shift+B</b>.</li>
   <li>Drag this orange button onto the bookmarks bar:<br><br><a class="bm" id="bmLink" href="#" onclick="alert('Drag me to your bookmarks bar – don\'t click here.');return false">🎫 Ticket filler</a><br><br>
    <span class="hint">Can't drag? Right-click the bookmarks bar → <b>Add page</b>, name it <b>Ticket filler</b>, and paste the code from <button onclick="copyBm()" style="padding:2px 8px">Copy bookmark code</button> as the URL.</span></li>
- </ol>
- <h2 style="margin-top:14px">Every time</h2>
- <ol class="steps">
-  <li>Add tickets here → <b>📤 Copy batch &amp; open d.Code</b>.</li>
+  <li>Then use <b>📋 Use the bookmark instead</b>: it copies the batch and opens d.Code.</li>
   <li>On the d.Code page click the <b>🎫 Ticket filler</b> bookmark → <b>📋 Load batch</b> (allow clipboard if asked).</li>
   <li>Press <b>▶ Fill</b>, check the form, press d.Code's <b>Submit</b>. After the page reloads, click the bookmark again for the next ticket.</li>
   <li>Or press <b>⏩ Run all automatically</b>: the filler fills and submits every ticket on its own, with no more clicks. <b>⏹ Stop</b> halts it; tickets it can't do (bad asset, room needed) are skipped and listed in the report.</li>
  </ol>
- <p class="hint">If a department needs a <b>Room</b> and none was given, the filler stops and asks you to pick it. Floors with no departments in d.Code can't be ticketed and are greyed out here.</p>
+ <p class="hint">If a department needs a <b>Room</b> and none was given, the filler stops and asks you to pick it.</p></details>
+ <p class="hint">Floors with no departments in d.Code can't be ticketed and are greyed out here.</p>
  <div class="bar"><span class="sp"></span><button class="pri" onclick="closeM()">Done</button></div></div></div>
 <div class="toast" id="toast"></div>
 <datalist id="dlAs"></datalist><datalist id="dlEq"></datalist>
