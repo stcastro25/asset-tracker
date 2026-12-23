@@ -151,7 +151,7 @@ let A,au,fs,app,auth,db;
 try{A=await import(G+'firebase-app.js');au=await import(G+'firebase-auth.js');fs=await import(G+'firebase-firestore.js');}
 catch(e){$('#gbox').innerHTML='<div class="logo"><b>MAIR Biomed</b></div><p class="msg">Can’t load the sign-in. Check the internet connection and reload.</p><button class="btn wide" onclick="location.reload()">Reload</button>';throw e}
 app=A.getApps().find(x=>x.name==='[DEFAULT]')||A.initializeApp(CFG);
-auth=au.getAuth(app);try{await au.setPersistence(auth,au.browserLocalPersistence)}catch(e){}
+auth=(()=>{try{return au.initializeAuth(app,{persistence:au.browserLocalPersistence})}catch(e){return au.getAuth(app)}})();try{await au.setPersistence(auth,au.browserLocalPersistence)}catch(e){}
 try{db=fs.initializeFirestore(app,{experimentalForceLongPolling:true,localCache:fs.memoryLocalCache()})}catch(e){db=fs.getFirestore(app)}
 const ref=p=>fs.doc(db,...p.split('/'));
 const getD=async p=>{const s=await fs.getDoc(ref(p));return s.exists()?s.data():null};
