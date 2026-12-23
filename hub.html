@@ -201,14 +201,16 @@ try{NEXTMSG=sessionStorage.getItem('hub-msg')||'';sessionStorage.removeItem('hub
 au.onAuthStateChanged(auth,async u=>{
   if(!u){ME=null;if(UNSUBME){UNSUBME();UNSUBME=null}if(started){location.reload();return}const m=NEXTMSG;NEXTMSG='';await signInScreen(m);return}
   gateMsg('<div class="spin">Signing in…</div>');
-  let d=null;try{d=await getD('users/'+u.uid)}catch(e){d=null}
+  // read the account; a slow or patchy network is retried and never signs anyone out
+  let d=null,rErr=null;for(let i=0;i<5;i++){try{d=await getD('users/'+u.uid);rErr=null;break}catch(e){rErr=e;if(/permission/.test(e.code||''))break;gateMsg('<div class="spin">Signing in… (slow network, trying again)</div>');await new Promise(r=>setTimeout(r,700*(i+1)))}}
+  if(rErr&&!/permission/.test(rErr.code||'')){gateMsg('<p><b>Can’t reach the database right now.</b></p><p class="sub">You are still signed in. Check the Wi-Fi or mobile data, then try again.</p><button class="pri" style="width:100%" onclick="location.reload()">Try again</button>');return}
   if(!d||d.active!==true){setMsg('This account is not active or has been removed. Ask an admin.');await au.signOut(auth);return}
   if(d.must){$('#gate').hidden=false;$('#gbox').innerHTML='<div class="spin">Almost there…</div>';await choosePw(true);d.must=false}
   ME={uid:u.uid,...d};started=true;$('#gate').hidden=true;
   try{localStorage.setItem(LASTN,d.name)}catch(e){}
   renderShell();if(d.role==='admin')initLegacy();
   // live: when an admin changes this person's access, the menu updates straight away
-  UNSUBME=fs.onSnapshot(ref('users/'+u.uid),s=>{if(!s.exists()||s.data().active!==true){setMsg('You were signed out because your account was changed by an admin.');au.signOut(auth);return}const n=s.data();
+  UNSUBME=fs.onSnapshot(ref('users/'+u.uid),s=>{if(s.metadata&&s.metadata.fromCache)return;if(!s.exists()||s.data().active!==true){setMsg('You were signed out because your account was changed by an admin.');au.signOut(auth);return}const n=s.data();
     const before=JSON.stringify(effApps(ME))+ME.role;ME={uid:u.uid,...n};if(JSON.stringify(effApps(ME))+ME.role!==before){renderShell();toast('Your app access was updated')}},
     e=>{if(e&&/permission/.test(e.code||'')){setMsg('You were signed out because your account was changed by an admin (removed, or given a new password).');au.signOut(auth)}});
 });
