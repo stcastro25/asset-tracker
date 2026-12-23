@@ -1691,7 +1691,7 @@ async function firebaseDb(){
   const G='https://www.gstatic.com/firebasejs/10.12.2/';let A,au,fs;
   try{A=await import(G+'firebase-app.js');au=await import(G+'firebase-auth.js');fs=await import(G+'firebase-firestore.js');}catch(e){return null;}
   const app=A.getApps().find(x=>x.name==='[DEFAULT]')||A.initializeApp(cfg);
-  const auth=au.getAuth(app);try{await au.setPersistence(auth,au.browserLocalPersistence);}catch(e){}
+  const auth=(()=>{try{return au.initializeAuth(app,{persistence:au.browserLocalPersistence})}catch(e){return au.getAuth(app)}})();try{await au.setPersistence(auth,au.browserLocalPersistence);}catch(e){}
   let db;try{db=fs.initializeFirestore(app,{experimentalForceLongPolling:true,localCache:fs.memoryLocalCache()});}catch(e){db=fs.getFirestore(app);}
   FB.auth={signInWithEmailAndPassword:(e,p)=>au.signInWithEmailAndPassword(auth,e,p),sendPasswordResetEmail:e=>au.sendPasswordResetEmail(auth,e),signOut:()=>au.signOut(auth)};
   const col=fs.collection(db,window.FIREBASE_COLLECTION||'asset_tracker_chunks');
