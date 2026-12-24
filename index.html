@@ -273,13 +273,20 @@ details.isec{margin-top:8px} details.isec summary{cursor:pointer;font-weight:600
 /* labels */
 .lprev{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:var(--bg);border-radius:10px;padding:14px;max-height:50vh;overflow:auto}
 .lbl{width:60mm;height:32mm;background:#fff;border:1px solid #D5DCE3;border-radius:1.5mm;padding:1.6mm 2.2mm;display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif;color:#000;overflow:hidden;flex:none}
-.lbl .lh{background:#000;color:#fff;font-weight:800;font-size:8pt;letter-spacing:.12em;text-align:center;border-radius:.8mm;padding:.3mm 0;margin-bottom:.6mm}
+.lbl .lh{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#000;color:#fff;font-weight:800;font-size:8pt;letter-spacing:.12em;text-align:center;border-radius:.8mm;padding:.3mm 0;margin-bottom:.6mm}
 .lbl .lb{display:flex;gap:1.6mm;flex:1;min-height:0}
 .lbl .lt{flex:1;min-width:0;font-size:6.2pt;line-height:1.22;font-weight:600}
 .lbl .lt div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbl .bcw{width:23mm;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .lbl .bcw svg{width:23mm;height:13mm;display:block}
 .lbl .bcw span{font:700 7pt/1 Consolas,monospace;margin-top:.4mm}
+/* 1x3 inch sticker (76.2 x 25.4 mm) */
+.lbl.w3{width:76.2mm;height:25.4mm;padding:1.1mm 2mm}
+.lbl.w3 .lh{font-size:6.5pt;padding:.1mm 0;margin-bottom:.4mm;letter-spacing:.1em}
+.lbl.w3 .lt{font-size:5.6pt;line-height:1.14}
+.lbl.w3 .bcw{width:31mm}
+.lbl.w3 .bcw svg{width:31mm;height:12mm}
+.lbl.w3 .bcw span{font-size:7.5pt}
 #print-area{display:none}
 @media print{
   @page{margin:0}
@@ -290,6 +297,8 @@ details.isec{margin-top:8px} details.isec summary{cursor:pointer;font-weight:600
   .psheet .lbl{border:0;width:63.5mm;height:33.9mm;padding:2mm 2.6mm}
   .psingle{width:60mm;height:32mm;page-break-after:always;break-after:page}
   .psingle .lbl{border:0}
+  .pw3{width:76.2mm;height:25.4mm;page-break-after:always;break-after:page;overflow:hidden}
+  .pw3 .lbl{border:0;border-radius:0}
 }
 
 /* toast */
@@ -1323,31 +1332,32 @@ function applyImport(){
 }
 
 /* ---------- barcode labels (Code 128 of the FAID, MAIR layout) ---------- */
-function labelHTML(r){
+function labelHTML(r,cls=''){
   let svg='';
   try{if(r.faid&&window.JsBarcode){const el=document.createElementNS('http://www.w3.org/2000/svg','svg');JsBarcode(el,String(r.faid),{format:'CODE128',displayValue:false,margin:0,height:60,width:2});el.setAttribute('preserveAspectRatio','none');svg=el.outerHTML;}}catch(e){svg='';}
-  return `<div class="lbl"><div class="lh">MAIR</div><div class="lb"><div class="lt"><div>CLA: ${esc(r.cls)}</div><div>INS: ${esc(isDate(r.inst)?r.inst.split('-').reverse().join('/'):'')}</div><div>LID: ${esc(r.id)}</div><div>NA: ${esc(r.name)}</div><div>MO: ${esc(r.model)}</div><div>Dept: ${esc(r.dept)}</div><div>SN: ${esc(r.serial)}</div><div>MF: ${esc(r.mfr)}</div></div><div class="bcw">${svg||'<span class="muted">no FAID</span>'}<span>${esc(r.faid)}</span></div></div></div>`;
+  return `<div class="lbl${cls?' '+cls:''}"><div class="lh">MAIR</div><div class="lb"><div class="lt"><div>CLA: ${esc(r.cls)}</div><div>INS: ${esc(isDate(r.inst)?r.inst.split('-').reverse().join('/'):'')}</div><div>LID: ${esc(r.id)}</div><div>NA: ${esc(r.name)}</div><div>MO: ${esc(r.model)}</div><div>Dept: ${esc(r.dept)}</div><div>SN: ${esc(r.serial)}</div><div>MF: ${esc(r.mfr)}</div></div><div class="bcw">${svg||'<span class="muted">no FAID</span>'}<span>${esc(r.faid)}</span></div></div></div>`;
 }
 async function openLabels(rows){
   rows=(rows||[]).filter(Boolean);
   if(!rows.length){toast('Select assets or filter the list first');return;}
   try{await loadLib('jsbarcode');}catch(e){toast('Could not load the barcode generator');return;}
   const m=openModal('m1',`${mhead('m1',`Print ${plural(rows.length,'label')}`)}<div class="mb">
-    <div class="srow" style="margin-bottom:12px"><div class="seg" id="lb-fmt"><button class="on" data-v="a4">A4 sheet · 24 per page</button><button data-v="single">Label printer · 60×32 mm</button></div><span class="sm muted" id="lb-info"></span></div>
-    <div class="lprev">${rows.slice(0,12).map(labelHTML).join('')}</div>${rows.length>12?`<p class="sm muted">Preview shows 12 of ${fmtN(rows.length)}.</p>`:''}
+    <div class="srow" style="margin-bottom:12px"><div class="seg" id="lb-fmt"><button class="on" data-v="a4">A4 sheet · 24 per page</button><button data-v="single">Label printer · 60×32 mm</button><button data-v="w3">Sticker · 1×3 in</button></div><span class="sm muted" id="lb-info"></span></div>
+    <div class="lprev" id="lb-prev">${rows.slice(0,12).map(r=>labelHTML(r)).join('')}</div>${rows.length>12?`<p class="sm muted">Preview shows 12 of ${fmtN(rows.length)}.</p>`:''}
     ${window.__ARTIFACT?'<p class="xs muted">Here the labels are saved as a page — open it on a computer and print.</p>':''}<p class="xs muted">Barcode = FAID (Code 128), the same as your MAIR equipment labels, so it scans straight to the asset.</p>
   </div><div class="mf"><span class="sp"></span><button class="btn" data-close="m1">Cancel</button><button class="btn pri" id="lb-go">${window.__ARTIFACT?'Save to print':'Print'}</button></div>`,{size:'lg'});
-  const info=()=>{const f=$('#lb-fmt .on',m).dataset.v;$('#lb-info',m).textContent=f==='a4'?`${plural(Math.ceil(rows.length/24),'page')} (e.g. Avery L7159)`:`${plural(rows.length,'label')}`;};info();
+  const info=()=>{const f=$('#lb-fmt .on',m).dataset.v;$('#lb-prev',m).innerHTML=rows.slice(0,12).map(r=>labelHTML(r,f==='w3'?'w3':'')).join('');$('#lb-info',m).textContent=f==='w3'?`${plural(rows.length,'sticker')} · 3 in wide × 1 in tall`:f==='a4'?`${plural(Math.ceil(rows.length/24),'page')} (e.g. Avery L7159)`:`${plural(rows.length,'label')}`;};info();
   m.addEventListener('click',e=>{const b=e.target.closest('#lb-fmt button');if(b){$$('#lb-fmt button',m).forEach(x=>x.classList.toggle('on',x===b));info();}});
   $('#lb-go',m).onclick=()=>{
     const f=$('#lb-fmt .on',m).dataset.v;let html='';
-    if(f==='a4'){for(let i=0;i<rows.length;i+=24)html+=`<div class="psheet">${rows.slice(i,i+24).map(labelHTML).join('')}</div>`;}
+    if(f==='a4'){for(let i=0;i<rows.length;i+=24)html+=`<div class="psheet">${rows.slice(i,i+24).map(r=>labelHTML(r)).join('')}</div>`;}
+    else if(f==='w3')html=rows.map(r=>`<div class="pw3">${labelHTML(r,'w3')}</div>`).join('');
     else html=rows.map(r=>`<div class="psingle">${labelHTML(r)}</div>`).join('');
     if(window.__ARTIFACT){ // printing isn't allowed here: hand over a ready-to-print page instead
       const css=$('style').textContent;
-      const doc=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>MAIR labels</title><style>${css}</style><style>#print-area{display:block!important}body{background:#fff;height:auto}@media screen{.psheet{display:grid;grid-template-columns:repeat(3,63.5mm);grid-auto-rows:33.9mm;gap:2.5mm;margin:10mm auto;width:max-content}.psingle{margin:4mm}}</style>${f==='single'?'<style>@page{size:60mm 32mm;margin:0}</style>':'<style>@page{size:A4;margin:0}</style>'}</head><body class="printing"><div id="print-area">${html}</div></body></html>`;
+      const doc=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>MAIR labels</title><style>${css}</style><style>#print-area{display:block!important}body{background:#fff;height:auto}@media screen{.psheet{display:grid;grid-template-columns:repeat(3,63.5mm);grid-auto-rows:33.9mm;gap:2.5mm;margin:10mm auto;width:max-content}.psingle,.pw3{margin:4mm}}</style>${(f==='w3'?'<style>@page{size:76.2mm 25.4mm;margin:0}</style>':f==='single'?'<style>@page{size:60mm 32mm;margin:0}</style>':'<style>@page{size:A4;margin:0}</style>')}</head><body class="printing"><div id="print-area">${html}</div></body></html>`;
       closeModal('m1');saveBlob(new Blob([doc],{type:'text/html'}),`MAIR_labels_${today()}.html`);toast('Open the saved file and print it');return;}
-    const pa=$('#print-area');pa.innerHTML=(f==='single'?'<style>@page{size:60mm 32mm;margin:0}</style>':'<style>@page{size:A4;margin:0}</style>')+html;
+    const pa=$('#print-area');pa.innerHTML=(f==='w3'?'<style>@page{size:76.2mm 25.4mm;margin:0}</style>':f==='single'?'<style>@page{size:60mm 32mm;margin:0}</style>':'<style>@page{size:A4;margin:0}</style>')+html;
     document.body.classList.add('printing');setTimeout(()=>window.print(),60);
   };
 }
