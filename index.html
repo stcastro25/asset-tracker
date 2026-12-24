@@ -1334,24 +1334,108 @@ function labelHTML(r,cls){if(typeof cls!=='string')cls='';
   try{if(r.faid&&window.JsBarcode){const el=document.createElementNS('http://www.w3.org/2000/svg','svg');JsBarcode(el,String(r.faid),{format:'CODE128',displayValue:false,margin:0,height:60,width:2});el.setAttribute('preserveAspectRatio','none');svg=el.outerHTML;}}catch(e){svg='';}
   return `<div class="lbl${cls?' '+cls:''}"><div class="lh">MAIR</div><div class="lb"><div class="lt"><div>CLA: ${esc(r.cls)}</div><div>INS: ${esc(isDate(r.inst)?r.inst.split('-').reverse().join('/'):'')}</div><div>LID: ${esc(r.id)}</div><div>NA: ${esc(r.name)}</div><div>MO: ${esc(r.model)}</div><div>Dept: ${esc(r.dept)}</div><div>SN: ${esc(r.serial)}</div><div>MF: ${esc(r.mfr)}</div></div><div class="bcw">${svg||'<span class="muted">no FAID</span>'}<span>${esc(r.faid)}</span></div></div></div>`;
 }
+/* ---------- stickers drawn to an exact size (for Custom size and Download PDF) ---------- */
+const LB_SIZES={a4:{w:63.5,h:33.9,sheet:true},single:{w:60,h:32},s3:{w:76.2,h:25.4}};
+const LB_PRESETS=[['3×1 in',76.2,25.4],['2×1 in',50.8,25.4],['4×2 in',101.6,50.8],['50×25 mm',50,25],['60×32 mm',60,32],['40×30 mm',40,30]];
+function lbCustom(){let c={w:76.2,h:25.4,u:'in'};try{c=Object.assign(c,JSON.parse(localStorage.getItem('at_lbcustom')||'{}'))}catch(e){}return c}
+function lbLines(r){return [['CLA',r.cls],['INS',isDate(r.inst)?r.inst.split('-').reverse().join('/'):''],['LID',r.id],['NA',r.name],['MO',r.model],['Dept',r.dept],['SN',r.serial],['MF',r.mfr]].map(([k,v])=>k+': '+(v==null?'':String(v)))}
+function drawSticker(r,wmm,hmm,dpi){
+  const px=mm=>Math.round(mm*dpi/25.4),W=px(wmm),H=px(hmm),c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.textBaseline='top';
+  const pad=px(Math.max(1,Math.min(2,hmm*.06))),lines=lbLines(r),fam='Arial,Helvetica,sans-serif';
+  const fit=(t,max,font)=>{g.font=font;if(g.measureText(t).width<=max)return t;let a=0,b=t.length;while(a<b){const m=(a+b+1)>>1;if(g.measureText(t.slice(0,m)+'…').width<=max)a=m;else b=m-1}return t.slice(0,a)+'…'};
+  const bar=(x,y,w,h)=>{ // barcode: whole pixels per bar so it stays sharp and scannable
+    if(!r.faid||!window.JsBarcode){g.font=`${Math.round(h*.22)}px ${fam}`;g.fillStyle='#777';g.textAlign='center';g.fillText('no FAID',x+w/2,y+h*.35);g.textAlign='left';g.fillStyle='#000';return}
+    const t=document.createElement('canvas');JsBarcode(t,String(r.faid),{format:'CODE128',displayValue:false,margin:0,width:1,height:10});
+    const mods=t.width,quiet=10,k=Math.max(1,Math.floor(w/(mods+quiet*2))),bw=mods*k,tx=Math.round(x+(w-bw)/2);
+    const fs=Math.max(8,Math.round(Math.min(h*.2,px(3.2)))),bh=Math.max(4,h-fs-px(.6));
+    g.imageSmoothingEnabled=false;g.drawImage(t,0,0,mods,1,tx,y,bw,bh);
+    g.font=`700 ${fs}px Consolas,"Courier New",monospace`;g.textAlign='center';g.fillText(String(r.faid),x+w/2,y+bh+px(.4));g.textAlign='left'};
+  const text=(x,y,w,h,n)=>{const L=lines.slice(0,n),lh=h/L.length,fs=Math.max(6,Math.floor(lh/1.22));const f=`600 ${fs}px ${fam}`;L.forEach((t,i)=>g.fillText(fit(t,w,f),x,y+i*lh))};
+  const round=(x,y,w,h,rr)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,rr):g.rect(x,y,w,h);g.fill()};
+  const ratio=wmm/hmm,n=hmm<14?4:hmm<18?6:8;
+  if(ratio>=1.6&&hmm<28){ // wide strip: MAIR down the left edge
+    const sw=px(Math.max(3.2,hmm*.17));round(pad,pad,sw,H-2*pad,px(.8));
+    g.save();g.translate(pad+sw/2,H/2);g.rotate(-Math.PI/2);g.fillStyle='#fff';g.font=`800 ${Math.round(sw*.62)}px ${fam}`;g.textAlign='center';g.textBaseline='middle';g.fillText('M A I R',0,0);g.restore();g.fillStyle='#000';g.textBaseline='top';
+    const bwid=Math.min(Math.round(W*.4),px(hmm*1.25)),x0=pad+sw+px(1.5),tw=W-x0-bwid-px(1.8)-pad;
+    text(x0,pad,tw,H-2*pad,n);bar(W-pad-bwid,pad+px(.6),bwid,H-2*pad-px(.6));
+  }else{ // MAIR bar along the top
+    const bh=px(Math.max(3,hmm*.11));round(pad,pad,W-2*pad,bh,px(.8));g.fillStyle='#fff';g.font=`800 ${Math.round(bh*.72)}px ${fam}`;g.textAlign='center';g.fillText('MAIR',W/2,pad+bh*.14);g.textAlign='left';g.fillStyle='#000';
+    const y0=pad+bh+px(.8),hh=H-y0-pad;
+    if(ratio>=1.4){const bwid=Math.round(W*.38),tw=W-2*pad-bwid-px(1.6);text(pad,y0,tw,hh,n);bar(W-pad-bwid,y0+hh*.12,bwid,hh*.76)}
+    else{const bh2=Math.round(hh*.36);text(pad,y0,W-2*pad,hh-bh2-px(1),n);bar(pad,H-pad-bh2,W-2*pad,bh2)}
+  }
+  return c;
+}
+async function stickersPDF(rows,f,cust){ // one sticker per page at the chosen size (A4: 24 per sheet)
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;const add=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length};
+  const pt=mm=>(mm*72/25.4).toFixed(2),dpi=f==='a4'?300:400,objs=[];
+  const size=f==='custom'?cust:LB_SIZES[f],pages=[];
+  if(size.sheet){for(let i=0;i<rows.length;i+=24)pages.push({w:210,h:297,items:rows.slice(i,i+24).map((r,k)=>({r,x:7.2+(k%3)*(63.5+2.5),y:12.9+Math.floor(k/3)*33.9,w:63.5,h:33.9}))})}
+  else rows.forEach(r=>pages.push({w:size.w,h:size.h,items:[{r,x:0,y:0,w:size.w,h:size.h}]}));
+  // objects: 1 catalog, 2 pages, then per page: page, content, images
+  let id=3;const pageIds=[];const body=[];
+  for(const pg of pages){const pid=id++,cid=id++,imgs=[];
+    for(const it of pg.items){const cv=drawSticker(it.r,it.w,it.h,dpi);const blob=await new Promise(res=>cv.toBlob(res,'image/jpeg',.95));imgs.push({oid:id++,data:new Uint8Array(await blob.arrayBuffer()),pw:cv.width,ph:cv.height,it})}
+    pageIds.push(pid);body.push({pid,cid,pg,imgs})}
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj=(n,str,bin)=>{offs[n]=len;add(`${n} 0 obj\n`+str);if(bin){add(bin);add('\nendstream')}add('\nendobj\n')};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,`<< /Type /Pages /Kids [${pageIds.map(i=>i+' 0 R').join(' ')}] /Count ${pageIds.length} >>`);
+  for(const b of body){const H=b.pg.h;
+    const cs=b.imgs.map((m,i)=>`q ${pt(m.it.w)} 0 0 ${pt(m.it.h)} ${pt(m.it.x)} ${pt(H-m.it.y-m.it.h)} cm /I${i} Do Q`).join('\n');
+    obj(b.pid,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pt(b.pg.w)} ${pt(b.pg.h)}] /Resources << /XObject << ${b.imgs.map((m,i)=>`/I${i} ${m.oid} 0 R`).join(' ')} >> >> /Contents ${b.cid} 0 R >>`);
+    obj(b.cid,`<< /Length ${enc.encode(cs).length} >>\nstream\n`,enc.encode(cs));
+    for(const m of b.imgs)obj(m.oid,`<< /Type /XObject /Subtype /Image /Width ${m.pw} /Height ${m.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${m.data.length} >>\nstream\n`,m.data);
+  }
+  const xref=len,n=id;let x=`xref\n0 ${n}\n0000000000 65535 f \n`;for(let i=1;i<n;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  add(x+`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'});
+}
 async function openLabels(rows){
   rows=(rows||[]).filter(Boolean);
   if(!rows.length){toast('Select assets or filter the list first');return;}
   try{await loadLib('jsbarcode');}catch(e){toast('Could not load the barcode generator');return;}
-  let LBF='a4';try{LBF=localStorage.getItem('at_lbfmt')||'a4'}catch(e){}if(!['a4','single','s3'].includes(LBF))LBF='a4';
+  let LBF='a4';try{LBF=localStorage.getItem('at_lbfmt')||'a4'}catch(e){}if(!['a4','single','s3','custom'].includes(LBF))LBF='a4';
+  let CU=lbCustom();
+  const FMTS=[['a4','A4 sheet · 24 per page'],['single','Label printer · 60×32 mm'],['s3','Sticker · 3×1 in (76×25 mm)'],['custom','Custom size']];
   const m=openModal('m1',`${mhead('m1',`Print ${plural(rows.length,'label')}`)}<div class="mb">
-    <div class="srow" style="margin-bottom:12px"><div class="seg" id="lb-fmt">${[['a4','A4 sheet · 24 per page'],['single','Label printer · 60×32 mm'],['s3','Sticker · 3×1 in (76×25 mm)']].map(([v,t])=>`<button class="${v===LBF?'on':''}" data-v="${v}">${t}</button>`).join('')}</div><span class="sm muted" id="lb-info"></span></div>
-    <div class="lprev">${rows.slice(0,12).map(r=>labelHTML(r,LBF==='s3'?'l3':'')).join('')}</div>${rows.length>12?`<p class="sm muted">Preview shows 12 of ${fmtN(rows.length)}.</p>`:''}
-    ${window.__ARTIFACT?'<p class="xs muted">Here the labels are saved as a page — open it on a computer and print.</p>':''}<p class="xs muted">Barcode = FAID (Code 128), the same as your MAIR equipment labels, so it scans straight to the asset.</p>
-  </div><div class="mf"><span class="sp"></span><button class="btn" data-close="m1">Cancel</button><button class="btn pri" id="lb-go">${window.__ARTIFACT?'Save to print':'Print'}</button></div>`,{size:'lg'});
-  const info=()=>{const f=$('#lb-fmt .on',m).dataset.v;$('#lb-info',m).textContent=f==='a4'?`${plural(Math.ceil(rows.length/24),'page')} (e.g. Avery L7159)`:f==='s3'?`${plural(rows.length,'sticker')} · set the printer to 3 × 1 in`:`${plural(rows.length,'label')}`;};info();
-  m.addEventListener('click',e=>{const b=e.target.closest('#lb-fmt button');if(b){$$('#lb-fmt button',m).forEach(x=>x.classList.toggle('on',x===b));try{localStorage.setItem('at_lbfmt',b.dataset.v)}catch(e){}$('.lprev',m).innerHTML=rows.slice(0,12).map(r=>labelHTML(r,b.dataset.v==='s3'?'l3':'')).join('');info();}});
+    <div class="srow" style="margin-bottom:10px"><div class="seg" id="lb-fmt" style="flex-wrap:wrap">${FMTS.map(([v,t])=>`<button class="${v===LBF?'on':''}" data-v="${v}">${t}</button>`).join('')}</div><span class="sm muted" id="lb-info"></span></div>
+    <div id="lb-cu" class="srow" style="margin-bottom:10px;display:none;align-items:center">
+      <label class="sm" style="display:flex;align-items:center;gap:6px">Width <input class="inp" id="lb-w" type="number" step="any" min="0.1" style="width:86px;min-width:0;height:34px"></label>
+      <label class="sm" style="display:flex;align-items:center;gap:6px">Height <input class="inp" id="lb-h" type="number" step="any" min="0.1" style="width:86px;min-width:0;height:34px"></label>
+      <div class="seg" id="lb-u"><button data-u="in">in</button><button data-u="mm">mm</button></div>
+      <span class="sp"></span><span class="xs muted">Presets:</span>${LB_PRESETS.map(([t,w,h])=>`<button class="btn sm" data-pre="${w},${h},${/in/.test(t)?'in':'mm'}">${t}</button>`).join('')}
+    </div>
+    <div class="lprev" id="lb-prev"></div>${rows.length>12?`<p class="sm muted">Preview shows 12 of ${fmtN(rows.length)}.</p>`:''}
+    ${window.__ARTIFACT?'<p class="xs muted">Here the labels are saved as a page — open it on a computer and print.</p>':''}<p class="xs muted">Barcode = FAID (Code 128), the same as your MAIR equipment labels, so it scans straight to the asset. <b>Download PDF</b> saves the stickers at exactly this size, one per page, to print later or send to a label shop.</p>
+  </div><div class="mf"><span class="sp"></span><button class="btn" data-close="m1">Cancel</button><button class="btn" id="lb-dl">⬇ Download PDF</button><button class="btn pri" id="lb-go">${window.__ARTIFACT?'Save to print':'Print'}</button></div>`,{size:'lg'});
+  const fmt=()=>$('#lb-fmt .on',m).dataset.v;
+  const toMm=v=>CU.u==='in'?v*25.4:v,fromMm=v=>CU.u==='in'?+(v/25.4).toFixed(3):+(+v).toFixed(1);
+  const okSize=()=>CU.w>=10&&CU.h>=8&&CU.w<=300&&CU.h<=300;
+  const showCu=()=>{$('#lb-w',m).value=fromMm(CU.w);$('#lb-h',m).value=fromMm(CU.h);$$('#lb-u button',m).forEach(b=>b.classList.toggle('on',b.dataset.u===CU.u))};
+  const saveCu=()=>{try{localStorage.setItem('at_lbcustom',JSON.stringify(CU))}catch(e){}};
+  const sz=()=>{const f=fmt();return f==='custom'?CU:LB_SIZES[f]};
+  const draw=()=>{const f=fmt();$('#lb-cu',m).style.display=f==='custom'?'flex':'none';const pv=$('#lb-prev',m);
+    if(f==='custom'){pv.innerHTML='';if(!okSize()){pv.innerHTML='<p class="sm muted">Enter a size between 10 × 8 mm and 300 × 300 mm.</p>';}else rows.slice(0,12).forEach(r=>{const cv=drawSticker(r,CU.w,CU.h,300);cv.style.cssText=`width:${CU.w}mm;height:${CU.h}mm;border:1px solid #D5DCE3;border-radius:1.5mm;background:#fff;flex:none`;pv.appendChild(cv)})}
+    else pv.innerHTML=rows.slice(0,12).map(r=>labelHTML(r,f==='s3'?'l3':'')).join('');
+    const s=sz();$('#lb-info',m).textContent=f==='a4'?`${plural(Math.ceil(rows.length/24),'page')} (e.g. Avery L7159)`:f==='s3'?`${plural(rows.length,'sticker')} · set the printer to 3 × 1 in`:f==='custom'?(okSize()?`${plural(rows.length,'sticker')} · ${+(s.w).toFixed(1)} × ${+(s.h).toFixed(1)} mm (${(s.w/25.4).toFixed(2)} × ${(s.h/25.4).toFixed(2)} in)`:'size not valid'):`${plural(rows.length,'label')}`;
+    $('#lb-go',m).disabled=$('#lb-dl',m).disabled=f==='custom'&&!okSize()};
+  showCu();draw();
+  m.addEventListener('click',e=>{const b=e.target.closest('#lb-fmt button');if(b){$$('#lb-fmt button',m).forEach(x=>x.classList.toggle('on',x===b));try{localStorage.setItem('at_lbfmt',b.dataset.v)}catch(e){}draw();return}
+    const u=e.target.closest('#lb-u button');if(u){CU.u=u.dataset.u;showCu();saveCu();draw();return}
+    const p=e.target.closest('[data-pre]');if(p){const [w,h,un]=p.dataset.pre.split(',');CU={w:+w,h:+h,u:un};showCu();saveCu();draw()}});
+  m.addEventListener('input',e=>{if(e.target.id==='lb-w'||e.target.id==='lb-h'){const v=parseFloat(e.target.value);if(v>0){CU[e.target.id==='lb-w'?'w':'h']=toMm(v);saveCu()}else CU[e.target.id==='lb-w'?'w':'h']=0;clearTimeout(m._t);m._t=setTimeout(draw,180)}});
+  $('#lb-dl',m).onclick=async()=>{const f=fmt();if(f==='custom'&&!okSize())return;const b=$('#lb-dl',m);b.disabled=true;b.textContent='Making PDF…';
+    try{const pdf=await stickersPDF(rows,f,CU);const s=sz(),nm=f==='a4'?'A4':`${+(s.w).toFixed(1)}x${+(s.h).toFixed(1)}mm`;await saveBlob(pdf,`MAIR_stickers_${nm}_${today()}.pdf`);toast(`PDF saved · ${plural(rows.length,f==='a4'?'label':'sticker')}`)}
+    catch(e){toast('Could not make the PDF: '+(e&&e.message||e))}finally{b.disabled=false;b.textContent='⬇ Download PDF'}};
   $('#lb-go',m).onclick=()=>{
-    const f=$('#lb-fmt .on',m).dataset.v;let html='';
+    const f=fmt();let html='';
     if(f==='a4'){for(let i=0;i<rows.length;i+=24)html+=`<div class="psheet">${rows.slice(i,i+24).map(labelHTML).join('')}</div>`;}
     else if(f==='s3')html=rows.map(r=>`<div class="p3">${labelHTML(r,'l3')}</div>`).join('');
+    else if(f==='custom'){if(!okSize())return;html=rows.map(r=>`<div style="width:${CU.w}mm;height:${CU.h}mm;page-break-after:always;break-after:page;overflow:hidden"><img src="${drawSticker(r,CU.w,CU.h,400).toDataURL('image/png')}" style="width:${CU.w}mm;height:${CU.h}mm;display:block"></div>`).join('');}
     else html=rows.map(r=>`<div class="psingle">${labelHTML(r)}</div>`).join('');
-    const PG=f==='single'?'<style>@page{size:60mm 32mm;margin:0}</style>':f==='s3'?'<style>@page{size:76.2mm 25.4mm;margin:0}</style>':'<style>@page{size:A4;margin:0}</style>';
+    const PG=f==='single'?'<style>@page{size:60mm 32mm;margin:0}</style>':f==='s3'?'<style>@page{size:76.2mm 25.4mm;margin:0}</style>':f==='custom'?`<style>@page{size:${CU.w}mm ${CU.h}mm;margin:0}</style>`:'<style>@page{size:A4;margin:0}</style>';
     if(window.__ARTIFACT){ // printing isn't allowed here: hand over a ready-to-print page instead
       const css=$('style').textContent;
       const doc=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>MAIR labels</title><style>${css}</style><style>#print-area{display:block!important}body{background:#fff;height:auto}@media screen{.psheet{display:grid;grid-template-columns:repeat(3,63.5mm);grid-auto-rows:33.9mm;gap:2.5mm;margin:10mm auto;width:max-content}.psingle,.p3{margin:4mm}}</style>${PG}</head><body class="printing"><div id="print-area">${html}</div></body></html>`;
