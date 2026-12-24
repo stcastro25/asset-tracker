@@ -47,6 +47,7 @@
   function markStatus() {
     if (!STATUS_SEL) return;
     var el = doc.querySelector(STATUS_SEL); if (!el) return;
+    if (!el.textContent.trim()) { el.classList.remove('mair-st'); return; }
     el.classList.add('mair-st'); var s = stateOf(el.textContent);
     if (el.getAttribute('data-st') !== s) el.setAttribute('data-st', s);
   }
