@@ -26,6 +26,7 @@ textarea{resize:vertical}label{font-size:12px;color:var(--mut);font-weight:600;d
 .empty{text-align:center;color:var(--mut);padding:26px}
 .modal{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;padding:30px 12px}.modal.on{display:flex}
 .modal .card{max-width:640px;width:100%}
+#mSend .card{max-width:680px}.spbar{height:14px;border-radius:8px;background:#e3e9f3;overflow:hidden;margin:10px 0 8px}.spbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#006E9E,#2aa7d6);border-radius:8px;transition:width .4s}.spbar.done i{background:#178a3e}.spbar.err i{background:#d97706}.spn{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.spn span{border:1px solid #dbe3ee;border-radius:10px;padding:6px 12px;font-size:13px;background:#f8fafc}.spn b{font-size:20px;display:block;line-height:1.1}.spn .ok b{color:#178a3e}.spn .go b{color:#006E9E}.spn .bad b{color:#c0392b}.spn .sc b{color:#6d28d9}.spl{max-height:42vh;overflow:auto;border:1px solid #e3e9f3;border-radius:10px;margin:8px 0}.spl div{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-bottom:1px solid #eef2f7;font-size:13px}.spl div:last-child{border-bottom:0}.spl .ic{width:20px;flex:none;text-align:center}.spl .tx{flex:1;min-width:0}.spl .tx small{display:block;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spl .st{flex:none;font-size:12px;color:#64748b;max-width:40%;text-align:right}.spl .now{background:#eef7fc}.spl .ok .st{color:#178a3e}.spl .bad .st{color:#c0392b}.spl .sc .st{color:#6d28d9}@keyframes spin{to{transform:rotate(360deg)}}.spin{display:inline-block;width:14px;height:14px;border:2px solid #9cc9de;border-top-color:#006E9E;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
 .bm{display:inline-block;background:#f59e0b;color:#111;font-weight:700;padding:10px 16px;border-radius:10px;text-decoration:none;border:2px dashed #b45309;cursor:grab}
 ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin:6px 0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#172033;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;z-index:30;pointer-events:none}.toast.on{opacity:1}
@@ -120,6 +121,7 @@ kbd{background:#eef2f7;border:1px solid #d6dde8;border-radius:5px;padding:0 5px;
 </div>
 </main>
 
+<div class="modal" id="mSend"><div class="card"><h2 id="spT">⚡ Sending to d.Code</h2><div class="spbar" id="spB"><i id="spBar"></i></div><div class="spn" id="spN"></div><div class="hint" id="spNow"></div><div class="spl" id="spL"></div><div class="bar" style="justify-content:space-between"><span class="hint" id="spFoot">Keep this page open until it finishes. Tickets already sent are moved to History straight away.</span><span><button id="spStop">⏹ Stop after this ticket</button> <button class="pri" id="spClose" style="display:none">Close</button></span></div></div></div>
 <div class="modal" id="mSet"><div class="card"><h2>⚙ My details <span class="hint">(filled on every ticket)</span></h2>
  <div class="row c2"><div><label>Name</label><input id="meName"></div><div><label>Email</label><input id="meEmail" type="email"></div>
  <div><label>Phone</label><input id="mePhone"></div><div style="grid-column:1/-1"><label>People you assign tickets to (one per line)</label><textarea id="mePeople" rows="3" placeholder="Seth&#10;Ribero"></textarea></div><div><label>Team</label><select id="meTeam"><option>MAIR Bio Medical</option><option>MAIR Engineering</option></select></div></div>
@@ -177,7 +179,7 @@ const FMAP={};for(const c in FLOORS)FLOORS[c].forEach(f=>FMAP[f]=c);
 const AMAP={};ASSETS.forEach(a=>AMAP[a[0].toUpperCase()]=a[1]);
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
 function openM(id){$(id).classList.add('on');if(id==='mSet'){$('meName').value=ME.name;$('meEmail').value=ME.email;$('mePhone').value=ME.phone;$('meTeam').value=ME.team||'MAIR Bio Medical';$('mePeople').value=people().join('\n')}}
-function closeM(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'))}
+function closeM(){document.querySelectorAll('.modal').forEach(m=>{if(m.id==='mSend'&&HBUSY)return;m.classList.remove('on')})}
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeM()}));
 function people(){return(ME.people&&ME.people.length?ME.people:['Seth','Ribero'])}
 function saveMe(){ME={name:$('meName').value.trim(),email:$('meEmail').value.trim(),phone:$('mePhone').value.trim(),team:$('meTeam').value,people:$('mePeople').value.split(/\n/).map(x=>x.trim()).filter(Boolean)};drawWho();SS('me',ME);closeM();toast('Details saved');firstRun()}
@@ -335,7 +337,7 @@ const newId=()=>'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,7
 window.__setHelper=h=>{HELP=h&&h.url&&h.key?{url:h.url,key:h.key}:null;$('hlpOn').style.display=HELP?'':'none';
  $('sendBtn').classList.toggle('pri',!HELP);$('sendBtn').classList.toggle('big',!HELP);dueBar();if(HELP)hlpStatus()};
 async function hcall(body){
- const r=await fetch(HELP.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},body,{key:HELP.key})),redirect:'follow'});
+ let r;try{r=await fetch(HELP.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},body,{key:HELP.key})),redirect:'follow'})}catch(e){throw new Error('the helper could not be reached – check the internet connection')}
  if(!r.ok)throw new Error('the helper answered HTTP '+r.status);
  let j;try{j=await r.json()}catch(e){throw new Error('the helper gave an unreadable answer')}
  if(!j.ok)throw new Error(j.error||'helper error');return j}
@@ -348,27 +350,48 @@ async function autoSend(){
  Q.forEach(t=>{if(!t.id)t.id=newId()});SS('queue',Q);
  const now=Date.now(),wire=t=>({id:t.id,at:t.at||'',who:t.who||'',asset:t.asset||'',desc:t.desc||'',building:t.building||'',floor:t.floor||'',dept:t.dept||'',room:t.room||'',cid:t.cid||'',fid:t.fid||'',lid:t.lid||'',rid:t.rid||''});
  const dueT=Q.filter(t=>dueMs(t.at)<=now+60000),laterT=Q.filter(t=>dueMs(t.at)>now+60000);
- const chunks=[];for(let i=0;i<dueT.length;i+=35)chunks.push(dueT.slice(i,i+35));if(!chunks.length)chunks.push([]);chunks[0]=chunks[0].concat(laterT);
- HBUSY=true;const btn=$('autoBtn'),lbl=btn.innerHTML;btn.disabled=true;$('sendBtn').disabled=true;
- const res={sent:[],sched:[],fail:[]},batch='B'+Date.now(),byId={};Q.forEach(t=>byId[t.id]=t);let stopErr='';
+ HBUSY=true;SPSTOP=false;const btn=$('autoBtn'),lbl=btn.innerHTML,title0=document.title;btn.disabled=true;$('sendBtn').disabled=true;
+ const res={sent:[],sched:[],fail:[]},batch='B'+Date.now(),byId={};Q.forEach(t=>byId[t.id]=t);let stopErr='',stopped=false,cur=null;
+ const ST={},MSG={},N=dueT.length,times=[];dueT.forEach(t=>ST[t.id]='wait');laterT.forEach(t=>ST[t.id]='swait');
+ const order=dueT.concat(laterT),done=new Set();
+ const commit=()=>{const when=new Date().toISOString();let ch=false;const OH=LS('onHelper')||[];
+  for(const t of res.sent)if(!done.has(t.id)){done.add(t.id);delete t.err;H.unshift(Object.assign({},t,{desc:String(t.desc||'').replace(/\{location\}/g,t.where||'the location'),where:t.where||'',sent:when,batch,via:'helper'}));ch=true}
+  for(const t of res.sched)if(!done.has(t.id)){done.add(t.id);delete t.err;OH.push(Object.assign({},t,{handed:when}));ch=true}
+  if(ch){SS('hist',H.slice(0,5000));SS('onHelper',OH)}Q=Q.filter(t=>!done.has(t.id));saveQ();drawH();hlpDraw()};
+ const left=()=>dueT.filter(t=>ST[t.id]==='wait'||ST[t.id]==='now').length;
+ const eta=()=>{if(!times.length)return'';const avg=times.reduce((a,b)=>a+b,0)/times.length,s=Math.round(avg*left()/1000);return s<5?'':s<60?` · about ${s} s left`:` · about ${Math.round(s/60)} min left`};
+ const lab=t=>{const a=[t.asset,t.equip||t.type].filter(Boolean).join(' · ');return a||[t.building,t.dept,t.room].filter(Boolean).join(' / ')||'Ticket'};
+ const draw=(fin)=>{const nS=res.sent.length,nF=res.fail.length,nSc=res.sched.length,nL=left(),pct=N?Math.round((nS+nF)/N*100):(fin?100:0);
+  $('spBar').style.width=(fin&&!stopped&&!stopErr&&!N?100:pct)+'%';$('spB').className='spbar'+(fin?(nF||stopErr||stopped?' err':' done'):'');
+  $('spN').innerHTML=(N?`<span class="ok"><b>${nS}</b>sent</span><span class="go"><b>${nL}</b>still to send</span>`:'')+(nF?`<span class="bad"><b>${nF}</b>not sent</span>`:'')+(laterT.length?`<span class="sc"><b>${nSc}/${laterT.length}</b>scheduled for later</span>`:'')+(N?`<span><b>${pct}%</b>${nS+nF} of ${N} done</span>`:'');
+  $('spT').innerHTML=!fin?`<span class="spin"></span> Sending to d.Code${N?` – ${Math.min(nS+nF+1,N)} of ${N}`:''}`:stopErr?'⛔ Stopped – sending did not work':stopped?`⏹ Stopped – ${nS} sent, ${nL+(cur?0:0)} still in the queue`:nF?`⚠ Finished – ${nS} sent, ${nF} not sent`:`✅ Done – ${N?nS+' of '+N+' sent':''}${N&&nSc?' · ':''}${nSc?nSc+' scheduled':''}`;
+  $('spNow').innerHTML=!fin?(cur?`Now sending: <b>${esc(lab(cur))}</b>${eta()}`:laterT.length&&!nSc?'Handing the scheduled tickets to the helper…':''):stopErr?esc(stopErr)+'. Unsent tickets are still in the queue – try again in a minute.':nF?'Tickets not sent stay in the queue with a red note saying why.':'';
+  $('spL').innerHTML=order.map((t,i)=>{const s=ST[t.id],m=MSG[t.id]||'';const ic={wait:'○',now:'<span class="spin"></span>',ok:'✅',bad:'⚠',swait:'⏰',sc:'⏰',left:'○'}[s];const tx={wait:'waiting',now:'sending…',ok:'sent'+(m?' · '+m:''),bad:m||'not sent',swait:'to schedule · '+fmtAt(t.at),sc:'scheduled · '+fmtAt(t.at),left:'not sent – still in the queue'}[s];
+   return `<div class="${s==='now'?'now':s==='ok'?'ok':s==='bad'?'bad':s==='sc'?'sc':''}" data-s="${s}"><span class="ic">${ic}</span><span class="tx"><b>${i+1}. ${esc(lab(t))}</b><small>${esc(String(t.desc||'').replace(/\{location\}/g,'…').slice(0,120))}</small></span><span class="st">${esc(tx)}</span></div>`}).join('');
+  const nowEl=$('spL').querySelector('.now');if(nowEl)nowEl.scrollIntoView({block:'nearest'});
+  document.title=fin?title0:`(${nS+nF}/${N||laterT.length}) Sending…`;
+  $('spStop').style.display=fin?'none':'';$('spStop').disabled=SPSTOP;$('spStop').textContent=SPSTOP?'Stopping after this ticket…':'⏹ Stop after this ticket';$('spClose').style.display=fin?'':'none';
+  $('spFoot').textContent=fin?'Sent tickets are in History. Unsent ones stay in the queue.':'Keep this page open until it finishes. Tickets already sent are moved to History straight away.'};
+ const warn=e=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',warn);
+ $('mSend').classList.add('on');draw();
  try{
-  let done=0;
-  for(const ch of chunks){
-   btn.innerHTML=`⏳ Sending ${Math.min(done+1,dueT.length||1)}–${Math.min(done+ch.filter(t=>dueMs(t.at)<=now+60000).length,dueT.length)} of ${dueT.length}…`;if(!dueT.length)btn.innerHTML='⏳ Handing over scheduled tickets…';
-   let j;try{j=await hcall({action:'send',batch,me:ME,fmap:FMAP,tickets:ch.map(wire)})}catch(e){stopErr=String(e.message||e).replace(/[.\s]+$/,'');break}
-   for(const r of j.results){const t=byId[r.id];if(!t)continue;
-    if(r.scheduled)res.sched.push(t);else if(r.ok){t.where=r.where||'';res.sent.push(t)}else{t.err=r.msg||'not accepted';res.fail.push(t)}}
-   done+=ch.filter(t=>dueMs(t.at)<=now+60000).length;
-   if(j.results.some(r=>r.retry&&!r.ok))break}
- }finally{HBUSY=false;btn.disabled=false;btn.innerHTML=lbl;$('sendBtn').disabled=!Q.length}
- const when=new Date().toISOString(),gone=new Set(res.sent.concat(res.sched).map(t=>t.id));
- res.sent.forEach(t=>{delete t.err;H.unshift(Object.assign({},t,{desc:String(t.desc||'').replace(/\{location\}/g,t.where||'the location'),where:t.where||'',sent:when,batch,via:'helper'}))});SS('hist',H.slice(0,5000));
- const OH=LS('onHelper')||[];res.sched.forEach(t=>{delete t.err;OH.push(Object.assign({},t,{handed:when}))});SS('onHelper',OH);
- Q=Q.filter(t=>!gone.has(t.id));saveQ();drawH();hlpDraw();
+  if(laterT.length){let j;try{j=await hcall({action:'send',batch,me:ME,fmap:FMAP,tickets:laterT.map(wire)})}catch(e){stopErr=String(e.message||e).replace(/[.\s]+$/,'')}
+   if(j)for(const r of j.results){const t=byId[r.id];if(!t)continue;if(r.scheduled){res.sched.push(t);ST[t.id]='sc'}else{t.err=r.msg||'not accepted';MSG[t.id]=t.err;ST[t.id]='bad';res.fail.push(t)}}
+   commit();draw()}
+  for(const t of dueT){if(stopErr||SPSTOP){stopped=SPSTOP&&!stopErr;break}
+   cur=t;ST[t.id]='now';draw();const t1=Date.now();let j;
+   try{j=await hcall({action:'send',batch,me:ME,fmap:FMAP,tickets:[wire(t)]})}catch(e){stopErr=String(e.message||e).replace(/[.\s]+$/,'');ST[t.id]='wait';break}
+   const r=(j.results||[]).find(x=>x.id===t.id)||{ok:false,msg:'no answer for this ticket'};
+   if(r.ok){t.where=r.where||'';MSG[t.id]=t.where;ST[t.id]='ok';res.sent.push(t)}else{t.err=r.msg||'not accepted';MSG[t.id]=t.err;ST[t.id]='bad';res.fail.push(t)}
+   times.push(Date.now()-t1);commit();draw();if(r.fatal){stopErr=r.msg||'d.Code stopped accepting tickets';break}}
+ }finally{HBUSY=false;cur=null;window.removeEventListener('beforeunload',warn);btn.disabled=false;btn.innerHTML=lbl;$('sendBtn').disabled=!Q.length;
+  dueT.forEach(t=>{if(ST[t.id]==='wait'||ST[t.id]==='now')ST[t.id]='left'});laterT.forEach(t=>{if(ST[t.id]==='swait')ST[t.id]='left'});commit();draw(true);dueBar()}
  const parts=[];if(res.sent.length)parts.push(`✅ ${res.sent.length} sent`);if(res.sched.length)parts.push(`⏰ ${res.sched.length} scheduled on the helper`);if(res.fail.length)parts.push(`⚠ ${res.fail.length} not sent – see the red notes in the queue`);
+ if(stopped)parts.push(`⏹ Stopped by you – ${Q.filter(t=>!t.err).length} still in the queue`);
  if(stopErr)parts.push(`⛔ Stopped: ${stopErr}. Unsent tickets are still in the queue – try again, or use the bookmark below.`);
  $('autoRes').innerHTML=parts.length?`<div class="${stopErr||res.fail.length?'req':'hint'}" style="font-size:13.5px">${parts.map(esc).join(' · ')}</div>`:'';
  toast(parts.join(' · ')||'Nothing sent');if(HELP)setTimeout(hlpStatus,800)}
+let SPSTOP=false;$('spStop').onclick=()=>{SPSTOP=true;$('spStop').disabled=true;$('spStop').textContent='Stopping after this ticket…'};$('spClose').onclick=()=>$('mSend').classList.remove('on');
 function hlpDraw(st){const OH=LS('onHelper')||[];const el=$('hlpQ');if(!HELP||!OH.length){el.innerHTML='';return}
  const live=st?new Set(st.queued.map(q=>q.id)):null;
  el.innerHTML=`<div class="card" style="background:#f5f3ff;border-color:#ddd6fe;margin:0 0 12px;padding:12px"><b>⏰ Waiting on the helper: ${OH.length}</b> <span class="hint">– sent to d.Code on their day by themselves</span>
