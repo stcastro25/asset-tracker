@@ -7,7 +7,7 @@
   var doc = document, root = doc.documentElement;
   var path = location.pathname.replace(/index\.html$/, '');
   var APP = path === '/' ? 'audit' : (path.split('/')[1] || 'audit');   // audit endorse hours assets tickets pdf hub
-  var NATIVE_DARK = APP === 'audit' || APP === 'pdf';                     // these two already have their own dark colours
+  var NATIVE_DARK = APP === 'audit' || APP === 'pdf' || APP === 'hub';    // these already have their own dark colours
   var FONT = '"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif';
 
   function pref() { try { return localStorage.getItem(KEY) || 'light'; } catch (e) { return 'light'; } }
@@ -35,6 +35,19 @@
     'html.mair-dark .mair-st[data-st=busy]{background:#0E2D3D!important;color:#8CCFF0!important;border-color:#1A4A63!important}' +
     'html.mair-dark .mair-st[data-st=warn]{background:#3A2A0C!important;color:#F5C56B!important;border-color:#5C4314!important}' +
     'html.mair-dark .mair-st[data-st=bad]{background:#3D1513!important;color:#FFA59D!important;border-color:#612320!important}';
+  /* calm, shared details: focus ring, steady numbers, gentle hovers, one app-bar colour */
+  BASE +=
+    ':focus-visible{outline:2px solid #006E9E;outline-offset:2px}html.mair-dark :focus-visible{outline-color:#4FB3E0}' +
+    'table,.num,td.num,th.num{font-variant-numeric:tabular-nums}' +
+    'button,.btn,[role=button]{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}button:disabled{cursor:not-allowed}' +
+    '::selection{background:#BFE1F1;color:#0B2E4A}' +
+    'html.mair-switch,html.mair-switch *,html.mair-switch *::before,html.mair-switch *::after{transition:none!important}' +
+    'html{scrollbar-color:#C3CDD6 transparent}html.mair-dark{scrollbar-color:#33475A transparent}' +
+    '@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+  var BAND = { audit: '.band', endorse: 'header', hours: 'header', tickets: 'header' }[APP];
+  if (BAND) BASE +=
+    BAND + '{background:#0D3A5A!important;box-shadow:0 1px 0 rgba(0,0,0,.12)!important}' +
+    'html.mair-dark ' + BAND + '{background:#10293B!important;box-shadow:0 1px 0 #24323F!important}';
   var STATUS_SEL = { audit: '#save', endorse: '#save', hours: '#sync', assets: '#sync' }[APP];
   function stateOf(t) {
     t = (t || '').toLowerCase();
@@ -170,7 +183,7 @@
     for (var i = 0; i < st.length; i++) {
       var p = st[i], role = roleOf(p); if (!role) continue;
       var v = st.getPropertyValue(p); if (!v) continue;
-      if (rec[p] && rec[p].mine === v) continue;               // already ours
+      if (rec[p] && same(p, v, rec[p].mine)) continue;         // already ours
       var n = v.indexOf('var(') >= 0 ? (role === 'fg' ? varText(v) : v) : mapValue(v, role); if (!n || n === v) continue;
       rec[p] = { was: v, mine: n, pr: st.getPropertyPriority(p) }; changed = true;
       writing = true; st.setProperty(p, n, rec[p].pr); writing = false;
@@ -182,10 +195,12 @@
     if (node.hasAttribute('style')) fixEl(node);
     var list = node.querySelectorAll('[style]'); for (var i = 0; i < list.length; i++) fixEl(list[i]);
   }
+  var tmpEl = doc.createElement('i');
+  function same(p, a, b) { if (a === b) return true; try { tmpEl.style.cssText = ''; tmpEl.style.setProperty(p, a); var x = tmpEl.style.getPropertyValue(p); tmpEl.style.cssText = ''; tmpEl.style.setProperty(p, b); return x === tmpEl.style.getPropertyValue(p); } catch (e) { return false; } }
   function undoTree() {
     var list = doc.querySelectorAll('[style]');
     for (var i = 0; i < list.length; i++) { var el = list[i], rec = orig.get(el); if (!rec) continue;
-      for (var p in rec) if (el.style.getPropertyValue(p) === rec[p].mine) el.style.setProperty(p, rec[p].was, rec[p].pr);
+      for (var p in rec) if (same(p, el.style.getPropertyValue(p), rec[p].mine)) el.style.setProperty(p, rec[p].was, rec[p].pr);
       orig.delete(el); }
   }
 
@@ -195,10 +210,11 @@
   function apply() {
     var dark = wantDark();
     sheet('mair-base').textContent = BASE;
+    root.classList.add('mair-switch');
     root.classList.toggle('mair-dark', dark);
     root.setAttribute('data-mair-theme', dark ? 'dark' : 'light');
     var force = sheet('mair-scheme');
-    if (NATIVE_DARK) { force.textContent = ':root{color-scheme:' + (dark ? 'dark' : 'light') + '!important}'; return markStatus(); }
+    if (NATIVE_DARK) { force.textContent = ':root{color-scheme:' + (dark ? 'dark' : 'light') + '!important}'; unswitch(); return markStatus(); }
     force.textContent = '';
     if (dark) {
       if (!darkBuilt) { sheet('mair-dark').textContent = buildDark(); darkBuilt = true; }
@@ -206,8 +222,10 @@
     } else {
       var d = doc.getElementById('mair-dark'); if (d) d.disabled = true; undoTree();
     }
+    unswitch();
     markStatus();
   }
+  function unswitch() { void root.offsetWidth; requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('mair-switch'); }); }); }
   function rebuild() { darkBuilt = false; apply(); }
   function start() {
     apply();
