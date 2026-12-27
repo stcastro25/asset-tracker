@@ -26,6 +26,7 @@ textarea{resize:vertical}label{font-size:12px;color:var(--mut);font-weight:600;d
 .empty{text-align:center;color:var(--mut);padding:26px}
 .modal{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;padding:30px 12px}.modal.on{display:flex}
 .modal .card{max-width:640px;width:100%}
+.ql{border-color:#9cc9de}.ql h2 .num{background:#006E9E}.ql .seg{flex-wrap:wrap}.ql .seg button{padding:8px 14px}.qlg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:860px){.qlg{grid-template-columns:1fr}}#qlText{min-height:150px;font-size:14.5px;line-height:1.6}.qlrows{border:1px solid var(--line);border-radius:12px;background:#f8fafc;padding:4px 10px;max-height:340px;overflow:auto}.qlrows:empty::before{content:'Your tickets appear here as you type.';display:block;padding:14px 0;color:var(--mut);font-size:13px}.qlr{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.qlr:last-child{border-bottom:0}.qli{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#dcfce7;color:#15803d}.qlr.need .qli{background:#fef3c7;color:#b45309}.qlt{flex:1;min-width:0}.qlt small{display:block;color:var(--mut);margin-top:2px}.qlt select{margin-top:6px;width:100%}.tg{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;background:#e6effc;color:#0b4aa2;margin-left:4px}.lnk{border:0;background:none;padding:0 2px;color:var(--pri);font-size:12px;font-weight:600;text-decoration:underline;cursor:pointer}.qlbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.qlb{display:flex;gap:2px}.qlbt{flex:1;text-align:left;padding:10px 12px;min-height:58px;border-radius:12px;display:flex;flex-direction:column;justify-content:center;gap:2px}.qlbt:hover{border-color:#006E9E;background:#f3f9fc}.qlbt b{font-size:14px;line-height:1.3}.qlbt small{color:var(--mut);font-size:12px;font-weight:500}.qlbt.add{border-style:dashed;color:var(--pri)}.qlb.ed .qlbt{opacity:.75}.qlask{margin-top:10px;border:1px solid #f5c26b;background:#fffbeb;border-radius:12px;padding:12px}.qlask .bar button{font-weight:500}.qma{display:inline-flex;align-items:center;gap:6px;background:#e6effc;border:1px solid #b9cdea;border-radius:9px;padding:3px 4px 3px 10px;font-size:13px;margin:6px 6px 0 0}.qlopt{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;font-size:13px}.qlopt label{margin:0 0 4px}.qlopt>div{min-width:150px}@media(max-width:600px){.qlbtns{grid-template-columns:1fr 1fr}.qlbt{min-height:64px}.ql .seg{display:flex}.ql .seg button{flex:1;padding:8px 6px;font-size:13px}}
 #mSend .card{max-width:680px}.spbar{height:14px;border-radius:8px;background:#e3e9f3;overflow:hidden;margin:10px 0 8px}.spbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#006E9E,#2aa7d6);border-radius:8px;transition:width .4s}.spbar.done i{background:#178a3e}.spbar.err i{background:#d97706}.spn{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.spn span{border:1px solid #dbe3ee;border-radius:10px;padding:6px 12px;font-size:13px;background:#f8fafc}.spn b{font-size:20px;display:block;line-height:1.1}.spn .ok b{color:#178a3e}.spn .go b{color:#006E9E}.spn .bad b{color:#c0392b}.spn .sc b{color:#6d28d9}.spl{max-height:42vh;overflow:auto;border:1px solid #e3e9f3;border-radius:10px;margin:8px 0}.spl div{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-bottom:1px solid #eef2f7;font-size:13px}.spl div:last-child{border-bottom:0}.spl .ic{width:20px;flex:none;text-align:center}.spl .tx{flex:1;min-width:0}.spl .tx small{display:block;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spl .st{flex:none;font-size:12px;color:#64748b;max-width:40%;text-align:right}.spl .now{background:#eef7fc}.spl .ok .st{color:#178a3e}.spl .bad .st{color:#c0392b}.spl .sc .st{color:#6d28d9}@keyframes spin{to{transform:rotate(360deg)}}.spin{display:inline-block;width:14px;height:14px;border:2px solid #9cc9de;border-top-color:#006E9E;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
 .bm{display:inline-block;background:#f59e0b;color:#111;font-weight:700;padding:10px 16px;border-radius:10px;text-decoration:none;border:2px dashed #b45309;cursor:grab}
 ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin:6px 0}
@@ -45,6 +46,47 @@ kbd{background:#eef2f7;border:1px solid #d6dde8;border-radius:5px;padding:0 5px;
 <div class="duebar" id="topDue" style="display:none"></div>
 <div class="card" id="firstRun" style="display:none;border-color:#f59e0b;background:#fffbeb">
  <b>First time?</b> Do the 1-minute setup: add your name, work email and phone. <button class="pri" onclick="openM('mHelp')">Start setup</button>
+</div>
+
+<div class="card ql" id="ql">
+ <h2><span class="num">⚡</span> Quick log <span class="hint" style="font-weight:500">– everyday jobs, with or without a machine</span></h2>
+ <div class="seg" role="tablist"><button id="qlBt" role="tab" onclick="qlMode('t')">✍️ Type your jobs</button><button id="qlBp" role="tab" onclick="qlMode('p')">👆 Tap a regular job</button><button id="qlBm" role="tab" onclick="qlMode('m')">🚚 Moved equipment</button></div>
+ <div id="qlPt"><div class="qlg">
+  <div><label for="qlText">One job per line <span class="hint">– add <b>@ place</b> for where (e.g. <b>@ ICU</b>, <b>@ Room 302</b>, <b>@ MRI</b>)</span></label>
+   <textarea id="qlText" placeholder="Checked MRI chiller parameters @ MRI&#10;Meeting with Siemens about service contract&#10;Replaced bed reading light @ Room 302&#10;Trained nurses on infusion pumps @ ICU"></textarea>
+   <div class="hint" style="margin-top:6px">No @? It uses the place you used last time for that job, or your usual place. On a phone, the keyboard's 🎤 lets you just say your jobs.</div></div>
+  <div><label>What will be added</label><div class="qlrows" id="qlRows" aria-live="polite"></div><div class="hint" id="qlInfo" style="margin-top:6px"></div>
+   <div class="bar" style="margin-top:10px"><button class="pri big" id="qlAdd" onclick="qlAddLines()">➕ Add to the queue</button><span class="hint">or <kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></div></div>
+ </div></div>
+ <div id="qlPp" hidden>
+  <div class="hint" style="margin-bottom:8px">Tap a job to log it. The first time, it asks where – after that one tap is enough.</div>
+  <div class="qlbtns" id="qlBtns"></div>
+  <div class="qlask" id="qlAsk" hidden><b>Where was “<span id="qlAskT"></span>”?</b><div class="bar" style="margin-top:8px" id="qlAskRec"></div>
+   <div class="row c2" style="margin-top:8px"><div><input id="qlAskP" placeholder="Or type a place, e.g. ICU, Room 302…" autocomplete="off"></div><div class="bar"><button onclick="qlAskDone($('qlAskP')._l||matchPlace($('qlAskP').value).one)" class="pri">Add</button><button class="ghost" onclick="QL.ask=null;$('qlAsk').hidden=true">Cancel</button></div></div></div>
+  <div class="qlask" id="qlEditW" hidden style="border-color:var(--line);background:#f8fafc"><b>Add a button</b>
+   <div class="row c2" style="margin-top:8px"><div><input id="qlNew" placeholder="Job, e.g. Checked defibrillators in ER" autocomplete="off"></div><div><input id="qlNewP" placeholder="Usual place for it (optional)" autocomplete="off"></div></div>
+   <div class="bar" style="margin-top:8px"><button class="pri" onclick="qlNewBtn()">＋ Add button</button><span class="hint">Tap ✕ on a button to remove it.</span></div></div>
+  <div class="bar" style="margin-top:10px"><button class="ghost" id="qlEditB" onclick="QL.edit=!QL.edit;qlDrawBtns()">✏️ Edit buttons</button></div>
+ </div>
+ <div id="qlPm" hidden>
+  <div class="row c3">
+   <div><label for="qmIn">What did you move? <span class="hint">– asset numbers</span></label><input id="qmIn" placeholder="Type or scan, then Enter" autocomplete="off"><div id="qmA"></div></div>
+   <div><label for="qmF">From</label><input id="qmF" placeholder="e.g. ICU" autocomplete="off"><div class="hint" id="qmFg"></div></div>
+   <div><label for="qmT">To <span class="req">· required</span></label><input id="qmT" placeholder="e.g. Emergency Department" autocomplete="off"></div>
+  </div>
+  <div style="margin-top:10px"><label for="qmR">Why? <span class="hint">(optional – tap one or type)</span></label>
+   <div class="bar" id="qmRs" style="margin-bottom:6px"><button class="sm" data-r="For PPM">For PPM</button><button class="sm" data-r="For repair">For repair</button><button class="sm" data-r="On loan">On loan</button><button class="sm" data-r="Returned after repair">Returned</button><button class="sm" data-r="Moved permanently – new location">Permanent move</button><button class="sm" data-r="To storage">To storage</button></div>
+   <input id="qmR" placeholder="e.g. On loan to ER until Thursday" autocomplete="off"></div>
+  <div class="bar" style="margin-top:10px"><button class="pri big" id="qmGo" onclick="qmAdd()">➕ Add move ticket</button><span class="hint" id="qmMsg"></span></div>
+  <div class="hint" style="margin-top:6px">Each machine gets its own ticket, logged at where it went: “Moved INFUSION PUMP (A-3-ICU-…) from ICU to Emergency Department – For PPM”.</div>
+ </div>
+ <div class="qlopt">
+  <div><label for="qlDate">Date of the work</label><input type="date" id="qlDate"></div>
+  <div><label for="qlWho">Done by / assigned to</label><select id="qlWho"></select></div>
+  <div style="flex:1"><label>Your usual place <span class="hint">(for jobs without @)</span></label><div class="bar"><b id="qlHomeT"></b><button class="ghost sm" onclick="$('qlHomeW').hidden=!$('qlHomeW').hidden;$('qlHomeP').focus()">change</button></div>
+   <div id="qlHomeW" hidden style="margin-top:6px;max-width:420px"><input id="qlHomeP" placeholder="Type a place, e.g. Biomedical Dept" autocomplete="off"></div></div>
+  <div class="hint" style="flex-basis:100%">Everything goes to the queue below, where you can still change any ticket. Then press Send once.</div>
+ </div>
 </div>
 
 <div class="card">
@@ -177,7 +219,7 @@ let Q=LS('queue')||[],H=LS('hist')||[],FAV=LS('fav')||[],ME=LS('me')||{name:'',e
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FMAP={};for(const c in FLOORS)FLOORS[c].forEach(f=>FMAP[f]=c);
 const AMAP={};ASSETS.forEach(a=>AMAP[a[0].toUpperCase()]=a[1]);
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+function toast(m){const t=$('toast');t.style.pointerEvents='';t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
 function openM(id){$(id).classList.add('on');if(id==='mSet'){$('meName').value=ME.name;$('meEmail').value=ME.email;$('mePhone').value=ME.phone;$('meTeam').value=ME.team||'MAIR Bio Medical';$('mePeople').value=people().join('\n')}}
 function closeM(){document.querySelectorAll('.modal').forEach(m=>{if(m.id==='mSend'&&HBUSY)return;m.classList.remove('on')})}
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeM()}));
@@ -392,11 +434,11 @@ async function autoSend(){
  $('autoRes').innerHTML=parts.length?`<div class="${stopErr||res.fail.length?'req':'hint'}" style="font-size:13.5px">${parts.map(esc).join(' · ')}</div>`:'';
  toast(parts.join(' · ')||'Nothing sent');if(HELP)setTimeout(hlpStatus,800)}
 let SPSTOP=false;$('spStop').onclick=()=>{SPSTOP=true;$('spStop').disabled=true;$('spStop').textContent='Stopping after this ticket…'};$('spClose').onclick=()=>$('mSend').classList.remove('on');
-function hlpDraw(st){const OH=LS('onHelper')||[];const el=$('hlpQ');if(!HELP||!OH.length){el.innerHTML='';return}
+function hlpDraw(st){const OH=LS('onHelper')||[];const el=$('hlpQ');if(!HELP||!OH.length){el.innerHTML='';el._h='';return}
  const live=st?new Set(st.queued.map(q=>q.id)):null;
- el.innerHTML=`<div class="card" style="background:#f5f3ff;border-color:#ddd6fe;margin:0 0 12px;padding:12px"><b>⏰ Waiting on the helper: ${OH.length}</b> <span class="hint">– sent to d.Code on their day by themselves</span>
+ const _h=`<div class="card" style="background:#f5f3ff;border-color:#ddd6fe;margin:0 0 12px;padding:12px"><b>⏰ Waiting on the helper: ${OH.length}</b> <span class="hint">– sent to d.Code on their day by themselves</span>
  <div style="overflow:auto;max-height:220px;margin-top:6px"><table class="tbl"><tbody>${OH.slice().sort((a,b)=>dueMs(a.at)-dueMs(b.at)).map(t=>`<tr><td class="hint" style="white-space:nowrap">📅 ${fmtAt(t.at)}</td><td><b>${esc(t.asset||'—')}</b></td><td>${esc((t.desc||'').slice(0,90))}</td><td><button class="sm" data-hc="${esc(t.id)}">↩ Take back</button></td></tr>`).join('')}</tbody></table></div>
- <div class="bar" style="margin-top:6px"><button class="sm" onclick="hlpStatus(true)">↻ Check now</button>${live?'':' <span class="hint">checking…</span>'}</div></div>`}
+ <div class="bar" style="margin-top:6px"><button class="sm" onclick="hlpStatus(true)">↻ Check now</button>${live?'':' <span class="hint">checking…</span>'}</div></div>`;if(el._h!==_h){el._h=_h;el.innerHTML=_h}}
 async function hlpStatus(manual){if(!HELP)return;let st;try{st=await hcall({action:'status'})}catch(e){if(manual)toast('Helper not reachable: '+e.message);return}
  let OH=LS('onHelper')||[];const live=new Set(st.queued.map(q=>q.id)),logBy={};(st.log||[]).forEach(l=>{if(!logBy[l.id])logBy[l.id]=l});
  const keep=[],back=[];let moved=0;
@@ -448,6 +490,108 @@ window.__useAssets=list=>{useAssets(list);try{localStorage.setItem('tm_assetList
 useAssets(ASSETS.slice());
 {const d=new Date();$('dMon').value=MON[d.getMonth()]+' '+d.getFullYear();$('dDate').value=d.toLocaleDateString('en-GB')}
 drawWho();schUI();cascadeForm();drawTypes();setType(TYPE);markForm();mode(LS('mode')||'l');drawFav();drawQ();drawH();firstRun();
+
+/* ---------- Quick log: everyday work, many tickets fast (typed lines, one-tap tasks, equipment moves) ---------- */
+const QL={mode:LS('qlMode')||'t',edit:false,pick:{},moveA:[],undo:null,ask:null};
+const nrm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const shortB=b=>String(b||'').replace(/^Airport Road Hospital/,'ARH');
+const PLACEMEM=()=>LS('placeMem')||{},TASKMEM=()=>LS('taskMem')||{};
+const PLIST=[];for(const b in TREE)for(const f in TREE[b])for(const d in TREE[b][f]){const rs=TREE[b][f][d];
+ if(!rs.length)PLIST.push({l:{building:b,floor:f,dept:d,room:''},lab:d,sub:shortB(b)+' · '+f});
+ else rs.forEach(r=>PLIST.push({l:{building:b,floor:f,dept:d,room:r},lab:d+' › '+r,sub:shortB(b)+' · '+f}))}
+PLIST.forEach(e=>{e.n1=nrm(e.l.dept);e.n2=nrm(e.l.room);e.all=nrm([e.l.building,e.l.floor,e.l.dept,e.l.room].join(' '));
+ const ac=s=>nrm(s).split(' ').filter(w=>w&&!/^(of|and|the|&)$/.test(w)).map(w=>w[0]).join('');e.a1=ac(e.l.dept);e.a2=ac(e.l.room)});
+const lkey=l=>l?[l.building,l.floor,l.dept,l.room].join(' › '):'';
+const lshort=l=>l&&l.dept?[l.dept,l.room].filter(Boolean).join(' › ')+' ('+shortB(l.building)+', '+l.floor+')':'';
+const okLoc=l=>!!(l&&l.dept&&!vLoc(l).bad.length);
+function homePlace(){const h=LS('qlHome');if(okLoc(h))return h;const e=PLIST.find(e=>e.l.building==='Airport Road Hospital'&&e.l.dept==='Engineering'&&e.l.room==='Biomedical Dept');return e?e.l:null}
+/* find a place from free text, e.g. "ICU", "Room 302", "MRI", "ED" */
+const PALIAS={er:'emergency department',ed:'emergency department',emergency:'emergency department',or:'operating theatres',ot:'operating theatres',theatre:'operating theatres',theater:'operating theatres','cath lab':'cath lab',cathlab:'cath lab',xray:'radiology','x ray':'radiology',lab:'laboratory',workshop:'biomedical dept','biomed workshop':'biomedical dept'};
+function matchPlace(txt){const n0=nrm(txt),n=PALIAS[n0]||n0;if(!n)return{list:[]};const pm=PLACEMEM();if(okLoc(pm[n0]))return{one:pm[n0],how:'remembered'};if(!n)return{list:[]};
+ const toks=n.split(' '),used=new Set([...Object.values(pm),...Object.values(TASKMEM()),...FAV.map(f=>f.l),...(LS('recent')||[]).map(r=>r.l)].filter(Boolean).map(l=>l.building));
+ const sc=[];for(const e of PLIST){let s=0;
+  if(e.n2&&e.n2===n||e.n1===n&&!e.n2)s=100;else if(e.n1===n)s=96;else if(n.length>=3&&(e.a2&&e.a2===n||e.a1===n))s=90;
+  else if(e.n2&&e.n2.startsWith(n)||e.n1.startsWith(n))s=80;else if(toks.every(t=>(e.n1+' '+e.n2).split(' ').some(w=>w===t||w.startsWith(t))))s=70;
+  else if(toks.every(t=>e.all.includes(t)))s=55;
+  if(s){if(used.has(e.l.building))s+=6;if(/^Airport Road Hospital/.test(e.l.building))s+=3;sc.push({e,s})}}
+ sc.sort((a,b)=>b.s-a.s||a.e.lab.length-b.e.lab.length);if(!sc.length)return{list:[]};
+ const top=sc.filter(x=>x.s===sc[0].s);if(top.length===1&&sc[0].s>=70)return{one:sc[0].e.l,how:'found',list:sc.slice(0,15).map(x=>x.e)};
+ return{list:sc.slice(0,15).map(x=>x.e)}}
+function remember(placeTxt,taskTxt,l){if(!okLoc(l))return;if(placeTxt){const m=PLACEMEM();m[nrm(placeTxt)]=l;SS('placeMem',m)}if(taskTxt){const m=TASKMEM();m[nrm(taskTxt)]=l;SS('taskMem',m)}rememberRecent(l)}
+function qlDateTxt(){const v=$('qlDate').value;return v?new Date(v+'T00:00').toLocaleDateString('en-GB'):new Date().toLocaleDateString('en-GB')}
+function qlDesc(task,l,who){const tpl=LS('tpl2_Miscellaneous')??TYPES.Miscellaneous,loc=ddp([l.building,l.floor,l.dept,l.room]).join(' / ');
+ let s=tpl.replace(/\{task\}/g,task).replace(/\{location\}/g,loc).replace(/\{date\}/g,qlDateTxt()).replace(/\{month\}/g,$('dMon').value.trim()).replace(/\{asset\}|\{equipment\}/g,'').replace(/\{assignee\}/g,who||'');
+ s=s.replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/\s+([.,:;])/g,'$1').trim();return who&&!/\{assignee\}/.test(tpl)?'Assigned to: '+who+' – '+s:s}
+function qlPush(items,msg){const who=$('qlWho').value;const add=items.map(x=>({building:x.l.building,floor:x.l.floor,dept:x.l.dept,room:x.l.room,asset:x.asset||'',equip:x.equip||'',type:x.type||'Miscellaneous',who,desc:x.desc||qlDesc(x.task,x.l,who),at:'',ql:1}));
+ QL.undo=Q.length;Q.push(...add);saveQ();qlToast(msg||`➕ ${add.length} ticket${add.length>1?'s':''} added to the queue`);return add.length}
+function qlToast(m){const t=$('toast');t.innerHTML=esc(m)+(QL.undo!=null?' <button class="sm" id="qlUndo" style="margin-left:8px">↶ Undo</button>':'');t.style.pointerEvents='auto';t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>{t.classList.remove('on');t.style.pointerEvents=''},6000);
+ const b=$('qlUndo');if(b)b.onclick=()=>{if(QL.undo==null)return;Q=Q.slice(0,QL.undo);QL.undo=null;saveQ();t.classList.remove('on');toast('Removed again')}}
+function qlMode(m){QL.mode=m;SS('qlMode',m);['t','p','m'].forEach(k=>{$('qlB'+k).classList.toggle('on',k===m);$('qlB'+k).setAttribute('aria-selected',k===m);$('qlP'+k).hidden=k!==m});if(m==='p')qlDrawBtns();if(m==='t')qlParse();if(m==='m')qlMoveDraw()}
+/* a place box: free text + suggestions; remembers the chosen place on the input */
+function placeBox(inp,onSet){sugg(inp,()=>PLIST.map(e=>[e.lab,e.sub,e]),x=>{inp.value=x[0]+' · '+x[1];inp._l=x[2].l;inp._txt='';onSet&&onSet()});
+ inp.addEventListener('input',()=>{inp._l=null;inp._txt=inp.value});
+ inp.addEventListener('change',()=>{if(inp._l)return;const r=matchPlace(inp.value);if(r.one){inp._l=r.one;inp.value=lshort(r.one)}onSet&&onSet()})}
+/* ---- 1. typed lines ---- */
+function qlLines(){const home=homePlace(),tm=TASKMEM();return $('qlText').value.split(/\r?\n/).map(s=>s.trim().replace(/^[-•*\d.)\s]+(?=\S)/,'')).filter(Boolean).map(line=>{
+ const at=line.lastIndexOf('@'),task=(at>=0?line.slice(0,at):line).trim().replace(/[\s,;–-]+$/,''),place=at>=0?line.slice(at+1).trim():'';let l=null,how='',list=[];
+ if(place){const pk=QL.pick[nrm(place)];if(pk){l=pk;how='chosen'}else{const r=matchPlace(place);list=r.list||[];if(r.one){l=r.one;how=r.how==='remembered'?'remembered':'found'}}}
+ else if(okLoc(tm[nrm(task)])){l=tm[nrm(task)];how='last time'}else if(home){l=home;how='usual place'}
+ return{task:task||'Miscellaneous work',place,l,how,list}})}
+function qlParse(){const L=qlLines(),ok=L.filter(x=>x.l).length,bad=L.length-ok;
+ $('qlRows').innerHTML=L.map((x,i)=>`<div class="qlr ${x.l?'':'need'}"><span class="qli">${x.l?'✓':'?'}</span><div class="qlt"><b>${esc(x.task)}</b>`+
+  (x.l?`<small>📍 ${esc(lshort(x.l))} <span class="tg">${esc(({found:'matched',remembered:'remembered',chosen:'you chose','last time':'used last time','usual place':'your usual place'})[x.how]||x.how)}</span>${x.place&&x.how!=='chosen'&&x.list.length>1?` <button class="lnk" data-ch="${i}">not this one?</button>`:''}</small>`:
+  (x.place?(x.list.length?`<small class="req">Which “${esc(x.place)}”? Pick one:</small>`:''):`<small class="req">Add “@ place” to this line, or set your usual place below.</small>`))+
+  ((!x.l&&x.place&&x.list.length)||QL.open===i?`<select class="sm qlch" data-p="${esc(x.place)}"><option value="">– choose the place –</option>${x.list.map((e,k)=>`<option value="${k}">${esc(e.lab+' · '+e.sub)}</option>`).join('')}</select>`:'')+
+  (!x.l&&x.place&&!x.list.length?`<small class="req">No place called “${esc(x.place)}” – check the spelling, e.g. @ ICU, @ Room 302, @ MRI.</small>`:'')+`</div></div>`).join('');
+ $('qlRows').querySelectorAll('.qlch').forEach(s=>s.onchange=()=>{const x=L.find(y=>y.place===s.dataset.p);if(!x||s.value==='')return;QL.pick[nrm(x.place)]=x.list[+s.value].l;QL.open=null;qlParse()});
+ $('qlRows').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{QL.open=+b.dataset.ch;delete QL.pick[nrm(L[+b.dataset.ch].place)];qlParse()});
+ $('qlAdd').textContent=L.length?`➕ Add ${ok} ticket${ok===1?'':'s'} to the queue`:'➕ Add to the queue';$('qlAdd').disabled=!ok;
+ $('qlInfo').innerHTML=!L.length?'':bad?`<span class="req">${bad} line${bad>1?'s need':' needs'} a place – the rest can be added now.</span>`:`<span class="ok">✓ All ${ok} ready.</span>`}
+function qlAddLines(){const L=qlLines(),ok=L.filter(x=>x.l);if(!ok.length)return toast('Type at least one task first');
+ ok.forEach(x=>remember(x.place,x.task,x.l));qlPush(ok);
+ $('qlText').value=L.filter(x=>!x.l).map(x=>x.task+(x.place?' @ '+x.place:'')).join('\n');QL.pick={};QL.open=null;qlParse()}
+/* ---- 2. one-tap tasks ---- */
+function qlTasks(){const mine=myTasks(),hid=LS('qlHidden')||[];return[...mine,...TASKS.filter(x=>!mine.some(m=>m.toLowerCase()===x.toLowerCase()))].filter(x=>!hid.includes(x))}
+function qlDrawBtns(){const tm=TASKMEM(),home=homePlace();
+ $('qlBtns').innerHTML=qlTasks().map((t,i)=>{const l=okLoc(tm[nrm(t)])?tm[nrm(t)]:null;return`<div class="qlb${QL.edit?' ed':''}"><button type="button" class="qlbt" data-tk="${esc(t)}"><b>${esc(t)}</b><small>${l?'📍 '+esc(lshort(l)):'📍 asks where, first time'}</small></button>${QL.edit?`<button type="button" class="ghost sm" data-tx="${esc(t)}" aria-label="Remove ${esc(t)}">✕</button>`:''}</div>`}).join('')+
+  (QL.edit?'':`<div class="qlb"><button type="button" class="qlbt add" onclick="QL.edit=true;qlDrawBtns();$('qlNew').focus()"><b>＋ Add a button</b><small>for any job you repeat</small></button></div>`);
+ $('qlEditW').hidden=!QL.edit;$('qlEditB').textContent=QL.edit?'✓ Done editing':'✏️ Edit buttons'}
+function qlTap(t){const tm=TASKMEM(),l=okLoc(tm[nrm(t)])?tm[nrm(t)]:null;if(l){qlPush([{task:t,l}],'➕ '+t+' – added');return}
+ QL.ask=t;$('qlAskT').textContent=t;$('qlAsk').hidden=false;const h=homePlace();$('qlAskP').value='';$('qlAskP')._l=null;
+ $('qlAskRec').innerHTML=[h,...(LS('recent')||[]).map(r=>r.l)].filter((l,i,a)=>okLoc(l)&&a.findIndex(y=>lkey(y)===lkey(l))===i).slice(0,5).map(l=>`<button type="button" class="sm" data-pl='${esc(JSON.stringify(l))}'>${esc(lshort(l))}</button>`).join('');$('qlAskP').focus()}
+function qlAskDone(l){if(!QL.ask||!okLoc(l))return toast('Choose the place first');remember('',QL.ask,l);qlPush([{task:QL.ask,l}],'➕ '+QL.ask+' – added. Next time it goes straight to '+lshort(l));QL.ask=null;$('qlAsk').hidden=true;qlDrawBtns()}
+function qlNewBtn(){const v=$('qlNew').value.trim();if(!v)return toast('Type the job first');const m=myTasks().filter(x=>x.toLowerCase()!==v.toLowerCase());m.unshift(v);SS('tasks',m.slice(0,40));
+ SS('qlHidden',(LS('qlHidden')||[]).filter(x=>x.toLowerCase()!==v.toLowerCase()));if(okLoc($('qlNewP')._l))remember('',v,$('qlNewP')._l);$('qlNew').value='';$('qlNewP').value='';$('qlNewP')._l=null;qlDrawBtns();drawTasks();toast('Button added')}
+/* ---- 3. equipment moves ---- */
+function qlMoveDraw(){$('qmA').innerHTML=QL.moveA.map((a,i)=>`<span class="qma"><b>${esc(a[0])}</b>${a[1]?' '+esc(a[1]):''}<button type="button" class="ghost sm" data-ma="${i}" aria-label="Remove ${esc(a[0])}">✕</button></span>`).join('');
+ const n=QL.moveA.length,f=$('qmF')._l,t=$('qmT')._l;$('qmGo').textContent=n>1?`➕ Add ${n} move tickets`:'➕ Add move ticket';
+ $('qmMsg').innerHTML=!n?'Add the asset number(s) of what you moved.':!okLoc(t)?'<span class="next">👉 Where did it go? Choose “To”.</span>':`<span class="ok">✓ Ready: ${n} ticket${n>1?'s':''}, logged at ${esc(lshort(t))}.</span>`}
+function qmAddAsset(v){v.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean).forEach(a=>{if(!QL.moveA.some(x=>x[0]===a))QL.moveA.push([a,AMAP[a]||''])});$('qmIn').value='';
+ if(!$('qmF')._l&&QL.moveA[0]){const g=guessFrom(QL.moveA[0][0]);if(g){$('qmF')._l=g;$('qmF')._g=1;$('qmF').value=lshort(g);$('qmFg').textContent='guessed from the asset number – change it if wrong'}}if($('qmF')._g&&QL.moveA.length>1)$('qmFg').textContent='guessed for each machine from its asset number – type one place to use it for all';qlMoveDraw()}
+function guessFrom(a){const p=a.split('-');if(p.length<3)return null;const r=matchPlace(p[2]),bl=/^[A-G]$/.test(p[0])?'Airport Road Hospital Building '+p[0]:'';
+ const L=(r.one?[r.one]:[]).concat((r.list||[]).map(e=>e.l));return L.find(l=>bl&&l.building===bl)||r.one||null}
+function qmAdd(){if(!QL.moveA.length)return toast('Add the asset number first');const to=$('qmT')._l,fr=$('qmF')._l;if(!okLoc(to)){$('qmT').focus();return toast('Choose where it went (To)')}
+ const rs=$('qmR').value.trim(),frT=okLoc(fr)?lshort(fr):($('qmF').value.trim()||'');
+ const items=QL.moveA.map(([a,eq])=>({l:to,asset:a,equip:eq,type:'Miscellaneous',desc:(()=>{const who=$('qlWho').value,g=$('qmF')._g?guessFrom(a):null,fT=$('qmF')._g?(g?lshort(g):''):frT;let s=`Moved ${eq||'equipment'} (${a})${fT?' from '+fT:''} to ${lshort(to)}${rs?' – '+rs.replace(/\.$/,''):''} – ${qlDateTxt()}.`;return who?'Assigned to: '+who+' – '+s:s})()}));
+ rememberRecent(to);if(okLoc(fr)&&!$('qmF')._g)rememberRecent(fr);qlPush(items);QL.moveA=[];$('qmR').value='';$('qmF')._l=null;$('qmF')._g=0;$('qmF').value='';$('qmFg').textContent='';qlMoveDraw()}
+/* ---- wiring ---- */
+function qlInit(){const d=$('qlDate');d.value=todayS();d.max=todayS();
+ $('qlWho').innerHTML='<option value="">— nobody —</option>'+people().map(p=>`<option>${esc(p)}</option>`).join('');$('qlWho').value=LS('qlWho')||'';$('qlWho').onchange=()=>SS('qlWho',$('qlWho').value);
+ const hm=()=>{const h=homePlace();$('qlHomeT').textContent=h?lshort(h):'not set'};hm();
+ placeBox($('qlHomeP'),()=>{if(okLoc($('qlHomeP')._l)){SS('qlHome',$('qlHomeP')._l);hm();$('qlHomeW').hidden=true;qlParse();toast('Usual place saved')}});
+ $('qlText').addEventListener('input',()=>{clearTimeout(QL.t);QL.t=setTimeout(qlParse,180)});
+ $('qlText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();e.stopPropagation();qlAddLines()}});
+ $('qlBtns').addEventListener('click',e=>{const x=e.target.closest('[data-tx]');if(x){const t=x.dataset.tx;SS('tasks',myTasks().filter(m=>m!==t));if(TASKS.includes(t))SS('qlHidden',[...(LS('qlHidden')||[]),t]);qlDrawBtns();drawTasks();return}
+  const b=e.target.closest('[data-tk]');if(b&&!QL.edit)qlTap(b.dataset.tk);else if(b&&QL.edit)toast('Press ✓ Done editing first')});
+ $('qlAskRec').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b)qlAskDone(JSON.parse(b.dataset.pl))});
+ placeBox($('qlAskP'),()=>{if(okLoc($('qlAskP')._l))qlAskDone($('qlAskP')._l)});placeBox($('qlNewP'));
+ placeBox($('qmF'),()=>{$('qmF')._g=0;$('qmFg').textContent='';qlMoveDraw()});$('qmF').addEventListener('input',()=>{$('qmF')._g=0;$('qmFg').textContent=''});placeBox($('qmT'),qlMoveDraw);
+ sugg($('qmIn'),()=>ASSETS,a=>qmAddAsset(a[0]));$('qmIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('qmIn').value.trim()&&!$('qmIn').parentNode.querySelector('.sdd button.on')){e.preventDefault();qmAddAsset($('qmIn').value)}});
+ $('qmIn').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/[\s,;]/.test(t.trim())){e.preventDefault();qmAddAsset(t)}});
+ $('qmA').addEventListener('click',e=>{const b=e.target.closest('[data-ma]');if(b){QL.moveA.splice(+b.dataset.ma,1);qlMoveDraw()}});
+ $('qmRs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){$('qmR').value=b.dataset.r;qlMoveDraw()}});
+ qlMode(QL.mode)}
+qlInit();
 </script>
 <script type="module">
 // Load the protected asset list with the shared MAIR Biomed sign-in (same Firebase app slot and storage as the other apps)
