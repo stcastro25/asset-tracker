@@ -70,7 +70,7 @@ kbd{background:#eef2f7;border:1px solid #d6dde8;border-radius:5px;padding:0 5px;
  </div>
  <div id="qlPm" hidden>
   <div class="row c3">
-   <div><label for="qmIn">What did you move? <span class="hint">– asset numbers</span></label><input id="qmIn" placeholder="Type or scan, then Enter" autocomplete="off"><div id="qmA"></div></div>
+   <div><label for="qmIn">What did you move? <span class="hint">– asset or serial numbers</span></label><input id="qmIn" placeholder="Type or scan, then Enter" autocomplete="off"><div id="qmA"></div></div>
    <div><label for="qmF">From</label><input id="qmF" placeholder="e.g. ICU" autocomplete="off"><div class="hint" id="qmFg"></div></div>
    <div><label for="qmT">To <span class="req">· required</span></label><input id="qmT" placeholder="e.g. Emergency Department" autocomplete="off"></div>
   </div>
@@ -97,8 +97,8 @@ kbd{background:#eef2f7;border:1px solid #d6dde8;border-radius:5px;padding:0 5px;
  <div class="seg"><button id="mL" onclick="mode('l')">By location (asset optional)</button><button id="mA" onclick="mode('a')">Many asset numbers (bulk)</button></div>
  <label>Ticket type</label><div class="chips" id="types"></div>
  <div id="byA" style="display:none;margin-top:12px">
-  <label>Asset numbers <span class="hint">– one per line, or paste rows from Excel (asset in first column; a second column replaces the description)</span></label>
-  <textarea id="assets" rows="6" placeholder="A-3-ICU-BIO-INF308&#10;M-1-HDU-BIO-PM127"></textarea>
+  <label>Asset numbers or serial numbers <span class="hint">– one per line, or paste rows from Excel (number in first column; a second column replaces the description). Serial numbers are changed to their asset number.</span></label>
+  <textarea id="assets" rows="6" placeholder="A-3-ICU-BIO-INF308&#10;M-1-HDU-BIO-PM127&#10;0102554  (serial number)"></textarea><div class="hint" id="serHint"></div>
   <div class="hint" style="margin-top:6px">✨ No need to choose the location: the filler asks d.Code where each asset is and fills building, floor, department and room for you.</div>
  </div>
  <div id="byL" style="margin-top:12px">
@@ -313,9 +313,9 @@ function preview(){let t;if(MODE==='a'){const first=($('assets').value.split(/\r
 function resetTpl(){localStorage.removeItem('tm_tpl2_'+TYPE);$('tpl').value=TYPES[TYPE];preview()}
 function addTickets(){const tpl=$('tpl').value;let add=[];if(TYPE==='Miscellaneous'&&/\{task\}/.test(tpl)&&!$('dTask').value.trim()){$('dTask').focus();return toast('Type or pick the task first')}
  if(MODE==='a'){const lines=$('assets').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length)return toast('Paste at least one asset number');
-  for(const ln of lines){const parts=ln.split(/\t|;|\s{2,}/).map(s=>s.trim());const a=parts[0].toUpperCase().replace(/\s+/g,'');if(!a||/^asset/i.test(a))continue;
+  let conv=0,unk=[];for(const ln of lines){const parts=ln.split(/\t|;|\s{2,}/).map(s=>s.trim());let a=parts[0].toUpperCase().replace(/\s+/g,'');if(!a||/^(asset|serial)/i.test(a))continue;{const m=fromSerial(a);if(m){a=m[0];conv++;if(!AMAP[a]&&m[1])AMAP[a]=m[1]}else if(!AMAP[a])unk.push(a)}
    const t={asset:a,equip:$('dEq').value.trim()||AMAP[a]||'',type:TYPE,who:$('dWho').value};t.desc=parts[1]?parts.slice(1).join(' '):render_(tpl,t);add.push(t)}
-  $('assets').value=''}
+  $('assets').value='';$('serHint').textContent=(conv?`🔁 ${conv} serial number${conv>1?'s':''} changed to the asset number. `:'')+(unk.length?`⚠ Not in the asset list: ${unk.slice(0,8).join(', ')}${unk.length>8?'…':''}`:'')}
  else{const asset=$('dAs').value.trim().toUpperCase().replace(/\s+/g,''),equip=$('dEq').value.trim()||AMAP[asset]||'';let l=curLoc();
   if(l.err&&!(l.empty&&asset)){TRIED=true;markForm();return toast(l.err)}TRIED=false;if(l.empty)l={building:'',floor:'',dept:'',room:''};const n=Math.max(1,Math.min(200,+$('nL').value||1));
   for(let i=0;i<n;i++){const t={...l,asset,equip,type:TYPE,who:$('dWho').value};t.desc=render_(tpl,t);add.push(t)}rememberRecent(l);
@@ -489,6 +489,10 @@ function useAssets(list){ // fill the asset list in place (other code keeps its 
  EQL.length=0;[...new Set(ASSETS.map(a=>a[1]).filter(Boolean))].sort().forEach(x=>EQL.push([x,'']));
  $('dlAs').innerHTML=ASSETS.map(a=>`<option value="${esc(a[0])}">${esc(a[1])}</option>`).join('');$('dlEq').innerHTML=EQL.map(x=>`<option value="${esc(x[0])}">`).join('');
  alNote(ASSETS.length?'':'Loading the asset list…')}
+/* serial number -> asset number, from the Asset Tracker list (only when this account can read it) */
+const SMAP=new Map();const snk=s=>String(s||'').toUpperCase().replace(/[\s\-_./]+/g,'');
+function fromSerial(a){if(AMAP[a])return null;const m=SMAP.get(snk(a));return m||null}
+window.__useSerials=rows=>{SMAP.clear();const dup=new Set();rows.forEach(([ser,code,name])=>{const k=snk(ser);if(!k||k.length<3)return;if(SMAP.has(k)&&SMAP.get(k)[0]!==code)dup.add(k);else SMAP.set(k,[String(code).toUpperCase(),name||''])});dup.forEach(k=>SMAP.delete(k));const h=$('serHint');if(h)h.textContent=SMAP.size?'':'Serial numbers can’t be looked up – this account can’t open the Asset Tracker list.'};
 function alNote(t){const n=$('alMsg');if(n){n.textContent=t;n.style.display=t?'':'none'}}
 window.__alNote=t=>{if(!ASSETS.length)alNote(t)};
 window.__AL_OUT='Asset list not loaded – sign in on MAIR Biomed to load it. Equipment names will not fill in by themselves until then.';
@@ -594,7 +598,7 @@ function qlNewBtn(){const v=$('qlNew').value.trim();if(!v)return toast('Type the
 function qlMoveDraw(){$('qmA').innerHTML=QL.moveA.map((a,i)=>`<span class="qma"><b>${esc(a[0])}</b>${a[1]?' '+esc(a[1]):''}<button type="button" class="ghost sm" data-ma="${i}" aria-label="Remove ${esc(a[0])}">✕</button></span>`).join('');
  const n=QL.moveA.length,f=$('qmF')._l,t=$('qmT')._l;$('qmGo').textContent=qlSendOn()&&HELP?(n>1?`📤 Send ${n} move tickets now`:'📤 Send move ticket now'):n>1?`➕ Add ${n} move tickets`:'➕ Add move ticket';
  $('qmMsg').innerHTML=!n?'Add the asset number(s) of what you moved.':!okLoc(t)?'<span class="next">👉 Where did it go? Choose “To”.</span>':`<span class="ok">✓ Ready: ${n} ticket${n>1?'s':''}, logged at ${esc(lshort(t))}.</span>`}
-function qmAddAsset(v){v.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean).forEach(a=>{if(!QL.moveA.some(x=>x[0]===a))QL.moveA.push([a,AMAP[a]||''])});$('qmIn').value='';
+function qmAddAsset(v){v.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean).map(a=>{const m=fromSerial(a);if(m){if(!AMAP[m[0]]&&m[1])AMAP[m[0]]=m[1];return m[0]}return a}).forEach(a=>{if(!QL.moveA.some(x=>x[0]===a))QL.moveA.push([a,AMAP[a]||''])});$('qmIn').value='';
  if(!$('qmF')._l&&QL.moveA[0]){const g=guessFrom(QL.moveA[0][0]);if(g){$('qmF')._l=g;$('qmF')._g=1;$('qmF').value=lshort(g);$('qmFg').textContent='guessed from the asset number – change it if wrong'}}if($('qmF')._g&&QL.moveA.length>1)$('qmFg').textContent='guessed for each machine from its asset number – type one place to use it for all';qlMoveDraw()}
 function guessFrom(a){const p=a.split('-');if(p.length<3)return null;const r=matchPlace(p[2]),bl=/^[A-G]$/.test(p[0])?'Airport Road Hospital Building '+p[0]:'';
  const L=(r.one?[r.one]:[]).concat((r.list||[]).map(e=>e.l));return L.find(l=>bl&&l.building===bl)||r.one||null}
@@ -635,6 +639,8 @@ try{
   try{const d=await fs.getDoc(fs.doc(db,'tickets_ref','assets'));
    if(d.exists()){const v=JSON.parse(d.data().list||'[]');if(Array.isArray(v)&&v.length)window.__useAssets(v)}else window.__alNote(window.__AL_OUT)}
   catch(e){console.warn('Asset list not loaded:',e&&e.code||e);window.__alNote(window.__AL_OUT)}
+  try{const s=await fs.getDocs(fs.collection(db,'asset_tracker_chunks'));const rows=[];s.docs.forEach(d=>{const r=(d.data()||{}).rows||{};for(const k in r){const a=r[k];if(Array.isArray(a)&&a[4]&&a[1])rows.push([a[4],a[1],a[2]])}});window.__useSerials(rows)}
+  catch(e){window.__useSerials([])}
   try{const h=await fs.getDoc(fs.doc(db,'tickets_ref','helper'));if(h.exists())window.__setHelper(h.data())}
   catch(e){console.warn('Helper settings not loaded:',e&&e.code||e)}
  });
