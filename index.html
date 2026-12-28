@@ -387,6 +387,7 @@ body.has-sel .toast{bottom:calc(86px + var(--safe-b))}
   <button class="btn" data-act="bulk-edit">Edit field</button>
   <button class="btn" data-act="export-sel">Export</button>
   <button class="btn" data-act="labels-sel">Labels</button>
+  <button class="btn" data-act="ticket-sel" title="Open Ticket Maker with these machines filled in">🎫 Tickets</button>
   <button class="btn del" data-act="bulk-del">Delete</button>
   <button class="x" data-act="sel-clear" aria-label="Clear selection" title="Clear selection (Esc)">×</button>
 </div>
@@ -883,6 +884,15 @@ function renderChanges(){
   </div></section>`;
 }
 
+/* ---------- hand machines to Ticket Maker (same site, so they share this browser's storage) ---------- */
+function toTickets(rows){rows=rows.filter(r=>r&&(r.id||r.serial));if(!rows.length)return toast('No asset number to put on a ticket');
+  if(rows.length>200){rows=rows.slice(0,200);toast('Only the first 200 machines go to Ticket Maker')}
+  const pay={at:Date.now(),from:'assets',items:rows.map(r=>({code:r.id||'',name:r.name||'',dept:r.dept||'',serial:r.serial||'',faid:r.faid||''}))};
+  try{localStorage.setItem('mair_ticket_handoff',JSON.stringify(pay))}catch(e){return toast('This browser blocks storage – copy the asset number instead')}
+  let inHub=false;try{inHub=window.parent!==window&&window.parent.location.origin===location.origin}catch(e){}
+  if(inHub){window.parent.postMessage({mair:'open',app:'tickets',handoff:true},location.origin);return}
+  const w=window.open('/tickets/?from=assets','_blank');if(!w)location.href='/tickets/?from=assets'}
+
 /* ---------- details drawer ---------- */
 function openDrawer(k){
   if(!KMAP.has(k))return;ACTIVE=k;const d=$('#drawer');
@@ -909,7 +919,7 @@ function renderDrawer(){
       ${r.notes?`<div class="grp">Notes</div><p style="margin:0;white-space:pre-wrap">${esc(r.notes)}</p>`:''}
       <p class="xs muted" style="margin-top:18px">${nb.i>=0?`Asset ${fmtN(nb.i+1)} of ${fmtN(nb.n)} in this list`:''}</p>
     </div>
-    <div class="df"><button class="btn pri" data-act="edit" data-k="${r._k}">${I.edit}Edit</button><button class="btn" data-act="dup" data-k="${r._k}">${I.copy}Duplicate</button><button class="btn" data-act="label-one" data-k="${r._k}">${I.bars}Label</button><span class="sp"></span><button class="btn danger-o" data-act="del-one" data-k="${r._k}" aria-label="Delete asset">${I.del}</button></div>`;
+    <div class="df"><button class="btn pri" data-act="edit" data-k="${r._k}">${I.edit}Edit</button><button class="btn" data-act="dup" data-k="${r._k}">${I.copy}Duplicate</button><button class="btn" data-act="label-one" data-k="${r._k}">${I.bars}Label</button><button class="btn" data-act="ticket-one" data-k="${r._k}" title="Open Ticket Maker with this machine filled in">🎫 Create ticket</button><span class="sp"></span><button class="btn danger-o" data-act="del-one" data-k="${r._k}" aria-label="Delete asset">${I.del}</button></div>`;
 }
 
 /* ---------- add / edit form ---------- */
@@ -1884,6 +1894,8 @@ function act(name,el,ev){
     case 'dup':{const r=KMAP.get(k);if(!r)break;const p={};KEYS.forEach(x=>p[x]=r[x]);p.faid='';p.serial='';p.id=r.id;openForm('dup',null,p);break;}
     case 'del-one':confirmDelete([k]);break;
     case 'label-one':openLabels([KMAP.get(k)]);break;
+    case 'ticket-one':toTickets([KMAP.get(k)]);break;
+    case 'ticket-sel':toTickets([...SEL].map(x=>KMAP.get(x)).filter(Boolean));break;
     case 'close-drawer':closeDrawer();break;
     case 'import':$('#file-in').value='';$('#file-in').click();break;
     case 'export':openExport();break;
