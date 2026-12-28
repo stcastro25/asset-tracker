@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPM Checklist – MAIR Biomed</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect width='96' height='96' rx='22' fill='%230D3A5A'/><rect x='28' y='20' width='40' height='56' rx='6' fill='none' stroke='%23fff' stroke-width='6'/><path d='M38 50l8 8 14-16' fill='none' stroke='%237fe0ff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--ink:#14213a;--mut:#5f6b80;--line:#e1e7f0;--soft:#f7f9fc;--pri:#006E9E;--pri2:#E8F5FB;--ok:#15803d;--okbg:#ecfdf3;--warn:#b45309;--warnbg:#fff7e6;--bad:#b91c1c;--badbg:#fef2f2;--bar:#0D3A5A;color-scheme:light}
+html.mair-dark{--bg:#0f1720;--card:#16212d;--ink:#e6edf5;--mut:#9aa8b8;--line:#263445;--soft:#1b2836;--pri:#4FB3E0;--pri2:#123247;--ok:#6fd49a;--okbg:#10291c;--warn:#f5c56b;--warnbg:#33260d;--bad:#ff9d94;--badbg:#3a1614;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--bar);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px #0003}
+header h1{margin:0;font-size:18px;line-height:1.15;flex:1;min-width:0}header h1 small{display:block;font-size:11px;font-weight:500;opacity:.8;letter-spacing:.4px;text-transform:uppercase;margin-top:2px}
+.lg{width:38px;height:38px;flex:none}
+nav.tabs{display:flex;gap:4px;background:#ffffff1a;padding:3px;border-radius:10px}nav.tabs button{background:none;border:0;color:#dfeaf3;font-weight:600;padding:7px 12px;border-radius:8px;min-height:36px}nav.tabs button.on{background:#fff;color:#0D3A5A}
+main{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+h2{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}h2 .num{width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}h2 .sp{flex:1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:7px 13px;cursor:pointer;min-height:36px;font-weight:600}button:hover{border-color:var(--pri)}button:disabled{opacity:.5;cursor:not-allowed}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}html.mair-dark button.pri{color:#06202e}button.big{padding:10px 18px;font-size:15px}button.sm{padding:4px 9px;min-height:30px;font-size:12.5px}button.ghost{background:none;border-color:transparent;color:var(--pri)}button.ghost:hover{background:var(--pri2)}button.danger{color:var(--bad)}
+input,select,textarea{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:7px 10px;min-height:36px;width:100%;min-width:0}textarea{min-height:60px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0;border-color:var(--pri)}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;min-height:0;accent-color:var(--pri);margin:0;flex:none}
+label{display:block;font-size:12.5px;color:var(--mut);font-weight:600;margin:0 0 4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}.mut{color:var(--mut)}.sm{font-size:12.5px}.hint{color:var(--mut);font-size:12.5px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chip{border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;min-height:32px;background:var(--soft)}.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}html.mair-dark .chip.on{color:#06202e}.chip b{font-weight:700;opacity:.75;margin-left:4px}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mut);white-space:nowrap}.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.pri{background:var(--pri2);color:var(--pri)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#ffffff22;color:#fff;white-space:nowrap}
+.list{border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:460px;overflow-y:auto}
+.it{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}.it:last-child{border-bottom:0}.it:hover{background:var(--soft)}.it.sel{background:var(--pri2)}
+.it .t{flex:1;min-width:0}.it .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .t small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .r{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+.job{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:var(--card)}.job>summary{list-style:none;display:flex;gap:10px;align-items:center;padding:11px 14px;cursor:pointer;flex-wrap:wrap}.job>summary::-webkit-details-marker{display:none}.job>summary::before{content:'▸';color:var(--mut);transition:transform .15s}.job[open]>summary::before{transform:rotate(90deg)}.job>summary b{font-size:14.5px}.job .bd{padding:4px 14px 14px;border-top:1px solid var(--line)}
+.sec{margin-top:14px}.sec>h3{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin:0 0 8px;display:flex;gap:8px;align-items:center}.sec>h3 .sp{flex:1}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}.step{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;cursor:pointer;background:var(--soft)}.step.off{opacity:.6;background:none}.step input{margin-top:1px}
+.rd{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.rd>div{display:flex;gap:6px;align-items:center;font-size:13px}.rd input{width:80px}
+table.est{width:100%;border-collapse:collapse;font-size:12.5px}table.est th{text-align:left;background:var(--soft);color:var(--mut);font-weight:700;padding:6px 8px;position:sticky;top:0}table.est td{padding:4px 8px;border-top:1px solid var(--line)}table.est input{min-height:28px;padding:3px 6px;width:90px;text-align:right}
+.estw{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.confirm{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #f5c26b;background:var(--warnbg);border-radius:10px;margin:10px 0;font-size:13.5px}.confirm.ok{border-color:#86d3a1;background:var(--okbg)}
+.prog{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:34px}.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--pri);color:#fff}html.mair-dark .seg button.on{color:#06202e}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}table.tbl th{text-align:left;color:var(--mut);font-size:12px;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}table.tbl td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tblw{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:12px}
+.tpl{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.tpl h3{margin:0;font-size:15px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin-top:8px}.kv b{color:var(--mut);font-weight:600}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#14213a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:92vw;box-shadow:0 6px 24px #0005}#toast.on{opacity:1;transform:translateX(-50%)}
+dialog{border:0;border-radius:14px;padding:0;max-width:760px;width:94vw;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0008}dialog .dh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}dialog .dh h3{margin:0;font-size:16px;flex:1}dialog .db{padding:14px 18px;max-height:70vh;overflow:auto}dialog .df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.note{padding:10px 12px;border-radius:10px;background:var(--pri2);font-size:13px;margin-top:10px}.note.bad{background:var(--badbg);color:var(--bad)}
+.gate{max-width:520px;margin:40px auto;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:700px){header{padding:8px 12px;flex-wrap:wrap}header h1 small{display:none}nav.tabs{order:3;width:100%}nav.tabs button{flex:1;padding:6px 4px}main{padding:10px}.card{padding:13px}.it .r{display:none}.steps{grid-template-columns:1fr}}
+</style></head><body>
+<header>
+ <svg class="lg" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#ffffff1f"/><rect x="28" y="20" width="40" height="56" rx="6" fill="none" stroke="#fff" stroke-width="6"/><path d="M38 50l8 8 14-16" fill="none" stroke="#7fe0ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <h1>PPM Checklist<small>Asset Tracker · Word docket · electrical safety record</small></h1>
+ <span class="st" id="st">Connecting…</span>
+ <nav class="tabs" role="tablist"><button class="on" data-tab="do" role="tab">✅ Do PPM</button><button data-tab="hist" role="tab">🕘 History</button><button data-tab="tpl" role="tab">📄 Templates</button></nav>
+</header>
+<main>
+<!-- ===================== DO PPM ===================== -->
+<section id="tab-do">
+ <div class="card" id="cPick">
+  <h2><span class="num">1</span> Choose the machines <span class="sp"></span><span class="mut sm" id="selN">None chosen</span></h2>
+  <div class="row"><div class="sp" style="min-width:220px"><input id="q" type="search" placeholder="Search name, asset code, FAID, serial, department…  e.g. ECG, A-1-ICU, 95930" autocomplete="off"></div><button id="selAll">Select all shown</button><button class="ghost" id="selNone">Clear</button></div>
+  <div class="note" id="pendNote" hidden></div>
+  <div class="chips" id="chips"></div>
+  <div class="list" id="res"><div class="empty">Loading the asset list…</div></div>
+  <div class="hint" id="resInfo"></div>
+ </div>
+ <div class="card" id="cFill" hidden>
+  <h2><span class="num">2</span> Fill in the checklist <span class="sp"></span><button class="sm" id="openAll">Open all</button><button class="sm" id="closeAll">Close all</button></h2>
+  <div class="grid">
+   <div><label for="dDate">PPM date</label><input type="date" id="dDate"></div>
+   <div><label for="dBy">Done by</label><select id="dBy"></select></div>
+   <div><label for="dCol">Month column on the docket</label><select id="dCol"><option value="auto">Automatic (from History)</option><option value="0">1st column</option><option value="1">2nd column</option></select></div>
+  </div>
+  <div class="hint">These apply to every machine below. Open a machine to change its details, steps, readings or safety test.</div>
+  <div id="jobs"></div>
+ </div>
+ <div class="card" id="cOut" hidden>
+  <h2><span class="num">3</span> Download</h2>
+  <label class="confirm" id="cfm"><input type="checkbox" id="cfmIn"><span><b>I checked the readings.</b> The electrical safety values start filled with typical passing results – they must match what the analyser showed for each machine. Change any that differ before downloading.</span></label>
+  <div class="row" id="batchRow" hidden><span class="mut sm">For several machines:</span><div class="seg"><button class="on" data-b="one">One file with all machines</button><button data-b="zip">ZIP – separate files per machine</button></div></div>
+  <div class="bar" style="margin-top:12px"><button class="pri big" id="goPdf">⬇ Combined PDF (docket + safety test)</button><button id="goDocx">⬇ Word docket (.docx)</button><button id="goEst">⬇ Safety test PDF</button></div>
+  <div class="prog" id="prog" hidden><i id="progI"></i></div><div class="hint" id="progT"></div>
+ </div>
+</section>
+<!-- ===================== HISTORY ===================== -->
+<section id="tab-hist" hidden>
+ <div class="card">
+  <h2>🕘 PPM history <span class="sp"></span><button class="sm" id="hReload">↻ Refresh</button></h2>
+  <div class="row"><div class="sp"><input id="hq" type="search" placeholder="Search machine, code, serial, who…"></div><button id="hDl" disabled>⬇ PDF of ticked</button></div>
+  <div class="tblw" style="margin-top:10px"><table class="tbl"><thead><tr><th><input type="checkbox" id="hAll" aria-label="Tick all"></th><th>PPM date</th><th>Machine</th><th>Code / serial</th><th>Template</th><th>Done by</th><th>Result</th><th></th></tr></thead><tbody id="hBody"></tbody></table></div>
+  <div class="hint">Every download is saved here, so you can download the same documents again later.</div>
+ </div>
+</section>
+<!-- ===================== TEMPLATES ===================== -->
+<section id="tab-tpl" hidden>
+ <div class="card">
+  <h2>📄 Checklist templates <span class="sp"></span><label for="tUp" class="sm" style="margin:0"><span class="pill pri" style="cursor:pointer;padding:7px 12px;font-size:13px">＋ Add a Word template (.docx)</span></label><input type="file" id="tUp" accept=".docx" hidden></h2>
+  <div class="hint">One template per type of machine. Upload the Word PPM docket you already use – the app finds its fields, steps and month columns. Machines are matched to a template by words in the asset name.</div>
+  <div id="tList"></div>
+ </div>
+</section>
+</main>
+<dialog id="dlg"><div class="dh"><h3 id="dT"></h3><button class="ghost sm" onclick="closeDlg()" aria-label="Close">✕</button></div><div class="db" id="dB"></div><div class="df" id="dF"></div></dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+/* =========================================================================
+   PPM Checklist – MAIR Biomed
+   Reads machines from the Asset Tracker list, fills the Word PPM docket from a
+   template, makes an electrical safety test record, and keeps a history.
+   ========================================================================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS=k=>{try{return JSON.parse(localStorage.getItem('ppm_'+k))}catch(e){return null}},SS=(k,v)=>{try{localStorage.setItem('ppm_'+k,JSON.stringify(v))}catch(e){}};
+let TT=0;function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),ms||2800)}
+function dialog(title,body,foot){$('dT').textContent=title;$('dB').innerHTML=body;$('dF').innerHTML=foot||'<button onclick="closeDlg()">Close</button>';const d=$('dlg');if(!d.open)d.showModal();return d}
+function closeDlg(){const d=$('dlg');if(d.open)d.close()}
+const pad=n=>String(n).padStart(2,'0');
+const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD=s=>{if(!s)return'';const [y,m,d]=s.split('-');return d+' '+MS[+m-1]+' '+y};
+const fmtDMY=s=>{if(!s)return'';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const addMonths=(y,m,k)=>{const t=y*12+m+k;return [Math.floor(t/12),t%12]};
+const tick=()=>new Promise(r=>setTimeout(r,0));
+const slugF=s=>String(s||'').replace(/[^A-Za-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,60)||'machine';
+
+/* ---------------- state ---------------- */
+const KEYS=['faid','id','name','model','serial','mfr','inst','dept','sup','needPpm','ppms','next','needCal','cals','nextCal','type','cat','cls','crit','resp','loc','notes'];
+const AF={name:'Asset name',id:'Asset code (Legacy ID)',faid:'FAID / barcode',serial:'Serial no.',mfr:'Manufacturer',model:'Model',dept:'Department',freq:'PPM frequency (e.g. 6M)',date:'PPM date',by:'Done by',keep:'Keep the template text',blank:'Leave empty'};
+let ASSETS=[],AK=new Map(),TPLS=[],SEL=new Set(LS('sel')||[]),JOBS=new Map(),HIST=[],ME={name:''},NAMES=[],FILTER=LS('filter')||'',DB=null,BATCH='one';
+const CLOUD={ok:false};let GATE='';
+
+/* ============ Word template engine ============ */
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const kids=(el,n)=>[...el.childNodes].filter(c=>c.nodeType===1&&c.localName===n&&c.namespaceURI===W);
+const all=(el,n)=>[...el.getElementsByTagNameNS(W,n)];
+const txt=el=>{let s='';const walk=n=>{for(const c of n.childNodes){if(c.nodeType!==1)continue;if(c.namespaceURI===W&&c.localName==='t')s+=c.textContent;else if(c.namespaceURI===W&&(c.localName==='tab'))s+=' ';else if(c.namespaceURI===W&&c.localName==='br')s+='\n';else walk(c)}};walk(el);return s};
+const hasTick=el=>all(el,'sym').some(s=>/F0FC|F0FE|F0FB|F052/i.test(s.getAttributeNS(W,'char')||''))||/[✓✔☑☒]/.test(txt(el));
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const B64={to:u8=>{let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)},from:b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}};
+let JSZIP=null;
+function loadScript(src,g){return new Promise((res,rej)=>{if(g&&window[g])return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+src.split('/').pop()+' – check the internet connection'));document.head.append(s)})}
+async function zipLib(){if(!window.JSZip)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','JSZip');return window.JSZip}
+async function pdfLib(){if(!window.PDFLib)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','PDFLib');return window.PDFLib}
+async function openDocx(u8){const Z=await zipLib();const zip=await Z.loadAsync(u8);const f=zip.file('word/document.xml');if(!f)throw new Error('This is not a Word (.docx) file');const xml=await f.async('string');const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.getElementsByTagName('parsererror').length)throw new Error('The Word file could not be read');return{zip,doc}}
+function bodyOf(doc){return doc.getElementsByTagNameNS(W,'body')[0]}
+
+/* Find what the template holds: label fields, steps table with month columns, year line, corrective-maintenance line */
+const MONTH_RX=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d{4}\b/i;
+function analyse(doc){
+ const body=bodyOf(doc),tbls=all(body,'tbl'),R={fields:[],steps:null,year:null,corr:null,lines:null,desc:''};
+ // label : value fields (any table)
+ tbls.forEach((tb,ti)=>kids(tb,'tr').forEach((tr,ri)=>{const tcs=kids(tr,'tc');tcs.forEach((tc,ci)=>{
+  const t=txt(tc).replace(/\s+/g,' ').trim();if(!t||t.length>30||!/[A-Za-z]/.test(t))return;
+  const nx=tcs[ci+1];if(!nx||txt(nx).trim()!==':'||!tcs[ci+2])return;
+  const lab=t.replace(/\s*:$/,'');R.fields.push({label:lab,key:norm(lab),t:ti,r:ri,c:ci+2,val:txt(tcs[ci+2]).replace(/\s+/g,' ').trim()})})}));
+ // steps table: has a "Month" header cell and/or month names, plus step rows
+ let best=null;
+ tbls.forEach((tb,ti)=>{const rows=kids(tb,'tr');let hr=-1,M=0;
+  rows.forEach((tr,ri)=>{if(hr>=0)return;const tcs=kids(tr,'tc');const mc=tcs.filter(tc=>/^\s*months?\s*$/i.test(txt(tc))).length;if(mc>=1&&/steps?|procedure|check/i.test(txt(tr))){hr=ri;M=mc}});
+  if(hr<0)rows.forEach((tr,ri)=>{if(hr>=0)return;const tcs=kids(tr,'tc');const mc=tcs.filter(tc=>MONTH_RX.test(txt(tc))).length;if(mc>=1){hr=ri-1;M=mc}});
+  if(hr<0||!M)return;
+  let mr=hr+1;const mrow=rows[mr];if(!mrow||kids(mrow,'tc').length<M){mr=hr}
+  const st={t:ti,hdr:hr,mrow:mr,M,rows:[]};
+  let anyTick=false;
+  rows.forEach((tr,ri)=>{if(ri<=Math.max(hr,mr))return;const tcs=kids(tr,'tc');if(tcs.length<=M){if(txt(tr).trim())st.rows.push({kind:'note',r:ri,text:txt(tr).trim()});return}
+   const tc=tcs.slice(0,tcs.length-M),mc=tcs.slice(tcs.length-M);
+   const parts=tc.map(x=>txt(x).replace(/\s+/g,' ').trim()),text=parts.filter(Boolean).join(' ').trim();
+   const ticked=mc.some(hasTick);if(ticked)anyTick=true;
+   if(!text)return;
+   let kind='step';
+   if(/^name\b/i.test(text))kind='name';else if(/^sign/i.test(text))kind='sign';
+   else if(parts.every(p=>p&&p.length<=6&&!/\s/.test(p)))kind='reading';
+   else if(/^test\s*tools?/i.test(text))kind='tools';
+   st.rows.push({kind,r:ri,text,unit:kind==='reading'?parts[0]:'',cells:tc.length,ticked})});
+  st.rows.forEach(x=>{if(x.kind==='step'||x.kind==='tools')x.def=anyTick?x.ticked:true;if(x.kind==='reading')x.def=true});
+  const score=st.rows.filter(x=>x.kind==='step').length;
+  if(!best||score>best.score)best={...st,score}});
+ R.steps=best;
+ // body-level paragraphs: year range, corrective maintenance
+ const bps=kids(body,'p');
+ bps.forEach((p,i)=>{const t=txt(p).trim();if(!R.year&&/^\d{4}\s*[-–]\s*\d{4}$/.test(t))R.year={p:i,text:t};if(!R.corr&&/corrective/i.test(t)&&/\byes\b/i.test(t)&&/\bno\b/i.test(t))R.corr={p:i,text:t}});
+ if(R.corr){const p=bps[R.corr.p];let n=p.nextSibling,steps=0;while(n&&steps<6){if(n.nodeType===1&&n.localName==='tbl'){const rows=kids(n,'tr');if(rows.length&&rows.every(tr=>kids(tr,'tc').length===1)){R.lines={t:tbls.indexOf(n),n:rows.length}}break}if(n.nodeType===1)steps++;n=n.nextSibling}}
+ const d=R.fields.find(f=>/descr/.test(f.key));R.desc=d?d.val:'';
+ return R}
+function defaultMap(key){if(/descr|equipment|device/.test(key))return'name';if(/serial|s n\b|sn\b/.test(key))return'serial';if(/manufact|make/.test(key))return'mfr';if(/model/.test(key))return'model';if(/p p m|ppm no|ppm/.test(key))return'faid';if(/freq/.test(key))return'freq';if(/room|dept|department|ward/.test(key))return'dept';if(/^code|asset|tag/.test(key))return'id';if(/date/.test(key))return'date';if(/location|site|hospital/.test(key))return'keep';if(/engineer|tech|done by|name/.test(key))return'by';return'keep'}
+
+/* write into one table cell, keeping the cell's own text style */
+function runProps(tc){const r=all(tc,'r').find(r=>kids(r,'rPr').length);if(r)return kids(r,'rPr')[0].cloneNode(true);const p=all(tc,'pPr')[0];const rp=p&&kids(p,'rPr')[0];if(rp){const c=rp.ownerDocument.createElementNS(W,'w:rPr');[...rp.childNodes].forEach(x=>c.appendChild(x.cloneNode(true)));return c}return null}
+function clearPara(p){[...p.childNodes].forEach(c=>{if(!(c.nodeType===1&&c.localName==='pPr'))p.removeChild(c)})}
+function setCell(tc,text,opt){const doc=tc.ownerDocument,ps=kids(tc,'p');let p=ps[0];if(!p){p=doc.createElementNS(W,'w:p');tc.appendChild(p)}const rp=runProps(tc);ps.slice(1).forEach(x=>tc.removeChild(x));clearPara(p);
+ if(opt&&opt.tick){if(text){const r=doc.createElementNS(W,'w:r');if(rp)r.appendChild(rp.cloneNode(true));const s=doc.createElementNS(W,'w:sym');s.setAttributeNS(W,'w:font','Wingdings');s.setAttributeNS(W,'w:char','F0FC');r.appendChild(s);p.appendChild(r)}return}
+ String(text??'').split('\n').forEach((line,i)=>{const r=doc.createElementNS(W,'w:r');if(rp)r.appendChild(rp.cloneNode(true));if(i){r.appendChild(doc.createElementNS(W,'w:br'))}const t=doc.createElementNS(W,'w:t');t.setAttribute('xml:space','preserve');t.textContent=line;r.appendChild(t);p.appendChild(r)})}
+function setPara(p,text){const doc=p.ownerDocument;const r0=all(p,'r').find(r=>kids(r,'rPr').length);const rp=r0?kids(r0,'rPr')[0].cloneNode(true):null;clearPara(p);const r=doc.createElementNS(W,'w:r');if(rp)r.appendChild(rp);const t=doc.createElementNS(W,'w:t');t.setAttribute('xml:space','preserve');t.textContent=text;r.appendChild(t);p.appendChild(r)}
+function wrapLines(s,n,max){const out=[];String(s||'').split(/\n/).forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(w=>{if((line+' '+w).trim().length>n){out.push(line);line=w}else line=(line+' '+w).trim()});out.push(line)});while(out.length&&!out[out.length-1])out.pop();if(out.length>max){const rest=out.splice(max-1).join(' ');out.push(rest)}return out}
+
+/* Columns: which months the docket's month columns stand for, and which one this visit goes in */
+function freqMonths(job){const m=String(job.f.freq||'').match(/(\d+)\s*m/i);if(m)return Math.max(1,+m[1]);const w=+(job.a&&job.a.ppms)||0;if(w)return Math.max(1,Math.round(w/4.345));return 6}
+function colPlan(job,tpl){const M=tpl.an.steps?tpl.an.steps.M:1,fm=freqMonths(job),[y,m]=job.date.split('-').map(Number);let col=job.col;
+ const months=[];for(let k=0;k<M;k++){const [yy,mm]=addMonths(y,m-1,(k-col)*fm);months.push({y:yy,m:mm,label:MON[mm]+' '+yy})}return{col,months,fm}}
+function autoCol(job,tpl){const M=tpl.an.steps?tpl.an.steps.M:1;if(M<2)return{col:0,prev:null};const fm=freqMonths(job),[y,m]=job.date.split('-').map(Number);const me=y*12+m-1;
+ const prev=HIST.filter(h=>h.key===job.key&&h.date<job.date).sort((a,b)=>a.date<b.date?1:-1)[0];
+ if(prev){const [py,pm]=prev.date.split('-').map(Number),pv=py*12+pm-1,gap=me-pv;if(gap>=Math.max(1,fm-2)&&gap<=fm+2&&(prev.col||0)<M-1)return{col:(prev.col||0)+1,prev}}
+ return{col:0,prev:null}}
+
+/* For the PDF picture only. The browser Word renderer skips grouped drawings (the logo + title box, double rules)
+   and reads right-to-left paragraphs the wrong way. Grouped drawings are taken out here and drawn back at exactly
+   the place Word puts them (from their anchor position), after the page is laid out. */
+const NS={wp:'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',a:'http://schemas.openxmlformats.org/drawingml/2006/main',pic:'http://schemas.openxmlformats.org/drawingml/2006/picture',wps:'http://schemas.microsoft.com/office/word/2010/wordprocessingShape',wpg:'http://schemas.microsoft.com/office/word/2010/wordprocessingGroup',mc:'http://schemas.openxmlformats.org/markup-compatibility/2006',r:'http://schemas.openxmlformats.org/officeDocument/2006/relationships'};
+const ch1=(el,ns,n)=>el?[...el.childNodes].find(c=>c.nodeType===1&&c.namespaceURI===ns&&c.localName===n):null;
+const d1=(el,ns,n)=>el?el.getElementsByTagNameNS(ns,n)[0]:null;
+const wv=(el,n)=>{const e=el&&kids(el,n)[0];return e?(e.getAttributeNS(W,'val')||e.getAttribute('w:val')||'on'):null};
+async function viewFix(doc,zip){
+ all(doc,'pPr').forEach(pp=>{const bi=kids(pp,'bidi')[0];if(!bi)return;const jc=kids(pp,'jc')[0];pp.removeChild(bi);if(jc){const v=jc.getAttributeNS(W,'val')||jc.getAttribute('w:val');const nv=v==='right'||v==='end'?'left':v==='left'||v==='start'?'right':v;jc.setAttributeNS(W,'w:val',nv)}});
+ let rels={};try{const rx=new DOMParser().parseFromString(await zip.file('word/_rels/document.xml.rels').async('string'),'application/xml');[...rx.getElementsByTagName('Relationship')].forEach(r=>rels[r.getAttribute('Id')]=r.getAttribute('Target'))}catch(e){}
+ const media=async rid=>{const t=rels[rid];if(!t)return'';const f=zip.file('word/'+t.replace(/^\.?\//,''))||zip.file(t.replace(/^\/?/,''));if(!f)return'';const ext=(t.split('.').pop()||'png').toLowerCase();return'data:image/'+(ext==='jpg'?'jpeg':ext)+';base64,'+await f.async('base64')};
+ const groups=[];
+ for(const ac of [...doc.getElementsByTagNameNS(NS.mc,'AlternateContent')]){const grp=d1(ac,NS.wpg,'wgp');const anc=d1(ac,NS.wp,'anchor');if(!grp||!anc)continue;
+  const pos=k=>{const e=ch1(anc,NS.wp,k);return e?{from:e.getAttribute('relativeFrom')||'',off:+((ch1(e,NS.wp,'posOffset')||{}).textContent||0),align:(ch1(e,NS.wp,'align')||{}).textContent||''}:{from:'page',off:0,align:''}};
+  const ext=ch1(anc,NS.wp,'extent'),gx=d1(ch1(grp,NS.wpg,'grpSpPr'),NS.a,'xfrm');const num=(e,a)=>+(e&&e.getAttribute(a)||0);
+  const chOff=d1(gx,NS.a,'chOff'),chExt=d1(gx,NS.a,'chExt');const G={h:pos('positionH'),v:pos('positionV'),cx:num(ext,'cx'),cy:num(ext,'cy'),items:[],behind:anc.getAttribute('behindDoc')==='1'};
+  const kx=G.cx/(num(chExt,'cx')||G.cx||1),ky=G.cy/(num(chExt,'cy')||G.cy||1),ox=num(chOff,'x'),oy=num(chOff,'y');
+  const box=sp=>{const x=d1(sp,NS.a,'xfrm'),o=d1(x,NS.a,'off'),e=d1(x,NS.a,'ext');return{x:(num(o,'x')-ox)*kx,y:(num(o,'y')-oy)*ky,w:num(e,'cx')*kx,h:num(e,'cy')*ky,fh:x&&x.getAttribute('flipH')==='1',fv:x&&x.getAttribute('flipV')==='1'}};
+  const color=el=>{const c=el&&d1(ch1(el,NS.a,'solidFill'),NS.a,'srgbClr');return c?'#'+c.getAttribute('val'):''};
+  for(const it of [...grp.childNodes].filter(c=>c.nodeType===1)){
+   if(it.localName==='pic'){const b=d1(it,NS.a,'blip');const src=b?await media(b.getAttributeNS(NS.r,'embed')||b.getAttribute('r:embed')):'';if(src)G.items.push({t:'pic',...box(ch1(it,NS.pic,'spPr')),src});continue}
+   if(it.localName!=='wsp')continue;const sp=ch1(it,NS.wps,'spPr');if(!sp)continue;const bx=box(sp),geom=(d1(sp,NS.a,'prstGeom')||{getAttribute:()=>''}).getAttribute('prst'),ln=ch1(sp,NS.a,'ln');
+   const lw=ln&&!ch1(ln,NS.a,'noFill')?Math.max(+(ln.getAttribute('w')||9525),6350):0,lc=ln?color(ln)||'#000':'',fill=ch1(sp,NS.a,'noFill')?'':color(sp);
+   const tx=d1(it,W,'txbxContent'),bp=ch1(it,NS.wps,'bodyPr');
+   const ins=k=>bp&&bp.getAttribute(k)!=null?+bp.getAttribute(k):({lIns:91440,rIns:91440,tIns:45720,bIns:45720})[k];
+   G.items.push({t:geom==='line'?'line':'shape',...bx,lw,lc,fill,ins:[ins('tIns'),ins('rIns'),ins('bIns'),ins('lIns')],anchor:bp&&bp.getAttribute('anchor')||'t',paras:tx?kids(tx,'p').map(pp=>{const pPr=kids(pp,'pPr')[0],prr=pPr&&kids(pPr,'rPr')[0];const runs=kids(pp,'r').map(r=>{const rp=kids(r,'rPr')[0];return{t:txt(r),rp}});const first=(runs.find(r=>r.t)||{}).rp||prr;const fnt=first&&kids(first,'rFonts')[0];
+    return{t:runs.map(r=>r.t).join(''),font:fnt?(fnt.getAttributeNS(W,'ascii')||fnt.getAttribute('w:ascii')||''):'',sz:+(wv(first,'sz')||wv(prr,'sz')||22)/2,b:!!wv(first,'b')&&wv(first,'b')!=='0',i:!!wv(first,'i')&&wv(first,'i')!=='0',color:wv(first,'color')||'',jc:wv(pPr,'jc')||'left',ind:+((pPr&&kids(pPr,'ind')[0]||{getAttribute:()=>0}).getAttribute('w:left')||0)}}):[]})}
+  // leave a marker where the drawing was, so its paragraph can be found after layout
+  const run=ac.parentNode;const id=groups.length;const r=doc.createElementNS(W,'w:r'),rp=doc.createElementNS(W,'w:rPr'),c=doc.createElementNS(W,'w:color');c.setAttributeNS(W,'w:val','FE'+pad(id.toString(16))+'01');rp.appendChild(c);r.appendChild(rp);const t=doc.createElementNS(W,'w:t');t.textContent='\u200b';r.appendChild(t);
+  run.parentNode.insertBefore(r,run);run.removeChild(ac);if(!run.childNodes.length||[...run.childNodes].every(n=>n.nodeType===1&&n.localName==='rPr'))run.parentNode.removeChild(run);
+  groups.push(G)}
+ return groups}
+/* Word fonts with look-alike fall-backs, for computers that do not have the Office fonts */
+const FONTFB={'verdana':'"DejaVu Sans",Verdana,sans-serif','arial narrow':'"Liberation Sans Narrow","Arial Narrow","DejaVu Sans Condensed",sans-serif','arial':'"Liberation Sans",Arial,sans-serif','calibri':'Carlito,Calibri,sans-serif','cambria':'Caladea,Cambria,serif','times new roman':'"Liberation Serif","Times New Roman",serif','tahoma':'"DejaVu Sans",Tahoma,sans-serif','segoe ui':'"Segoe UI","DejaVu Sans",sans-serif','courier new':'"Liberation Mono","Courier New",monospace'};
+function fbFamily(v){return String(v).split(',').map(x=>x.trim()).map(x=>{const k=x.replace(/^['"]|['"]$/g,'').toLowerCase();return FONTFB[k]?'"'+x.replace(/^['"]|['"]$/g,'')+'",'+FONTFB[k]:x}).join(',')}
+function fixFonts(box){box.querySelectorAll('style').forEach(st=>{st.textContent=st.textContent.replace(/font-family\s*:\s*([^;}]+)/gi,(m,v)=>'font-family: '+fbFamily(v))});box.querySelectorAll('[style*="font-family"]').forEach(e=>{e.style.fontFamily=fbFamily(e.style.fontFamily)});box.querySelectorAll('p').forEach(p=>{if(p.querySelector('[class$="-tab-stop"]')&&!p.closest('td')){p.style.whiteSpace='nowrap';p.querySelectorAll('span').forEach(x=>x.style.whiteSpace='pre')}})}
+function placeGroups(box,groups){const P=9525;
+ groups.forEach((G,id)=>{const want='rgb(254, '+id+', 1)';const sp=[...box.querySelectorAll('span')].find(s=>s.style&&s.textContent.includes('\u200b')&&getComputedStyle(s).color===want);if(!sp)return;
+  const sec=sp.closest('section');if(!sec)return;const sr=sec.getBoundingClientRect(),cs=getComputedStyle(sec),p=sp.closest('p')||sp;const pr=p.getBoundingClientRect();
+  const padL=parseFloat(cs.paddingLeft)||0,padT=parseFloat(cs.paddingTop)||0,W0=sec.offsetWidth-padL-(parseFloat(cs.paddingRight)||0);
+  const hx=G.h,vy=G.v,w=G.cx/P,h=G.cy/P;
+  let left=hx.from==='page'?hx.off/P:hx.from==='character'?sp.getBoundingClientRect().left-sr.left+hx.off/P:padL+hx.off/P;
+  if(hx.align){const base=hx.from==='page'?0:padL,span=hx.from==='page'?sec.offsetWidth:W0;left=base+(hx.align==='center'?(span-w)/2:hx.align==='right'?span-w:0)}
+  let top=vy.from==='page'?vy.off/P:vy.from==='margin'?padT+vy.off/P:pr.top-sr.top+vy.off/P;
+  if(cs.position==='static')sec.style.position='relative';
+  const g=document.createElement('div');g.style.cssText=`position:absolute;left:${left}px;top:${top}px;width:${w}px;height:${h}px;pointer-events:none;z-index:${G.behind?0:2}`;
+  G.items.forEach(it=>{const e=document.createElement('div');const x=it.x/P,y=it.y/P,ww=it.w/P,hh=it.h/P;e.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${Math.max(ww,1)}px;height:${Math.max(hh,1)}px;overflow:visible`;
+   if(it.t==='pic'){const im=document.createElement('img');im.src=it.src;im.style.cssText='width:100%;height:100%;display:block';e.appendChild(im)}
+   else if(it.t==='line'){const lw=Math.max(it.lw/P,.75);const x1=it.fh?ww:0,x2=it.fh?0:ww,y1=it.fv?hh:0,y2=it.fv?0:hh;e.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.max(ww,1)+lw*2}" height="${Math.max(hh,1)+lw*2}" style="position:absolute;left:${-lw}px;top:${-lw}px;overflow:visible"><line x1="${x1+lw}" y1="${y1+lw}" x2="${x2+lw}" y2="${y2+lw}" stroke="${it.lc||'#000'}" stroke-width="${lw}"/></svg>`}
+   else{if(it.fill)e.style.background=it.fill;if(it.lw)e.style.outline=`${Math.max(it.lw/P,.75)}px solid ${it.lc||'#000'}`;
+    if(it.paras.length){const [t,r,b,l]=it.ins.map(v=>v/P);const inner=document.createElement('div');inner.style.cssText=`position:absolute;left:${l}px;right:${r}px;top:${t}px;bottom:${b}px;display:flex;flex-direction:column;justify-content:${it.anchor==='ctr'?'center':it.anchor==='b'?'flex-end':'flex-start'}`;
+     it.paras.forEach(pp=>{const d=document.createElement('div');d.textContent=pp.t||'\u00a0';d.style.cssText=`font-family:"${pp.font||'Calibri'}",Arial,sans-serif;font-size:${pp.sz}pt;line-height:1.15;font-weight:${pp.b?700:400};font-style:${pp.i?'italic':'normal'};color:${pp.color&&pp.color!=='auto'?'#'+pp.color:'#000'};text-align:${pp.jc==='center'?'center':pp.jc==='right'||pp.jc==='end'?'right':pp.jc==='both'?'justify':'left'};padding-left:${pp.ind/15}px;white-space:pre-wrap`;inner.appendChild(d)});e.appendChild(inner)}}
+   g.appendChild(e)});
+  sec.appendChild(g)})}
+async function fillDocx(job,forView){const tpl=tplById(job.tpl);const{zip,doc}=await openDocx(tpl.bytes);const body=bodyOf(doc),tbls=all(body,'tbl'),an=tpl.an;
+ // fields
+ an.fields.forEach(f=>{const src=(tpl.map||{})[f.key]||defaultMap(f.key);if(src==='keep')return;const tc=kids(kids(tbls[f.t],'tr')[f.r],'tc')[f.c];if(!tc)return;setCell(tc,src==='blank'?'':job.f[f.key]??'')});
+ // steps
+ const st=an.steps;if(st){const rows=kids(tbls[st.t],'tr'),plan=colPlan(job,tpl);
+  const mc=tr=>{const tcs=kids(tr,'tc');return tcs.slice(tcs.length-st.M)},tcOf=tr=>{const tcs=kids(tr,'tc');return tcs.slice(0,tcs.length-st.M)};
+  if(rows[st.mrow]&&st.mrow!==st.hdr)mc(rows[st.mrow]).forEach((tc,k)=>setCell(tc,plan.months[k].label));
+  const prev=job.prev;
+  st.rows.forEach((x,i)=>{const tr=rows[x.r];if(!tr||x.kind==='note')return;const cells=mc(tr);
+   const on=k=>{if(k===plan.col)return x.kind==='sign'?false:(x.kind==='name'?true:!!job.chk[i]);if(prev&&k===prev.col&&k<plan.col)return x.kind==='name'?true:(x.kind==='sign'?false:!!(prev.chk||{})[i]);return false};
+   cells.forEach((tc,k)=>{if(x.kind==='name'){const who=k===plan.col?job.by:(prev&&k===prev.col&&k<plan.col?prev.by:'');setCell(tc,who||'');return}if(x.kind==='sign'){setCell(tc,'');return}setCell(tc,on(k),{tick:true})});
+   if(x.kind==='reading'){const tc=tcOf(tr),v=job.rd[i]||{};if(tc.length>=2){setCell(tc[0],(v.set??'')+' '+x.unit);setCell(tc[1],(v.read??'')+' '+x.unit)}else if(tc[0])setCell(tc[0],(v.set??'')+' / '+(v.read??'')+' '+x.unit)}});
+  if(an.year){const p=kids(body,'p')[an.year.p];if(p){const y0=plan.months[0].y,yl=plan.months[plan.months.length-1].y;setPara(p,y0+'-'+(yl>y0?yl:y0+1))}}}
+ // corrective maintenance
+ if(an.corr){const p=kids(body,'p')[an.corr.p];if(p){const base=an.corr.text.replace(/\s*(☐|☒|□|■)?\s*\byes\b[\s\S]*$/i,'').replace(/\s+$/,'');setPara(p,base+'    '+(job.cm.yes?'☒':'☐')+' Yes     '+(job.cm.yes?'☐':'☒')+' No')}}
+ if(an.lines){const rows=kids(tbls[an.lines.t],'tr'),L=job.cm.yes?wrapLines(job.cm.text,95,rows.length):[];rows.forEach((tr,i)=>{const tc=kids(tr,'tc')[0];if(tc)setCell(tc,L[i]||'')})}
+ const groups=forView?await viewFix(doc,zip):null;
+ if(forView){all(doc,'sym').forEach(s=>{if(/F0FC/i.test(s.getAttributeNS(W,'char')||'')){const t=doc.createElementNS(W,'w:t');t.textContent='✔';s.parentNode.replaceChild(t,s)}})}
+ zip.file('word/document.xml',new XMLSerializer().serializeToString(doc));
+ const out=await zip.generateAsync({type:'uint8array',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});if(groups)out.__groups=groups;return out}
+
+/* ============ Electrical safety test (IEC 60601) ============ */
+const LIM={pat:{B:[100,500],BF:[100,500],CF:[10,50]},ftype:{BF:5000,CF:50},aux:{B:[100,500],BF:[100,500],CF:[10,50]}};
+function estDefaults(){return{on:true,cls:'I',parts:[{code:'1',name:'(CF 1-3)',type:'CF',n:3}],analyser:'Rigel 288+',sn:'51F-0726',site:'MEDICLINIC AIRPORT ROAD',org:'Mediclinic Middle East',city:'Abu Dhabi'}}
+function estRows(cfg){const R=[],add=(t,mains,sfc,v,u,lim,g)=>R.push({t,mains,sfc,v,u,lim,g});
+ const I=cfg.cls!=='II';
+ if(I)add('Earth Bond','','','0.093','Ohms',0.2,'bond');
+ add('Live Voltage','','','235','V',null,'mains');add('Neutral Voltage','','','1','V',null,'mains');add('Load Current','','','0.1','A',null,'mains');add('Load Test','','','0.0','kVA',null,'mains');
+ if(I)[['Normal','','98',5000],['Normal','Neutral Open','192',10000],['Reversed','','98',5000],['Reversed','Neutral Open','192',10000]].forEach(x=>add('Earth Lkg',x[0],x[1],x[2],'µA',x[3],'earth'));
+ ['Normal','Reversed'].forEach(mn=>{add('Enclosure Lkg',mn,'','<4','µA',100,'encl');if(I)add('Enclosure Lkg',mn,'Earth Open',mn==='Normal'?'99':'98','µA',500,'encl');add('Enclosure Lkg',mn,'Neutral Open','<4','µA',500,'encl')});
+ const parts=(cfg.parts||[]).filter(p=>+p.n>0),totalN=parts.reduce((s,p)=>s+(+p.n||0),0);
+ parts.forEach(p=>{const ty=LIM.pat[p.type]?p.type:'BF',n=+p.n||1;
+  ['Normal','Reversed'].forEach(mn=>['','Earth Open','Neutral Open'].forEach(sfc=>{if(sfc==='Earth Open'&&!I)return;for(let i=0;i<2*n;i++)add('Patient Lkg',mn,sfc,'<4','µA',LIM.pat[ty][sfc?1:0],'pat')}));
+  if(LIM.ftype[ty])['Normal','Reversed'].forEach(mn=>['','Source Reversed'].forEach(sfc=>{for(let i=0;i<n;i++)add('Patient Lkg (F Type)',mn,sfc,'<25','µA',LIM.ftype[ty],'ftype')}));
+  if(totalN>1)['Normal','Reversed'].forEach(mn=>['','Earth Open','Neutral Open'].forEach(sfc=>{if(sfc==='Earth Open'&&!I)return;for(let i=0;i<2*n;i++)add('Patient Lkg (Auxiliary)',mn,sfc,'<4','µA',LIM.aux[ty][sfc?1:0],'aux')}))});
+ return R}
+const numOf=v=>{const m=String(v??'').replace(',','.').match(/-?\d+(\.\d+)?/);return m?+m[0]:NaN};
+function rowPass(r,v){if(r.lim==null)return null;const n=numOf(v);if(isNaN(n))return false;return n<=r.lim}
+function estStatus(job){if(!job.est||!job.est.on)return null;const rows=estRows(job.est.cfg);let bad=0,miss=0;rows.forEach((r,i)=>{const p=rowPass(r,job.est.v[i]);if(p===false){if(isNaN(numOf(job.est.v[i])))miss++;else bad++}});return bad?'Fail':miss?'Incomplete':'Pass'}
+const GROUPS={bond:'Earth bond',mains:'Mains readings',earth:'Earth leakage',encl:'Enclosure leakage',pat:'Patient leakage',ftype:'Patient leakage (F type)',aux:'Patient leakage (auxiliary)'};
+
+/* ============ PDF output ============ */
+async function estPdf(out,job){const P=await pdfLib(),{rgb,StandardFonts}=P;const F=await out.embedFont(StandardFonts.Helvetica),FB=await out.embedFont(StandardFonts.HelveticaBold);
+ const cfg=job.est.cfg,rows=estRows(cfg),vals=job.est.v,A4=[595.28,841.89],M=48,Wd=A4[0]-2*M;const pages=[];let pg,y;
+ const gray=rgb(.42,.42,.42),dark=rgb(.2,.2,.2),band=rgb(.9,.9,.9),hdr=rgb(.38,.38,.38),line=rgb(.55,.55,.55);
+ const T=(s,x,yy,o={})=>{s=String(s??'');const f=o.b?FB:F,sz=o.s||9.5;let w=f.widthOfTextAtSize(s,sz);if(o.max&&w>o.max){while(s.length>1&&f.widthOfTextAtSize(s+'…',sz)>o.max)s=s.slice(0,-1);s+='…';w=f.widthOfTextAtSize(s,sz)}const xx=o.a==='r'?x-w:o.a==='c'?x-w/2:x;pg.drawText(s,{x:xx,y:yy,size:sz,font:f,color:o.c||dark})};
+ const newPage=()=>{pg=out.addPage(A4);pages.push(pg);y=A4[1]-M};
+ newPage();
+ T('Electrical Safety Test Record',A4[0]/2,y-26,{b:1,s:26,a:'c',c:gray});y-=58;
+ T('Tests Performed by: '+(cfg.org||''),M,y,{s:13});y-=15;T(cfg.city||'',M,y,{s:10.5});y-=22;
+ pg.drawRectangle({x:M,y:y-4,width:Wd,height:7,color:rgb(.55,.55,.55)});y-=30;
+ T('Asset Description',M,y,{b:1,s:14,c:gray});y-=14;
+ const ad=[['Asset ID',job.f.__code||job.a.id||'','Site',cfg.site||''],['Location',job.f.__dept||job.a.dept||'','Test Sequence','60601 - Class'+(cfg.cls==='II'?'II':'I')],['Description',job.f.__name||job.a.name||'','Make',job.f.__mfr||job.a.mfr||''],['Model',job.f.__model||job.a.model||'','Serial Number',job.f.__serial||job.a.serial||''],['User Name',job.by||'',cfg.analyser||'Analyser',cfg.sn||'']];
+ const cw=[Wd*.17,Wd*.34,Wd*.2,Wd*.29],rh=21;
+ ad.forEach((r,i)=>{const yy=y-rh*(i+1);if(i%2===0)pg.drawRectangle({x:M,y:yy,width:Wd,height:rh,color:band});let x=M;r.forEach((c,k)=>{pg.drawRectangle({x,y:yy,width:cw[k],height:rh,borderColor:line,borderWidth:.6});T(c,k===2?x+cw[k]-6:k===3?x+cw[k]/2:x+6,yy+7,{a:k===2?'r':k===3?'c':'',max:cw[k]-10,s:9.5});x+=cw[k]})});
+ y-=rh*ad.length+26;
+ T('Applied Parts',M,y,{b:1,s:13,c:gray});y-=10;
+ pg.drawRectangle({x:M,y:y-18,width:Wd,height:18,color:hdr});T('Applied Part Code',M+6,y-12.5,{b:1,c:rgb(1,1,1)});T('Applied Part Name',M+Wd/2,y-12.5,{b:1,c:rgb(1,1,1)});y-=18;
+ const ap=(cfg.parts||[]).filter(p=>+p.n>0);(ap.length?ap:[{code:'–',name:'None'}]).forEach(p=>{y-=18;T(p.code,M+6,y+5.5);T(p.name||'',M+Wd/2,y+5.5);pg.drawLine({start:{x:M,y},end:{x:M+Wd,y},thickness:.6,color:line})});
+ y-=30;T('Test Results - 60601 - Class'+(cfg.cls==='II'?'II':'I'),M,y,{b:1,s:12,c:gray});y-=10;
+ const cx=[M+6,M+Wd*.31,M+Wd*.6,M+Wd*.62,M+Wd*.89,M+Wd-6];
+ const head=()=>{pg.drawRectangle({x:M,y:y-19,width:Wd,height:19,color:hdr});const w=rgb(1,1,1);T('Test Type',cx[0],y-13,{b:1,c:w});T('Mains',cx[1],y-13,{b:1,c:w});T('SFC',cx[2],y-13,{b:1,c:w,a:'r'});T('Status',cx[3],y-13,{b:1,c:w});T('Measured Value',cx[4],y-13,{b:1,c:w,a:'r'});T('Limit',cx[5],y-13,{b:1,c:w,a:'r'});y-=19};
+ head();const RH=17.4;
+ rows.forEach((r,i)=>{if(y-RH<M+40){newPage();y-=4;head()}y-=RH;if(i%2)pg.drawRectangle({x:M,y,width:Wd,height:RH,color:band});
+  const v=vals[i]??'',p=rowPass(r,v);T(r.t,cx[0],y+5.5);T(r.mains,cx[1],y+5.5);T(r.sfc,cx[2],y+5.5,{a:'r'});T(p==null?'':p?'Pass':'Fail',cx[3],y+5.5,{b:p===false,c:p===false?rgb(.75,.1,.1):dark});T(v===''?'':v+r.u,cx[4],y+5.5,{a:'r'});T(r.lim==null?'':String(r.lim).replace(/\.?0+$/,m=>m.includes('.')?'':m),cx[5],y+5.5,{a:'r'});
+  pg.drawLine({start:{x:M,y},end:{x:M+Wd,y},thickness:.4,color:rgb(.7,.7,.7)})});
+ if(y<M+150){newPage()}
+ y-=30;T('Comment',M,y,{s:13});y-=14;const cm=String(job.est.comment||'');wrapLines(cm,100,4).forEach(l=>{T(l,M,y,{s:9.5});y-=12});
+ y-=8;const sts=estStatus(job)||'';T('Status:',M,y,{b:1,s:12});const sw=FB.widthOfTextAtSize('Status:',12)+6,pw=F.widthOfTextAtSize(sts,11)+14;pg.drawRectangle({x:M+sw,y:y-5,width:pw,height:18,color:sts==='Pass'?rgb(.45,.45,.45):rgb(.75,.12,.12)});T(sts,M+sw+7,y,{s:11,c:rgb(1,1,1)});
+ y-=26;T('Tested on: '+fmtD(job.date),M,y,{b:1,s:12});T('Signature',M+Wd,y-6,{b:1,s:12,a:'r'});pg.drawLine({start:{x:M+Wd-170,y:y-34},end:{x:M+Wd,y:y-34},thickness:.6,color:line});
+ pages.forEach((p,i)=>{pg=p;T('MAIR Biomed PPM Checklist – electrical safety test record · '+(cfg.analyser||'')+' SN '+(cfg.sn||'')+' · Page '+(i+1)+' of '+pages.length,M,26,{s:8,c:gray})});
+ return pages.length}
+
+/* the Word docket drawn as PDF pages (exact layout through the browser) */
+const WORD_LIBS = [
+  ['JSZip', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'],
+  ['docx', 'https://cdn.jsdelivr.net/npm/docx-preview@0.3.7/dist/docx-preview.min.js'],
+  ['html2canvas', 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js']
+];
+let wordLibs = null;
+function loadWordLibs() {
+  if (!wordLibs) wordLibs = (async () => {
+    for (const [g, src] of WORD_LIBS) {
+      if (window[g]) continue;
+      await new Promise((res, rej) => {
+        const sc = document.createElement('script');
+        sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error("Word support couldn't load. Check your connection and try again."));
+        document.head.append(sc);
+      });
+    }
+  })().catch(e => { wordLibs = null; throw e; });
+  return wordLibs;
+}
+let dxSeq = 0;
+const FIXCSS = '*{hyphens:manual!important;-webkit-hyphens:manual!important}';
+const BOXCSS = 'background:#fff;color:#000;font:11pt/normal Calibri,Carlito,Arial,sans-serif;font-weight:400;font-style:normal;letter-spacing:normal;word-spacing:normal;text-align:start;text-indent:0;text-transform:none;white-space:normal;margin:0;padding:0';
+async function layoutDocx(u8) {
+  await loadWordLibs();
+  const cls = 'dxw' + (++dxSeq);
+  const host = document.createElement('div');
+  host.setAttribute('aria-hidden', 'true');
+  host.style.cssText = 'position:fixed;left:-40000px;top:0;pointer-events:none';
+  const box = document.createElement('div');
+  box.style.cssText = BOXCSS;
+  host.attachShadow({mode: 'open'}).append(box);
+  document.body.append(host);
+  try {
+    await docx.renderAsync(u8, box, box, {className: cls, inWrapper: false, breakPages: true, ignoreLastRenderedPageBreak: false, experimental: true, useBase64URL: true, renderComments: false, renderChanges: false});
+    fixFonts(box);
+    if (box.querySelector('[class$="-tab-stop"]')) { if (document.fonts && document.fonts.ready) await document.fonts.ready; await new Promise(r => setTimeout(r, 900)); } // the renderer lines up tab stops a moment later
+    if (u8.__groups) placeGroups(box, u8.__groups);
+    const fix = document.createElement('style'); fix.textContent = FIXCSS; box.append(fix);
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await Promise.all([...box.querySelectorAll('img')].map(im => im.decode ? im.decode().catch(() => {}) : null));
+  } catch (e) {
+    host.remove();
+    throw new Error(e && /support couldn't load/.test(e.message) ? e.message : "This Word file can't be read");
+  }
+  const css = [...box.querySelectorAll('style')].map(x => x.textContent).join('\n');
+  const doc = {host, box, css, cls};
+  const pages = [];
+  for (const sec of box.querySelectorAll(`section.${cls}`)) pages.push(...paginateSection(sec, doc));
+  if (!pages.length) { host.remove(); throw new Error('This Word file has no pages'); }
+  return {pages, destroy: () => { host.remove(); if (doc.light) doc.light.remove(); }};
+}
+/* Splits a rendered section that is taller than one page at paragraph, table-row or line boundaries. */
+function paginateSection(sec, doc) {
+  const cs = getComputedStyle(sec);
+  const W = sec.offsetWidth, secH = sec.offsetHeight;
+  const H = parseFloat(cs.minHeight) || secH;
+  const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+  const base = {sec, doc, W, H, pt, pb, secH, cache: sec.__cache || (sec.__cache = {})};
+  if (secH <= H + 4) return [{...base, whole: true}];
+  const top = sec.getBoundingClientRect().top, cands = [];
+  for (const el of sec.querySelectorAll(':scope > article > *, :scope > article tr')) cands.push(el.getBoundingClientRect().top - top);
+  for (const p of sec.querySelectorAll(':scope > article p')) {
+    if (p.closest('td,th')) continue;
+    const r = document.createRange(); r.selectNodeContents(p);
+    const rs = [...r.getClientRects()].filter(x => x.height > 0).sort((a, b) => a.top - b.top);
+    for (let i = 1; i < rs.length; i++) if (rs[i].top >= rs[i - 1].bottom - 1) cands.push((rs[i - 1].bottom + rs[i].top) / 2 - top);
+  }
+  const end = secH - pb, contentH = H - pt - pb;
+  const C = cands.filter(y => y > pt + 1 && y < end).sort((a, b) => a - b);
+  const pages = [];
+  let s = pt;
+  while (end - s > 1 && pages.length < 2000) {
+    const limit = s + contentH;
+    if (limit >= end) { pages.push({...base, s, e: end}); break; }
+    let cut = -1;
+    for (const y of C) { if (y > limit) break; if (y > s + 10) cut = y; }
+    if (cut < 0) cut = limit;
+    pages.push({...base, s, e: cut});
+    s = cut;
+  }
+  return pages;
+}
+/* Browser-native rendering through SVG foreignObject (exact layout). Safari blocks reading such canvases, so it falls back to html2canvas there. */
+const xmlEsc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+let foOk = null;
+function foSupported() {
+  if (!foOk) foOk = (async () => {
+    try {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><foreignObject width="2" height="2"><div xmlns="http://www.w3.org/1999/xhtml" style="width:2px;height:2px;background:#f00"></div></foreignObject></svg>';
+      const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await im.decode();
+      const c = document.createElement('canvas'); c.width = c.height = 2;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, 1, 1).data;
+      return d[0] > 200 && d[1] < 60;
+    } catch (e) { return false; }
+  })();
+  return foOk;
+}
+async function regionFO(pg, y0, h, scale) {
+  const {sec, doc, W, cache} = pg;
+  if (!cache.xml) cache.xml = new XMLSerializer().serializeToString(sec);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}"><foreignObject x="0" y="0" width="${W}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="${BOXCSS};width:${W}px;height:${h}px;overflow:hidden"><style>${xmlEsc(doc.css)}</style><div style="margin-top:${-y0}px">${cache.xml}</div></div></foreignObject></svg>`;
+  const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await im.decode();
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(W * scale)); c.height = Math.max(1, Math.round(h * scale));
+  const g = c.getContext('2d', {willReadFrequently: false}); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(im, 0, 0, c.width, c.height);
+  g.getImageData(0, 0, 1, 1);
+  return c;
+}
+async function regionH2C(pg, y0, h, scale) {
+  const {doc} = pg;
+  if (!doc.light) {
+    const l = document.createElement('div');
+    l.setAttribute('aria-hidden', 'true');
+    l.style.cssText = 'position:fixed;left:-40000px;top:0;pointer-events:none;' + BOXCSS;
+    l.innerHTML = `<style>${doc.css.replace(/<\/style/gi, '')}</style>`;
+    for (const s2 of doc.box.querySelectorAll(`section.${doc.cls}`)) l.append(s2.cloneNode(true));
+    for (const im of l.querySelectorAll('img[src^="data:"]')) {
+      const src = im.getAttribute('src');
+      if (/^data:image\//i.test(src)) continue;
+      const b64 = src.slice(src.indexOf(',') + 1, src.indexOf(',') + 8);
+      const t = b64.startsWith('iVBOR') ? 'png' : b64.startsWith('/9j/') ? 'jpeg' : b64.startsWith('R0lG') ? 'gif' : b64.startsWith('Qk') ? 'bmp' : b64.startsWith('UklG') ? 'webp' : 'png';
+      im.setAttribute('src', 'data:image/' + t + src.slice(src.indexOf(';')));
+    }
+    document.body.append(l);
+    doc.light = l;
+    await Promise.all([...l.querySelectorAll('img')].map(im => im.decode ? im.decode().catch(() => {}) : null));
+  }
+  const i = [...doc.box.querySelectorAll(`section.${doc.cls}`)].indexOf(pg.sec);
+  const el = doc.light.querySelectorAll('section')[i];
+  const host = doc.light;
+  return html2canvas(el, {
+    scale, backgroundColor: '#ffffff', logging: false, y: y0, height: h, width: pg.W,
+    windowWidth: Math.max(window.innerWidth, pg.W + 40), windowHeight: Math.max(window.innerHeight, pg.secH + 40),
+    ignoreElements: n => n !== host && !host.contains(n) && !n.contains(host) && document.body.contains(n)
+  });
+}
+async function region(pg, y0, h, scale) {
+  if (await foSupported()) {
+    try { return await regionFO(pg, y0, h, scale); }
+    catch (e) { console.warn('Native page render failed, using fallback', e); if (e && e.name === 'SecurityError') foOk = Promise.resolve(false); }
+  }
+  return regionH2C(pg, y0, h, scale);
+}
+async function renderDocxPage(pg, scale, thumbOnly) {
+  const c = document.createElement('canvas');
+  c.width = Math.round(pg.W * scale); c.height = Math.round(pg.H * scale);
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  const band = async (key, y, h) => {
+    const k = key + scale;
+    if (!(k in pg.cache)) pg.cache[k] = h > 0 ? await region(pg, y, h, scale) : null;
+    return pg.cache[k];
+  };
+  if (pg.whole) { g.drawImage(await region(pg, 0, Math.min(pg.secH, pg.H), scale), 0, 0); return c; }
+  const hd = await band('hd', 0, pg.pt);
+  if (hd) g.drawImage(hd, 0, 0);
+  const body = await region(pg, pg.s, Math.max(1, pg.e - pg.s), scale);
+  g.drawImage(body, 0, Math.round(pg.pt * scale));
+  if (!thumbOnly) {
+    const ft = await band('ft', pg.secH - pg.pb, pg.pb);
+    if (ft) g.drawImage(ft, 0, c.height - ft.height);
+  }
+  return c;
+}
+
+async function docxPdfPages(out,u8){const L=await layoutDocx(u8);let n=0;try{for(const pg of L.pages){const scale=Math.min(200/96,Math.sqrt(16e6/(pg.W*pg.H)));const c=await renderDocxPage(pg,scale);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));const img=await out.embedJpg(new Uint8Array(await b.arrayBuffer()));c.width=c.height=0;const w=pg.W*.75,h=pg.H*.75,A=[595.28,841.89],k=Math.min(A[0]/w,A[1]/h);const p=out.addPage(A);p.drawImage(img,{x:(A[0]-w*k)/2,y:(A[1]-h*k)/2,width:w*k,height:h*k});n++}}finally{L.destroy()}return n}
+
+/* ============ templates ============ */
+const BUILTIN=[{id:'ecg',name:'ECG Machine',match:['ECG','ELECTROCARDIO','EKG'],exclude:['HOLTER','CABLE','TROLLEY','STRESS'],builtin:true,b64:'',file:'ECG_Machine-MAIR.docx',rates:[60,120,180],est:{...estDefaults()}}];
+const tplById=id=>TPLS.find(t=>t.id===id);
+async function prepTpl(t){t.bytes=B64.from(t.b64);const{doc}=await openDocx(t.bytes);t.an=analyse(doc);t.map=t.map||{};t.est=Object.assign(estDefaults(),t.est||{});if(!Array.isArray(t.rates))t.rates=[];return t}
+let PEND=[];
+async function loadTemplates(remote){const out=[];PEND=[];for(const b of BUILTIN){const o=remote.find(r=>r.id===b.id)||{};const t={...b,...o,b64:o.b64||b.b64,builtin:true};if(!t.b64){t.est=Object.assign(estDefaults(),t.est||{});t.map=t.map||{};PEND.push(t);continue}try{out.push(await prepTpl(t))}catch(e){console.warn('template',e);PEND.push(t)}}
+ for(const r of remote){if(BUILTIN.some(b=>b.id===r.id)||!r.b64)continue;try{out.push(await prepTpl({...r}))}catch(e){console.warn('template',r.name,e)}}
+ TPLS=out}
+function tplFor(a){const n=' '+norm(a.name)+' '+norm(a.type)+' ';let best=null,bl=0;for(const t of TPLS){if((t.exclude||[]).some(x=>norm(x)&&n.includes(' '+norm(x))))continue;for(const m of t.match||[]){const k=norm(m);if(k&&(' '+n+' ').includes(' '+k)&&k.length>bl){best=t;bl=k.length}}}return best}
+
+/* ============ jobs (one per chosen machine) ============ */
+function newJob(a){const t=tplFor(a);const j={key:a._k,a,tpl:t?t.id:'',date:$('dDate').value||todayS(),by:$('dBy').value||ME.name,colMode:$('dCol').value,col:0,prev:null,f:{},chk:{},rd:{},cm:{yes:false,text:''},est:null,open:false};
+ if(t)initJob(j,t);return j}
+function initJob(j,t){j.tpl=t.id;j.f={};t.an.fields.forEach(f=>j.f[f.key]=fieldVal(j,f,t));j.f.__code=j.a.id;j.f.__dept=j.a.dept;j.f.__name=j.a.name;j.f.__mfr=j.a.mfr;j.f.__model=j.a.model;j.f.__serial=j.a.serial;
+ j.chk={};j.rd={};let ri=0;(t.an.steps?t.an.steps.rows:[]).forEach((x,i)=>{if(x.kind==='step'||x.kind==='tools')j.chk[i]=x.def!==false;if(x.kind==='reading'){const s=t.rates[ri++];j.chk[i]=true;j.rd[i]={set:s??'',read:s??''}}});
+ j.est=t.est.on?{on:true,cfg:JSON.parse(JSON.stringify(t.est)),v:estRows(t.est).map(r=>r.v),comment:''}:null;placeCol(j,t)}
+function fieldVal(j,f,t){const src=(t.map||{})[f.key]||defaultMap(f.key);if(src==='keep')return f.val;if(src==='blank')return'';if(src==='freq'){const w=+j.a.ppms||0;return w?Math.max(1,Math.round(w/4.345))+'M':f.val}if(src==='date')return fmtDMY(j.date);if(src==='by')return j.by;return j.a[src]||''}
+function placeCol(j,t){if(j.colMode==='auto'){const r=autoCol(j,t);j.col=r.col;j.prev=r.prev}else{j.col=Math.min(+j.colMode||0,(t.an.steps?t.an.steps.M:1)-1);j.prev=null;if(j.col>0){const r=autoCol({...j,col:0},t);if(r.prev&&r.col===j.col)j.prev=r.prev}}}
+
+/* ============ UI: pick machines ============ */
+function dueOf(a){if(!a.next)return'';const d=new Date(a.next+'T00:00'),n=new Date();n.setHours(0,0,0,0);if(d<n)return'over';if(d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth())return'month';return''}
+function drawPend(){const n=$('pendNote');n.hidden=!PEND.length;if(PEND.length)n.innerHTML=`📄 ${PEND.map(t=>'<b>'+esc(t.name)+'</b>').join(', ')} ${PEND.length>1?'need their':'needs its'} Word docket once before use. <button class="sm pri" data-tneed2="${esc(PEND[0].id)}" style="margin-left:6px">⬆ Add ${esc(PEND[0].file||'the Word file')}</button>`}
+function drawChips(){drawPend();const c={};ASSETS.forEach(a=>{const t=a._t;if(t)c[t.id]=(c[t.id]||0)+1});const due=ASSETS.filter(a=>a._t&&dueOf(a)).length;
+ const ch=[['','All machines',ASSETS.length],...TPLS.map(t=>['t:'+t.id,t.name,c[t.id]||0]),['due','Due / overdue (with a template)',due],['sel','Chosen',SEL.size]];
+ $('chips').innerHTML=ch.map(([k,l,n])=>`<button class="chip${FILTER===k?' on':''}" data-f="${esc(k)}">${esc(l)}<b>${n}</b></button>`).join('')}
+let SHOWN=[];
+function search(){const q=norm($('q').value),toks=q.split(' ').filter(Boolean);let L=ASSETS;
+ if(FILTER.startsWith('t:')){const id=FILTER.slice(2);L=L.filter(a=>a._t&&a._t.id===id)}else if(FILTER==='due')L=L.filter(a=>a._t&&dueOf(a));else if(FILTER==='sel')L=L.filter(a=>SEL.has(a._k));
+ if(toks.length)L=L.filter(a=>{const h=a._h;return toks.every(t=>h.includes(t))});
+ if(FILTER==='due')L=L.slice().sort((a,b)=>(a.next||'')<(b.next||'')?-1:1);
+ SHOWN=L;const max=150,view=L.slice(0,max);
+ $('res').innerHTML=view.length?view.map(a=>{const d=dueOf(a),t=a._t;return`<div class="it${SEL.has(a._k)?' sel':''}" data-k="${esc(a._k)}"><input type="checkbox" ${SEL.has(a._k)?'checked':''} aria-label="Choose ${esc(a.name)}" tabindex="-1"><div class="t"><b>${esc(a.name||'(no name)')}</b><small>${esc([a.id,a.faid&&'FAID '+a.faid,a.serial&&'SN '+a.serial,a.dept].filter(Boolean).join(' · '))}</small></div><div class="r">${t?`<span class="pill pri">${esc(t.name)}</span>`:'<span class="pill">no template</span>'}${a.next?`<span class="pill ${d==='over'?'bad':d==='month'?'warn':''}">PPM ${d==='over'?'overdue ':''}${esc(fmtD(a.next))}</span>`:''}</div></div>`}).join(''):`<div class="empty">${ASSETS.length?'No machines match.':GATE||'Loading the asset list…'}</div>`;
+ $('resInfo').textContent=L.length>max?`Showing the first ${max} of ${L.length} – type more to narrow it down.`:L.length?`${L.length} machine${L.length>1?'s':''}`:'';
+ $('selN').textContent=SEL.size?`${SEL.size} chosen`:'None chosen'}
+function toggleSel(k,on){if(on==null)on=!SEL.has(k);if(on)SEL.add(k);else SEL.delete(k);SS('sel',[...SEL]);syncJobs()}
+function syncJobs(){for(const k of [...JOBS.keys()])if(!SEL.has(k))JOBS.delete(k);for(const k of SEL){if(!JOBS.has(k)){const a=AK.get(k);if(a)JOBS.set(k,newJob(a))}}search();drawChips();drawJobs()}
+
+/* ============ UI: fill in ============ */
+function jobStatus(j){const t=tplById(j.tpl);if(!t)return['bad','No template'];const s=estStatus(j);if(j.cm.yes)return['warn','Corrective work needed'];if(s==='Fail')return['bad','Safety test FAIL'];if(s==='Incomplete')return['warn','Readings missing'];return['ok','Ready']}
+function drawJobs(){const js=[...JOBS.values()];$('cFill').hidden=$('cOut').hidden=!js.length;$('batchRow').hidden=js.length<2;
+ $('jobs').innerHTML=js.map(j=>{const t=tplById(j.tpl),[c,l]=jobStatus(j);return`<details class="job" data-k="${esc(j.key)}" ${j.open?'open':''}><summary><b>${esc(j.a.name)}</b><span class="mut sm">${esc([j.a.id,j.a.serial&&'SN '+j.a.serial].filter(Boolean).join(' · '))}</span><span class="sp"></span><span class="pill pri">${esc(t?t.name:'—')}</span><span class="pill ${c}" data-stp>${esc(l)}</span><button class="ghost sm" data-rm="${esc(j.key)}" aria-label="Remove">✕</button></summary><div class="bd">${j.open?jobBody(j):''}</div></details>`}).join('');
+ updOut()}
+function jobBody(j){const t=tplById(j.tpl);
+ const tsel=`<div class="row sm" style="margin-top:10px"><span class="mut">Template:</span><select data-tplsel style="width:auto">${TPLS.map(x=>`<option value="${esc(x.id)}" ${x.id===j.tpl?'selected':''}>${esc(x.name)}</option>`).join('')}${t?'':'<option selected value="">– choose –</option>'}</select></div>`;
+ if(!t)return tsel+'<div class="note bad">No template matches this machine. Choose one above, or add its Word docket in Templates.</div>';
+ const an=t.an,plan=colPlan(j,t);
+ let h=tsel+`<div class="sec"><h3>Details on the docket</h3><div class="grid">${an.fields.map(f=>`<div><label>${esc(f.label)}</label><input data-f="${esc(f.key)}" value="${esc(j.f[f.key]??'')}"></div>`).join('')}</div></div>`;
+ if(an.steps){h+=`<div class="sec"><h3>PPM steps <span class="pill pri">${esc(plan.months[plan.col].label)}</span>${j.prev?`<span class="mut sm" style="text-transform:none;letter-spacing:0">2nd visit – ${esc(fmtD(j.prev.date))} goes in the 1st column</span>`:''}<span class="sp"></span><button class="sm" data-chkall="1">Tick all</button><button class="sm ghost" data-chkall="0">Untick all</button></h3><div class="steps">`+
+  an.steps.rows.map((x,i)=>x.kind==='step'||x.kind==='tools'?`<label class="step${j.chk[i]?'':' off'}"><input type="checkbox" data-chk="${i}" ${j.chk[i]?'checked':''}><span>${esc(x.text.replace(/\s*\/\s*/g,' '))}</span></label>`:'').join('')+'</div>';
+  const rr=an.steps.rows.map((x,i)=>x.kind==='reading'?`<div><span class="mut">Set</span><input inputmode="decimal" data-rs="${i}" value="${esc(j.rd[i].set)}"><span class="mut">Read</span><input inputmode="decimal" data-rr="${i}" value="${esc(j.rd[i].read)}"><span class="mut">${esc(x.unit)}</span></div>`:'').join('');
+  if(rr)h+=`<div style="margin-top:10px"><label>Readings (${esc(an.steps.rows.find(x=>x.kind==='reading').unit)})</label><div class="rd">${rr}</div></div>`;h+='</div>'}
+ h+=`<div class="sec"><h3>Corrective maintenance required?</h3><div class="row"><div class="seg"><button data-cm="1" class="${j.cm.yes?'on':''}">Yes</button><button data-cm="0" class="${j.cm.yes?'':'on'}">No</button></div></div>${j.cm.yes?`<textarea data-cmt placeholder="Describe the problem and the solution suggested" style="margin-top:8px">${esc(j.cm.text)}</textarea>`:''}</div>`;
+ if(j.est){const rows=estRows(j.est.cfg),st=estStatus(j),gs={};rows.forEach((r,i)=>{(gs[r.g]=gs[r.g]||[]).push(i)});
+  h+=`<div class="sec"><h3>Electrical safety test <span class="pill ${st==='Pass'?'ok':st==='Fail'?'bad':'warn'}">${esc(st)}</span><span class="mut sm" style="text-transform:none;letter-spacing:0">60601 Class ${j.est.cfg.cls==='II'?'II':'I'} · ${esc((j.est.cfg.parts||[]).map(p=>p.n+'× '+p.type).join(', ')||'no applied parts')} · ${rows.length} readings</span><span class="sp"></span><label class="sm" style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0"><input type="checkbox" data-eston checked> include</label></h3>`+
+   `<div class="rd" style="margin-bottom:8px">${Object.entries(gs).map(([g,ix])=>{if(g==='bond'||g==='mains')return ix.map(i=>`<div><span style="min-width:150px">${esc(rows[i].t)}</span><input data-ev="${i}" value="${esc(j.est.v[i])}"><span class="mut">${esc(rows[i].u)}</span></div>`).join('');const vs=[...new Set(ix.map(i=>j.est.v[i]))];return`<div><span style="min-width:150px">${esc(GROUPS[g])} <span class="mut">(${ix.length})</span></span><input data-eg="${g}" value="${esc(vs.length===1?vs[0]:'')}" placeholder="${vs.length>1?'various':''}" title="Sets all ${ix.length} readings – use “Edit each reading” for one"><span class="mut">${esc(rows[ix[0]].u)}</span></div>`}).join('')}</div>`+
+   `<details><summary class="sm" style="cursor:pointer;color:var(--pri);font-weight:600">Edit each reading</summary><div class="estw" style="margin-top:8px"><table class="est"><thead><tr><th>Test</th><th>Mains</th><th>SFC</th><th style="text-align:right">Value</th><th>Limit</th><th>Status</th></tr></thead><tbody>${rows.map((r,i)=>{const p=rowPass(r,j.est.v[i]);return`<tr><td>${esc(r.t)}</td><td>${esc(r.mains)}</td><td>${esc(r.sfc)}</td><td style="text-align:right"><input data-ev="${i}" value="${esc(j.est.v[i])}"> ${esc(r.u)}</td><td>${r.lim==null?'':esc(r.lim)}</td><td data-es="${i}">${p==null?'':p?'<span class="pill ok">Pass</span>':'<span class="pill bad">Fail</span>'}</td></tr>`}).join('')}</tbody></table></div></details>`+
+   `<div style="margin-top:8px"><label>Comment on the safety test record</label><input data-ecm value="${esc(j.est.comment)}" placeholder="optional"></div></div>`}
+ else if(t.est.on)h+=`<div class="sec"><h3>Electrical safety test <span class="sp"></span><label class="sm" style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0"><input type="checkbox" data-eston> include</label></h3></div>`;
+ return h}
+function jobOf(el){const d=el.closest('.job');return d&&JOBS.get(d.dataset.k)}
+function redrawJob(j){const d=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"]`);if(!d)return drawJobs();const y=scrollY;d.querySelector('.bd').innerHTML=jobBody(j);statusPill(j);scrollTo(0,y)}
+function statusPill(j){const d=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"]`);if(!d)return;const[c,l]=jobStatus(j),p=d.querySelector('[data-stp]');p.className='pill '+c;p.textContent=l;updOut()}
+function updOut(){const js=[...JOBS.values()],ok=js.length&&js.every(j=>tplById(j.tpl)),hasEst=js.some(j=>j.est),cf=$('cfmIn').checked||!hasEst;$('cfm').hidden=!hasEst;$('cfm').classList.toggle('ok',$('cfmIn').checked);
+ ['goPdf','goDocx','goEst'].forEach(id=>$(id).disabled=!ok||!cf||!!BUSY);$('goEst').disabled=$('goEst').disabled||!hasEst;
+ const n=js.length;$('goPdf').textContent=n>1&&BATCH==='one'?`⬇ One PDF – ${n} machines (docket + safety test)`:n>1?`⬇ ZIP – ${n} machines`:'⬇ Combined PDF (docket + safety test)'}
+
+/* ============ make files ============ */
+let BUSY=null;
+function prog(i,n,msg){$('prog').hidden=false;$('progI').style.width=(n?Math.round(i/n*100):0)+'%';$('progT').textContent=msg||''}
+function save(name,bytes,type){const b=bytes instanceof Blob?bytes:new Blob([bytes],{type});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+const baseName=j=>slugF((j.a.id||j.a.faid||j.a.name))+'_'+j.date;
+async function make(kind){const js=[...JOBS.values()];if(!js.length||BUSY)return;const bad=js.find(j=>!tplById(j.tpl));if(bad)return toast('Choose a template for '+bad.a.name);
+ BUSY=kind;updOut();const n=js.length;const P=await pdfLib().catch(e=>{toast(e.message);return null});if(!P){BUSY=null;updOut();return}
+ try{
+  if(n===1||BATCH==='one'){
+   if(kind==='docx'&&n===1){prog(0,1,'Filling the Word docket…');save(baseName(js[0])+'_PPM_docket.docx',await fillDocx(js[0]),'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}
+   else if(kind==='docx'){const Z=await zipLib(),z=new Z();for(let i=0;i<n;i++){prog(i,n,`Filling docket ${i+1} of ${n}…`);z.file(baseName(js[i])+'_PPM_docket.docx',await fillDocx(js[i]));await tick()}save(`PPM_dockets_${n}_machines_${js[0].date}.zip`,await z.generateAsync({type:'blob'}))}
+   else{const out=await P.PDFDocument.create();for(let i=0;i<n;i++){const j=js[i];prog(i,n,`Machine ${i+1} of ${n}: ${j.a.name}…`);if(kind==='pdf')await docxPdfPages(out,await fillDocx(j,true));if(j.est&&(kind==='est'||kind==='pdf'))await estPdf(out,j);await tick()}
+    out.setTitle(kind==='est'?'Electrical safety test records':'PPM records');out.setAuthor(js[0].by||'MAIR Biomed');
+    save((n===1?baseName(js[0]):`PPM_${n}_machines_${js[0].date}`)+(kind==='est'?'_EST':'_PPM')+'.pdf',await out.save(),'application/pdf')}}
+  else{const Z=await zipLib(),z=new Z();for(let i=0;i<n;i++){const j=js[i],b=baseName(j);prog(i,n,`Machine ${i+1} of ${n}: ${j.a.name}…`);
+    if(kind==='docx'||kind==='pdf')z.file(b+'_PPM_docket.docx',await fillDocx(j));
+    if(kind==='pdf'){const o=await P.PDFDocument.create();await docxPdfPages(o,await fillDocx(j,true));if(j.est)await estPdf(o,j);z.file(b+'_PPM.pdf',await o.save())}
+    if(j.est&&(kind==='est'||kind==='pdf')){const o=await P.PDFDocument.create();await estPdf(o,j);z.file(b+'_EST.pdf',await o.save())}await tick()}
+   save(`PPM_${n}_machines_${js[0].date}.zip`,await z.generateAsync({type:'blob'}))}
+  prog(n,n,`✅ Done – ${n} machine${n>1?'s':''}. ${CLOUD.ok?'Saved to History.':''}`);await saveHist(js)}
+ catch(e){console.error(e);prog(0,1,'⚠ '+(e.message||e));toast('Could not make the file: '+(e.message||e),6000)}
+ finally{BUSY=null;updOut()}}
+
+/* ============ history (shared) ============ */
+function recOf(j){const t=tplById(j.tpl);return{id:slugF(j.key)+'_'+j.date,key:j.key,date:j.date,tpl:j.tpl,tplName:t?t.name:'',col:j.col,by:j.by,a:{faid:j.a.faid,id:j.a.id,name:j.a.name,serial:j.a.serial,mfr:j.a.mfr,model:j.a.model,dept:j.a.dept,ppms:j.a.ppms},f:j.f,chk:j.chk,rd:j.rd,cm:j.cm,est:j.est,prev:j.prev?{date:j.prev.date,col:j.prev.col,chk:j.prev.chk,by:j.prev.by}:null,result:jobStatus(j)[1],estStatus:estStatus(j)||'',at:Date.now(),who:ME.name||''}}
+async function saveHist(js){const recs=js.map(recOf);recs.forEach(r=>{const i=HIST.findIndex(h=>h.id===r.id);if(i>=0)HIST[i]=r;else HIST.unshift(r)});drawHist();if(!DB)return;try{for(const r of recs)await DB.setRec(r)}catch(e){console.warn(e);toast('Downloaded, but History could not be saved: '+(e.code||e.message))}}
+function drawHist(){const q=norm($('hq').value),toks=q.split(' ').filter(Boolean);const L=HIST.filter(h=>{const s=norm([h.a.name,h.a.id,h.a.serial,h.a.faid,h.by,h.tplName,h.date].join(' '));return toks.every(t=>s.includes(t))}).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at);
+ $('hBody').innerHTML=L.length?L.slice(0,300).map(h=>`<tr><td><input type="checkbox" data-h="${esc(h.id)}"></td><td>${esc(fmtD(h.date))}</td><td><b>${esc(h.a.name)}</b><div class="mut sm">${esc(h.a.dept||'')}</div></td><td>${esc(h.a.id||'')}<div class="mut sm">${esc(h.a.serial?'SN '+h.a.serial:'')}</div></td><td>${esc(h.tplName)}</td><td>${esc(h.by)}</td><td><span class="pill ${/Ready/.test(h.result)?'ok':/FAIL|No template/.test(h.result)?'bad':'warn'}">${esc(h.result==='Ready'?(h.estStatus||'Done'):h.result)}</span></td><td style="white-space:nowrap"><button class="sm" data-hpdf="${esc(h.id)}">PDF</button> <button class="sm" data-hdocx="${esc(h.id)}">Word</button></td></tr>`).join(''):`<tr><td colspan="8" class="empty">${HIST.length?'Nothing matches.':'No PPMs saved yet – they appear here after you download.'}</td></tr>`;hSel()}
+function hSel(){const n=document.querySelectorAll('[data-h]:checked').length;$('hDl').disabled=!n;$('hDl').textContent=n?`⬇ PDF of ${n} ticked`:'⬇ PDF of ticked'}
+function jobFromRec(h){const a=AK.get(h.key)||{...h.a,_k:h.key};return{key:h.key,a,tpl:h.tpl,date:h.date,by:h.by,colMode:String(h.col||0),col:h.col||0,prev:h.prev,f:h.f||{},chk:h.chk||{},rd:h.rd||{},cm:h.cm||{yes:false,text:''},est:h.est||null}}
+async function histMake(ids,kind){const P=await pdfLib();const js=ids.map(id=>HIST.find(h=>h.id===id)).filter(Boolean).map(jobFromRec);if(!js.length)return;const miss=js.find(j=>!tplById(j.tpl));if(miss)return toast('The template for '+miss.a.name+' no longer exists');
+ toast('Making the file…');try{if(kind==='docx'){save(baseName(js[0])+'_PPM_docket.docx',await fillDocx(js[0]),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');return}
+  const out=await P.PDFDocument.create();for(const j of js){await docxPdfPages(out,await fillDocx(j,true));if(j.est)await estPdf(out,j)}save((js.length===1?baseName(js[0]):'PPM_history_'+js.length)+'_PPM.pdf',await out.save(),'application/pdf')}catch(e){toast('Could not make the file: '+(e.message||e),6000)}}
+
+/* ============ templates tab ============ */
+function drawTpls(){$('tList').innerHTML=PEND.map(t=>`<div class="tpl" style="border-color:#f5c26b"><div class="row"><h3>${esc(t.name)}</h3><span class="pill warn">Word file needed</span><span class="sp"></span><button class="pri sm" data-tneed="${esc(t.id)}">⬆ Add the Word file</button></div><div class="hint">Settings are ready (matches ${esc((t.match||[]).join(', '))}, safety test ${t.est.on?'Class '+esc(t.est.cls)+' · '+esc((t.est.parts||[]).map(p=>p.name).join(', ')):'off'}). Add your Word docket <b>${esc(t.file||'')}</b> once – it is used exactly as it is and shared with the team.</div></div>`).join('')+TPLS.map(t=>{const an=t.an,st=an.steps,n=ASSETS.filter(a=>a._t===t).length;return`<div class="tpl"><div class="row"><h3>${esc(t.name)}</h3>${t.builtin?'<span class="pill">built in</span>':''}<span class="pill pri">${n} machine${n===1?'':'s'}</span><span class="sp"></span><button class="sm" data-tset="${esc(t.id)}">⚙ Settings</button><button class="sm" data-tdl="${esc(t.id)}">⬇ Word file</button><button class="sm" data-tprev="${esc(t.id)}">👁 Try it</button>${t.builtin?'':`<button class="sm danger" data-tdel="${esc(t.id)}">Delete</button>`}</div>
+  <div class="kv"><b>Matches names with</b><span>${esc((t.match||[]).join(', '))||'<i>nothing yet – set in Settings</i>'}${(t.exclude||[]).length?' <span class="mut">(not '+esc(t.exclude.join(', '))+')</span>':''}</span><b>Fields found</b><span>${esc(an.fields.map(f=>f.label).join(' · '))||'none'}</span><b>Steps</b><span>${st?`${st.rows.filter(x=>x.kind==='step'||x.kind==='tools').length} steps, ${st.rows.filter(x=>x.kind==='reading').length} readings, ${st.M} month column${st.M>1?'s':''}`:'<span style="color:var(--bad)">no steps table found</span>'}</span><b>Safety test</b><span>${t.est.on?`60601 Class ${t.est.cls==='II'?'II':'I'} · ${esc((t.est.parts||[]).map(p=>`${p.code} ${p.name} (${p.n}× ${p.type})`).join(', ')||'no applied parts')} · ${esc(t.est.analyser)} SN ${esc(t.est.sn)}`:'not included'}</span></div></div>`}).join('')||'<div class="empty">No templates yet.</div>'}
+function tplSettings(t,isNew){const an=t.an,e=t.est;const opts=k=>Object.entries(AF).map(([v,l])=>`<option value="${v}" ${(t.map[k]||defaultMap(k))===v?'selected':''}>${esc(l)}</option>`).join('');
+ const parts=(e.parts||[]).map((p,i)=>partRow(p,i)).join('');
+ dialog(isNew?'New template: '+t.name:'Template settings: '+t.name,`
+ <div class="grid"><div><label>Name</label><input id="tsName" value="${esc(t.name)}"></div><div style="grid-column:span 2"><label>Use for machines whose name contains (comma between)</label><input id="tsMatch" value="${esc((t.match||[]).join(', '))}" placeholder="e.g. ECG, ELECTROCARDIOGRAPH"></div><div style="grid-column:1/-1"><label>…but not when the name contains</label><input id="tsEx" value="${esc((t.exclude||[]).join(', '))}" placeholder="e.g. HOLTER, CABLE"></div></div>
+ <div class="sec"><h3>What goes in each field</h3><div class="grid">${an.fields.map(f=>`<div><label>${esc(f.label)} <span class="mut" style="font-weight:400">${f.val?'(now: '+esc(f.val)+')':''}</span></label><select data-map="${esc(f.key)}">${opts(f.key)}</select></div>`).join('')||'<div class="mut">No “label : value” fields found.</div>'}</div></div>
+ ${an.steps&&an.steps.rows.some(x=>x.kind==='reading')?`<div class="sec"><h3>Reading rows (${esc(an.steps.rows.find(x=>x.kind==='reading').unit)})</h3><label>Values to set, in order (comma between)</label><input id="tsRates" value="${esc(t.rates.join(', '))}" placeholder="e.g. 60, 120, 180"></div>`:''}
+ <div class="sec"><h3>Electrical safety test record</h3><div class="row"><label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="tsEst" ${e.on?'checked':''}> Include an electrical safety test (IEC 60601)</label></div>
+  <div class="grid" style="margin-top:8px"><div><label>Class</label><select id="tsCls"><option value="I" ${e.cls!=='II'?'selected':''}>Class I (earthed)</option><option value="II" ${e.cls==='II'?'selected':''}>Class II (double insulated)</option></select></div><div><label>Analyser</label><input id="tsAn" value="${esc(e.analyser)}"></div><div><label>Analyser serial</label><input id="tsSn" value="${esc(e.sn)}"></div><div><label>Site</label><input id="tsSite" value="${esc(e.site)}"></div><div><label>Tests performed by</label><input id="tsOrg" value="${esc(e.org)}"></div><div><label>City</label><input id="tsCity" value="${esc(e.city)}"></div></div>
+  <label style="margin-top:10px">Applied parts</label><div id="tsParts">${parts}</div><button class="sm" id="tsAddP" type="button">＋ Applied part</button></div>
+ ${an.steps?'':'<div class="note bad">No steps table was found. The app looks for a table with a “PPM Steps” or “Month” heading and month columns on the right.</div>'}`,
+ `${isNew?'<button onclick="closeDlg()">Cancel</button>':''}<button class="pri" id="tsSave">${isNew?'Save template':'Save'}</button>`);
+ $('tsAddP').onclick=()=>{$('tsParts').insertAdjacentHTML('beforeend',partRow({code:String($('tsParts').children.length+1),name:'',type:'BF',n:1},$('tsParts').children.length))};
+ $('tsParts').onclick=ev=>{const b=ev.target.closest('[data-prm]');if(b)b.closest('.row').remove()};
+ $('tsSave').onclick=async()=>{t.name=$('tsName').value.trim()||t.name;t.match=$('tsMatch').value.split(',').map(s=>s.trim()).filter(Boolean);t.exclude=$('tsEx').value.split(',').map(s=>s.trim()).filter(Boolean);document.querySelectorAll('[data-map]').forEach(s=>t.map[s.dataset.map]=s.value);if($('tsRates'))t.rates=$('tsRates').value.split(',').map(s=>s.trim()).filter(Boolean);
+  t.est={...t.est,on:$('tsEst').checked,cls:$('tsCls').value,analyser:$('tsAn').value.trim(),sn:$('tsSn').value.trim(),site:$('tsSite').value.trim(),org:$('tsOrg').value.trim(),city:$('tsCity').value.trim(),parts:[...document.querySelectorAll('#tsParts .row')].map(r=>({code:r.querySelector('[data-pc]').value.trim(),name:r.querySelector('[data-pn]').value.trim(),type:r.querySelector('[data-pt]').value,n:Math.max(0,Math.min(12,+r.querySelector('[data-pnn]').value||0))})).filter(p=>p.n>0)};
+  $('tsSave').disabled=true;try{await saveTpl(t);if(!TPLS.includes(t))TPLS.push(t);closeDlg();retag();toast('Template saved')}catch(e){$('tsSave').disabled=false;toast('Could not save: '+(e.code||e.message),5000)}}}
+function partRow(p,i){return`<div class="row" style="margin-bottom:6px"><input data-pc value="${esc(p.code)}" style="width:60px" aria-label="Code"><input data-pn value="${esc(p.name)}" placeholder="Name e.g. (CF 1-3)" style="flex:1;min-width:120px" aria-label="Name"><select data-pt style="width:auto" aria-label="Type">${['B','BF','CF'].map(x=>`<option ${p.type===x?'selected':''}>${x}</option>`).join('')}</select><input data-pnn type="number" min="1" max="12" value="${esc(p.n)}" style="width:70px" aria-label="Leads"><span class="mut sm">leads</span><button class="ghost sm danger" type="button" data-prm>✕</button></div>`}
+async function saveTpl(t){const rec={id:t.id,name:t.name,match:t.match,exclude:t.exclude||[],map:t.map,rates:t.rates,est:t.est,file:t.file||'',by:ME.name||'',at:Date.now()};if(!t.builtin||t.replaced)rec.b64=t.b64;if(DB)await DB.setTpl(rec)}
+async function addTemplate(file,replace){if(!/\.docx$/i.test(file.name))return toast('Choose a Word .docx file');if(file.size>700000)return toast('That file is too big (over 700 KB) – remove large pictures and try again');
+ const u8=new Uint8Array(await file.arrayBuffer());let an;try{an=analyse((await openDocx(u8)).doc)}catch(e){return toast(e.message)}
+ if(replace){const isNew=!replace.an;replace.b64=B64.to(u8);replace.bytes=u8;replace.an=an;replace.file=file.name;replace.replaced=true;if(!Array.isArray(replace.rates))replace.rates=[];try{await saveTpl(replace);if(isNew){PEND=PEND.filter(x=>x!==replace);TPLS.unshift(replace)}retag();toast(isNew?replace.name+' template ready':'Word file replaced')}catch(e){toast('Could not save: '+(e.code||e.message))}return}
+ const nm=(an.desc||file.name.replace(/\.docx$/i,'').replace(/[_-]+/g,' ')).trim();const t={id:'t'+Date.now().toString(36),name:nm,match:an.desc?[an.desc.toUpperCase()]:[],b64:B64.to(u8),bytes:u8,an,map:{},rates:[],est:estDefaults(),file:file.name};
+ t.est.parts=[{code:'1',name:'(BF)',type:'BF',n:1}];if(an.steps&&an.steps.rows.some(x=>x.kind==='reading'))t.rates=an.steps.rows.filter(x=>x.kind==='reading').map(()=>'');tplSettings(t,true)}
+function retag(){ASSETS.forEach(a=>a._t=tplFor(a));for(const j of JOBS.values()){if(!tplById(j.tpl)){const t=tplFor(j.a);if(t)initJob(j,t);else j.tpl=''}}drawTpls();drawChips();search();drawJobs()}
+async function tryTpl(t){const a=ASSETS.find(x=>x._t===t)||{_k:'sample',name:t.an.desc||t.name,id:'A-SAMPLE-001',faid:'00000',serial:'SN-SAMPLE',mfr:'Maker',model:'Model',dept:'Department',ppms:'26'};const j=newJob(a);initJob(j,t);
+ try{const P=await pdfLib(),o=await P.PDFDocument.create();await docxPdfPages(o,await fillDocx(j,true));if(j.est)await estPdf(o,j);save('Sample_'+slugF(t.name)+'.pdf',await o.save(),'application/pdf');toast('Sample made with '+(a._k==='sample'?'made-up details':a.name))}catch(e){toast('Could not make the sample: '+(e.message||e),6000)}}
+
+/* ============ events ============ */
+document.querySelector('nav.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));['do','hist','tpl'].forEach(k=>$('tab-'+k).hidden=k!==b.dataset.tab);if(b.dataset.tab==='tpl')drawTpls();if(b.dataset.tab==='hist')drawHist()};
+let QT=0;$('q').oninput=()=>{clearTimeout(QT);QT=setTimeout(search,120)};
+$('pendNote').onclick=e=>{const b=e.target.closest('[data-tneed2]');if(b){REPL=PEND.find(x=>x.id===b.dataset.tneed2);$('tUp').click()}};
+$('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;FILTER=b.dataset.f;SS('filter',FILTER);drawChips();search()};
+$('res').onclick=e=>{const it=e.target.closest('.it');if(it)toggleSel(it.dataset.k)};
+$('selAll').onclick=()=>{if(SHOWN.length>200&&!confirm(`Choose all ${SHOWN.length} machines?`))return;SHOWN.slice(0,500).forEach(a=>SEL.add(a._k));SS('sel',[...SEL]);syncJobs();toast(`${SEL.size} chosen`)};
+$('selNone').onclick=()=>{SEL.clear();SS('sel',[]);syncJobs()};
+$('openAll').onclick=()=>{JOBS.forEach(j=>j.open=true);drawJobs()};$('closeAll').onclick=()=>{JOBS.forEach(j=>j.open=false);drawJobs()};
+$('dDate').onchange=$('dBy').onchange=$('dCol').onchange=()=>{const d=$('dDate').value||todayS(),by=$('dBy').value,cm=$('dCol').value;SS('by',by);JOBS.forEach(j=>{j.date=d;j.by=by;j.colMode=cm;const t=tplById(j.tpl);if(t){t.an.fields.forEach(f=>{const s=(t.map||{})[f.key]||defaultMap(f.key);if(s==='date'||s==='by')j.f[f.key]=fieldVal(j,f,t)});placeCol(j,t)}});drawJobs()};
+$('jobs').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('job'))return;const j=JOBS.get(d.dataset.k);if(!j)return;j.open=d.open;if(d.open&&!d.querySelector('.bd').innerHTML.trim())d.querySelector('.bd').innerHTML=jobBody(j)},true);
+$('jobs').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){e.preventDefault();toggleSel(rm.dataset.rm,false);return}
+ const j=jobOf(e.target);if(!j)return;const ca=e.target.closest('[data-chkall]');if(ca){const t=tplById(j.tpl);t.an.steps.rows.forEach((x,i)=>{if(x.kind==='step'||x.kind==='tools')j.chk[i]=ca.dataset.chkall==='1'});redrawJob(j);return}
+ const cm=e.target.closest('[data-cm]');if(cm){j.cm.yes=cm.dataset.cm==='1';redrawJob(j);if(j.cm.yes){const ta=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"] [data-cmt]`);ta&&ta.focus()}return}});
+$('jobs').addEventListener('change',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
+ if('chk' in d){j.chk[d.chk]=el.checked;el.closest('.step').classList.toggle('off',!el.checked);return}
+ if('tplsel' in d){const t=tplById(el.value);if(t){initJob(j,t);redrawJob(j)}return}
+ if('eston' in d){const t=tplById(j.tpl);j.est=el.checked?{on:true,cfg:JSON.parse(JSON.stringify(t.est)),v:estRows(t.est).map(r=>r.v),comment:''}:null;redrawJob(j);return}
+ if('eg' in d){const rows=estRows(j.est.cfg);rows.forEach((r,i)=>{if(r.g===d.eg)j.est.v[i]=el.value.trim()});redrawJob(j);return}});
+$('jobs').addEventListener('input',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
+ if('f' in d){j.f[d.f]=el.value;return}if('rs' in d){j.rd[d.rs].set=el.value;return}if('rr' in d){j.rd[d.rr].read=el.value;return}if('cmt' in d){j.cm.text=el.value;return}if('ecm' in d){j.est.comment=el.value;return}
+ if('ev' in d){j.est.v[d.ev]=el.value.trim();document.querySelectorAll(`.job[data-k="${CSS.escape(j.key)}"] [data-ev="${d.ev}"]`).forEach(x=>{if(x!==el)x.value=el.value});const r=estRows(j.est.cfg)[d.ev],p=rowPass(r,el.value),c=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"] [data-es="${d.ev}"]`);if(c)c.innerHTML=p==null?'':p?'<span class="pill ok">Pass</span>':'<span class="pill bad">Fail</span>';statusPill(j)}});
+$('cfmIn').onchange=updOut;
+$('batchRow').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;BATCH=b.dataset.b;document.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',x===b));updOut()};
+$('goPdf').onclick=()=>make('pdf');$('goDocx').onclick=()=>make('docx');$('goEst').onclick=()=>make('est');
+$('hq').oninput=drawHist;$('hReload').onclick=()=>DB&&DB.loadHist().then(drawHist);
+$('hBody').addEventListener('change',e=>{if(e.target.dataset.h!=null)hSel()});$('hAll').onchange=e=>{document.querySelectorAll('[data-h]').forEach(c=>c.checked=e.target.checked);hSel()};
+$('hBody').addEventListener('click',e=>{const p=e.target.closest('[data-hpdf]'),w=e.target.closest('[data-hdocx]');if(p)histMake([p.dataset.hpdf],'pdf');if(w)histMake([w.dataset.hdocx],'docx')});
+$('hDl').onclick=()=>histMake([...document.querySelectorAll('[data-h]:checked')].map(c=>c.dataset.h),'pdf');
+$('tUp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addTemplate(f,REPL);REPL=null};let REPL=null;
+$('tList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.tneed){REPL=PEND.find(x=>x.id===d.tneed);$('tUp').click();return}const t=tplById(d.tset||d.tdl||d.tprev||d.tdel||d.trep);
+ if(d.tset)tplSettings(t);if(d.tdl)save(t.file||slugF(t.name)+'.docx',t.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document');if(d.tprev)tryTpl(t);
+ if(d.tdel){if(!confirm('Delete the template “'+t.name+'”? Machines using it will need another template.'))return;try{if(DB)await DB.delTpl(t.id);TPLS=TPLS.filter(x=>x!==t);retag();toast('Template deleted')}catch(err){toast('Could not delete: '+(err.code||err.message))}}});
+
+/* ============ start ============ */
+function setSt(t,kind){const s=$('st');s.textContent=t;s.dataset.st=kind||'';s.style.background=kind==='bad'?'#b91c1c':kind==='warn'?'#b45309':'#ffffff22'}
+function useAssets(map){const L=[];for(const k in map){const a=map[k];if(!Array.isArray(a))continue;const o={_k:k};KEYS.forEach((key,i)=>o[key]=a[i]==null?'':String(a[i]));o._h=norm([o.name,o.id,o.faid,o.serial,o.dept,o.model,o.mfr,o.type].join(' '));L.push(o)}
+ L.sort((a,b)=>(a.name||'').localeCompare(b.name||'')||(a.id||'').localeCompare(b.id||''));ASSETS=L;AK=new Map(L.map(a=>[a._k,a]));ASSETS.forEach(a=>a._t=tplFor(a));
+ for(const k of [...SEL])if(!AK.has(k))SEL.delete(k);drawChips();syncJobs();drawTpls()}
+function people(){const o=$('dBy'),cur=LS('by')||ME.name;const ns=[...new Set([ME.name,...NAMES].filter(Boolean))];o.innerHTML=ns.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')||'<option value="">—</option>'}
+$('dDate').value=todayS();$('dDate').max=todayS();
+window.__ppm={get JOBS(){return JOBS},get TPLS(){return TPLS},get HIST(){return HIST},get ASSETS(){return ASSETS},fillDocx,estRows,estStatus,analyse,openDocx,make};
+(async()=>{try{await loadTemplates([])}catch(e){console.warn(e)}drawTpls();search()})();
+</script>
+<script type="module">
+/* shared MAIR Biomed sign-in: same Firebase app slot and storage as the other apps */
+const CFG={apiKey:"AIzaSyDO-ExsJJiUpiomn3TjbHLMxoP0O4MBhIo",authDomain:"mair-equipment-audit.firebaseapp.com",projectId:"mair-equipment-audit",storageBucket:"mair-equipment-audit.firebasestorage.app",messagingSenderId:"858188173440",appId:"1:858188173440:web:030092fdd35754942f5665"};
+const G='https://www.gstatic.com/firebasejs/10.12.2/';
+try{
+ const A=await import(G+'firebase-app.js'),au=await import(G+'firebase-auth.js'),fs=await import(G+'firebase-firestore.js');
+ const app=A.getApps().find(x=>x.name==='[DEFAULT]')||A.initializeApp(CFG);
+ const auth=(()=>{try{return au.initializeAuth(app,{persistence:au.browserLocalPersistence})}catch(e){return au.getAuth(app)}})();try{await au.setPersistence(auth,au.browserLocalPersistence)}catch(e){}
+ let db;try{db=fs.initializeFirestore(app,{experimentalForceLongPolling:true,localCache:fs.memoryLocalCache()})}catch(e){db=fs.getFirestore(app)}
+ window.DB_IMPL={
+  setRec:r=>fs.setDoc(fs.doc(db,'ppm_records',r.id),{id:r.id,key:r.key,date:r.date,at:r.at,by:r.by||'',data:JSON.stringify(r)}),
+  setTpl:t=>fs.setDoc(fs.doc(db,'ppm_templates',t.id),{id:t.id,name:t.name,by:t.by,at:t.at,data:JSON.stringify(t)}),
+  delTpl:id=>fs.deleteDoc(fs.doc(db,'ppm_templates',id)),
+  loadHist:async()=>{const s=await fs.getDocs(fs.query(fs.collection(db,'ppm_records'),...[fs.orderBy('at','desc'),fs.limit&&fs.limit(2000)].filter(Boolean)));HIST=s.docs.map(d=>{try{return JSON.parse(d.data().data)}catch(e){return null}}).filter(Boolean);return HIST}};
+ au.onAuthStateChanged(auth,async u=>{
+  if(!u){setSt('Not signed in – open from the MAIR Biomed website','bad');GATE='Sign in on the MAIR Biomed website first, then open PPM Checklist from there.';search();return}
+  setSt('Loading…');
+  try{const me=await fs.getDoc(fs.doc(db,'users',u.uid));if(me.exists())ME.name=me.data().name||''}catch(e){}
+  try{const r=await fs.getDoc(fs.doc(db,'public','roster'));NAMES=((r.exists()&&r.data().users)||[]).map(x=>x.name).filter(Boolean)}catch(e){}
+  people();
+  let tpls=[];try{const s=await fs.getDocs(fs.collection(db,'ppm_templates'));tpls=s.docs.map(d=>{try{return JSON.parse(d.data().data)}catch(e){return null}}).filter(Boolean);DB=window.DB_IMPL;CLOUD.ok=true}
+  catch(e){console.warn('templates',e);if(/permission/.test(e.code||'')){setSt('No access to PPM Checklist','bad');GATE='Your account is not ticked for PPM Checklist. Ask an admin to tick it in Team &amp; access.';search();return}}
+  await loadTemplates(tpls);
+  try{await DB.loadHist()}catch(e){console.warn('history',e)}
+  try{const s=await fs.getDocs(fs.collection(db,'asset_tracker_chunks'));const map={};s.docs.forEach(d=>{const r=(d.data()||{}).rows||{};for(const k in r)map[k]=r[k]});useAssets(map);setSt(ASSETS.length.toLocaleString()+' machines','ok')}
+  catch(e){console.warn('assets',e);setSt('Asset list not available','bad');GATE='The Asset Tracker list could not be loaded ('+esc(e.code||e.message)+').';search()}
+  drawHist();
+ });
+}catch(e){console.warn(e);setSt('Offline','bad')}
+</script></body></html>
