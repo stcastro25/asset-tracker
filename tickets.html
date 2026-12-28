@@ -386,7 +386,7 @@ let HELP=null,HBUSY=false;
 const dueMs=at=>{if(!at)return 0;const m=String(at).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);if(!m)return 0;return Date.UTC(+m[1],+m[2]-1,+m[3],(m[4]?+m[4]:7)-4,m[5]?+m[5]:0)};
 const newId=()=>'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 window.__setHelper=h=>{HELP=h&&h.url&&h.key?{url:h.url,key:h.key}:null;$('hlpOn').style.display=HELP?'':'none';
- $('sendBtn').classList.toggle('pri',!HELP);$('sendBtn').classList.toggle('big',!HELP);dueBar();if(HELP)hlpStatus();try{qlModeDraw()}catch(e){}};
+ $('sendBtn').classList.toggle('pri',!HELP);$('sendBtn').classList.toggle('big',!HELP);dueBar();if(HELP)hlpStatus();try{qlModeDraw()}catch(e){}try{if(HO&&!HO.done)drawHo()}catch(e){}};
 async function hcall(body){
  let r;try{r=await fetch(HELP.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},body,{key:HELP.key})),redirect:'follow'})}catch(e){throw new Error('the helper could not be reached – check the internet connection')}
  if(!r.ok)throw new Error('the helper answered HTTP '+r.status);
