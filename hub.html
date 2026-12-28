@@ -244,7 +244,9 @@ const APPS=[
  {id:'tickets',name:'Ticket Maker',short:'Tickets',url:'/tickets/',color:'#0b4aa2',desc:'Batch MCME d.Code service requests: by location or many assets, schedule, send.',
   ic:'<path d="M4 8a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M10 6v12" stroke-dasharray="2 2"/>'},
  {id:'pdf',name:'PDF Merger',short:'PDF',url:'/pdf/',color:'#d8350c',desc:'Combine PDFs, Word files and images into one PDF. Files never leave this device.',
-  ic:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M12 10v6"/>'}];
+  ic:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M12 10v6"/>'},
+ {id:'ppm',name:'PPM Checklist',short:'PPM',url:'/ppm/',color:'#7c3aed',desc:'Fill PPM dockets from the asset list, safety test records, Word and PDF, many at once.',
+  ic:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 13l2 2 4-4"/>'}];
 const TEAM_IC='<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3 3 0 0 1 0 6M18 20a5.5 5.5 0 0 0-3-4.9"/>';
 const $=s=>document.querySelector(s),svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -424,7 +426,7 @@ $('#qk').addEventListener('mousedown',e=>{if(e.target.id==='qk')closePalette()})
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='k'||e.key==='K')){e.preventDefault();openPalette()}else if(e.key==='Escape'&&!$('#qk').hidden)closePalette()});
 
 $('#outBtn').onclick=$('#hOut').onclick=$('#acOut').onclick=signOut;$('#pwBtn').onclick=$('#acPw').onclick=()=>choosePw(false);
-addEventListener('keydown',e=>{if(ME&&e.altKey&&/^[0-6]$/.test(e.key)){e.preventDefault();show(e.key==='0'?'home':APPS[+e.key-1].id)}});
+addEventListener('keydown',e=>{if(ME&&e.altKey&&/^[0-7]$/.test(e.key)&&(e.key==='0'||APPS[+e.key-1])){e.preventDefault();show(e.key==='0'?'home':APPS[+e.key-1].id)}});
 
 // ---------- Team & access (admins) ----------
 const COLS=APPS.map(a=>a.id);
