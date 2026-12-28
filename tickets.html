@@ -39,6 +39,8 @@ select.sm,input.sm{padding:4px 7px;font-size:12.5px;margin-bottom:4px}.lg{displa
 .probs{background:#fff4e5;border:1px solid #f5c88a;color:#7a4a00;border-radius:10px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 kbd{background:#eef2f7;border:1px solid #d6dde8;border-radius:5px;padding:0 5px;font-size:11.5px}
 .stat{display:flex;gap:14px;flex-wrap:wrap}.stat b{font-size:20px;display:block}
+.hoMsg{margin:0 0 10px;padding:10px 12px;border:1px solid #93c5fd;background:#eff6ff;border-radius:10px;font-size:13.5px;line-height:1.45}
+html.mair-dark .hoMsg{background:#0E2D3D;border-color:#1E5A7A;color:#dbeafe}.hoMsg b{font-weight:700}.flash{animation:flash 1.6s ease-out 1}@keyframes flash{0%{box-shadow:0 0 0 4px #60a5fa}100%{box-shadow:0 0 0 0 transparent}}
 </style></head><body>
 <header><span class="lg0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1166c9"/><stop offset="1" stop-color="#062a66"/></linearGradient><linearGradient id="pl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe0ff"/><stop offset="1" stop-color="#3ec3ff"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="url(#bg)"/><g opacity=".22"><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(0 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(36 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(72 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(108 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(144 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(180 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(216 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(252 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(288 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(324 48 46)"/><circle cx="48" cy="46" r="31" fill="none" stroke="#fff" stroke-width="6"/></g><path d="M39 22h18v15h15v18H57v15H39V55H24V37h15z" fill="#fff"/><path d="M12 46h24l5-11 7 22 6-15 4 4h26" fill="none" stroke="url(#pl)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 46h24l5-11 7 22 6-15 4 4h26" fill="none" stroke="#0a3d8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="80" r="4" fill="#ff5a5f"/><circle cx="48" cy="84" r="4" fill="#3ec3ff"/><circle cx="71" cy="80" r="4" fill="#7ee08a"/></svg></span><h1>MCME Ticket Maker<small><i style="background:#ff5a5f"></i>ED <i style="background:#3ec3ff"></i>ICU <i style="background:#7ee08a"></i>Clinics · Biomedical Engineering</small></h1>
 <button onclick="openM('mSet')">⚙ My details</button><button onclick="openM('mHelp')">❓ Setup</button></header>
@@ -91,8 +93,9 @@ kbd{background:#eef2f7;border:1px solid #d6dde8;border-radius:5px;padding:0 5px;
  </div>
 </div>
 
-<div class="card">
+<div class="card" id="addCard">
  <h2><span class="num">1</span> Add tickets</h2>
+ <div class="hoMsg" id="hoMsg" hidden role="status"></div>
  <div class="hint" id="alMsg" style="display:none;color:#b45309;margin:0 0 8px"></div>
  <div class="seg"><button id="mL" onclick="mode('l')">By location (asset optional)</button><button id="mA" onclick="mode('a')">Many asset numbers (bulk)</button></div>
  <label>Ticket type</label><div class="chips" id="types"></div>
@@ -624,6 +627,19 @@ function qlInit(){const d=$('qlDate');d.value=todayS();d.max=todayS();
  $('qmRs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){$('qmR').value=b.dataset.r;qlMoveDraw()}});
  qlMode(QL.mode);qlModeDraw()}
 qlInit();
+/* ---------- machines handed over from Asset Tracker (scan / search → 🎫 Create ticket) ---------- */
+function takeHandoff(){let pay=null;try{pay=JSON.parse(localStorage.getItem('mair_ticket_handoff')||'null');localStorage.removeItem('mair_ticket_handoff')}catch(e){}
+ if(!pay||!Array.isArray(pay.items)||!pay.items.length||Date.now()-(+pay.at||0)>15*60000)return;
+ const codes=pay.items.map(x=>String(x.code||x.serial||'').toUpperCase().replace(/\s+/g,'')).filter(Boolean);if(!codes.length)return;
+ pay.items.forEach(x=>{const c=String(x.code||'').toUpperCase();if(c&&x.name&&!AMAP[c])AMAP[c]=x.name});
+ mode('a');const box=$('assets'),have=new Set(box.value.split(/\r?\n/).map(x=>x.trim().toUpperCase()).filter(Boolean));
+ const add=codes.filter(c=>!have.has(c));box.value=[box.value.trim(),...add].filter(Boolean).join('\n');try{preview()}catch(e){}
+ const m=$('hoMsg'),one=pay.items[0];m.hidden=false;
+ m.innerHTML=(pay.items.length===1?`🔗 From Asset Tracker: <b>${esc(one.name||'')}</b> ${esc(one.code||one.serial)}${one.dept?' · '+esc(String(one.dept).replace(/\.+$/,'')):''}.`:`🔗 From Asset Tracker: <b>${pay.items.length} machines</b> added below.`)+` Pick the ticket type (Corrective, PPM…), check the description, then press <b>Add to queue</b>.<button class="ghost sm" style="margin-left:8px" onclick="$('hoMsg').hidden=true">✕</button>`;
+ const c=$('addCard');c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');toast(pay.items.length===1?'🎫 '+(one.code||one.serial)+' ready for a ticket':'🎫 '+pay.items.length+' machines ready for tickets')}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.mair==='handoff')takeHandoff()});
+window.addEventListener('storage',e=>{if(e.key==='mair_ticket_handoff'&&e.newValue)takeHandoff()});
+setTimeout(takeHandoff,300);
 </script>
 <script type="module">
 // Load the protected asset list with the shared MAIR Biomed sign-in (same Firebase app slot and storage as the other apps)
