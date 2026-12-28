@@ -61,7 +61,7 @@ dialog{border:0;border-radius:14px;padding:0;max-width:760px;width:94vw;backgrou
 <section id="tab-do">
  <div class="card" id="cPick">
   <h2><span class="num">1</span> Choose the machines <span class="sp"></span><span class="mut sm" id="selN">None chosen</span></h2>
-  <div class="row"><div class="sp" style="min-width:220px"><input id="q" type="search" placeholder="Search name, asset code, FAID, serial, department…  e.g. ECG, A-1-ICU, 95930" autocomplete="off"></div><button id="selAll">Select all shown</button><button class="ghost" id="selNone">Clear</button></div>
+  <div class="row"><div class="sp" style="min-width:220px"><input id="q" type="search" placeholder="Search name, asset code, FAID, serial, department…  e.g. ECG, A-1-ICU, 95930" autocomplete="off"></div><button id="pasteBtn" title="Paste many serial numbers, asset codes or FAIDs">📋 Paste a list</button><button id="selAll">Select all shown</button><button class="ghost" id="selNone">Clear</button></div>
   <div class="note" id="pendNote" hidden></div>
   <div class="chips" id="chips"></div>
   <div class="list" id="res"><div class="empty">Loading the asset list…</div></div>
@@ -641,6 +641,16 @@ $('pendNote').onclick=e=>{const b=e.target.closest('[data-tneed2]');if(b){REPL=P
 $('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;FILTER=b.dataset.f;SS('filter',FILTER);drawChips();search()};
 $('res').onclick=e=>{const it=e.target.closest('.it');if(it)toggleSel(it.dataset.k)};
 $('selAll').onclick=()=>{if(SHOWN.length>200&&!confirm(`Choose all ${SHOWN.length} machines?`))return;SHOWN.slice(0,500).forEach(a=>SEL.add(a._k));SS('sel',[...SEL]);syncJobs();toast(`${SEL.size} chosen`)};
+/* paste a list of serial numbers / asset codes / FAIDs (one per line, or from an Excel column) */
+const nk=s=>String(s||'').toUpperCase().replace(/[\s\-_./]+/g,'');
+function pasteList(){dialog('📋 Choose machines from a list',`<p class="mut sm" style="margin-top:0">Paste serial numbers, asset codes (e.g. A-1-ICU-BIO-ECG31) or FAIDs – one per line, or copy a whole column from Excel. Spaces and dashes don’t matter.</p><textarea id="plT" style="min-height:180px;font-family:Consolas,monospace" placeholder="0102554\nA-1-ICU-BIO-ECG31\n95930"></textarea><div id="plR" class="hint"></div>`,'<button onclick="closeDlg()">Cancel</button><button class="pri" id="plGo" disabled>Choose machines</button>');
+ const look=()=>{const toks=[...new Set($('plT').value.split(/[\r\n,;\t]+/).map(x=>x.trim()).filter(Boolean))];const by=new Map();ASSETS.forEach(a=>[a.serial,a.id,a.faid].forEach(v=>{const k=nk(v);if(k){if(!by.has(k))by.set(k,[]);by.get(k).push(a)}}));
+  const found=[],miss=[];toks.forEach(t=>{const m=by.get(nk(t));if(m)m.forEach(a=>{if(!found.includes(a))found.push(a)});else miss.push(t)});return{toks,found,miss}};
+ const upd=()=>{const r=look();$('plGo').disabled=!r.found.length;$('plGo').textContent=r.found.length?`Choose ${r.found.length} machine${r.found.length>1?'s':''}`:'Choose machines';
+  $('plR').innerHTML=r.toks.length?`<b style="color:var(--ok)">${r.found.length} found</b>${r.found.length?' – '+r.found.slice(0,6).map(a=>esc(a.name+' '+(a.serial||a.id))).join(', ')+(r.found.length>6?'…':''):''}${r.miss.length?`<br><b style="color:var(--bad)">${r.miss.length} not found:</b> ${r.miss.slice(0,20).map(esc).join(', ')}${r.miss.length>20?'…':''}`:''}`:''};
+ let T=0;$('plT').oninput=()=>{clearTimeout(T);T=setTimeout(upd,150)};$('plT').focus();
+ $('plGo').onclick=()=>{const r=look();r.found.forEach(a=>SEL.add(a._k));SS('sel',[...SEL]);closeDlg();FILTER='sel';SS('filter',FILTER);$('q').value='';syncJobs();toast(`${r.found.length} machine${r.found.length>1?'s':''} chosen`+(r.miss.length?` – ${r.miss.length} not found`:''),4500)}}
+$('pasteBtn').onclick=pasteList;
 $('selNone').onclick=()=>{SEL.clear();SS('sel',[]);syncJobs()};
 $('openAll').onclick=()=>{JOBS.forEach(j=>j.open=true);drawJobs()};$('closeAll').onclick=()=>{JOBS.forEach(j=>j.open=false);drawJobs()};
 $('dDate').onchange=$('dBy').onchange=$('dCol').onchange=()=>{const d=$('dDate').value||todayS(),by=$('dBy').value,cm=$('dCol').value;SS('by',by);JOBS.forEach(j=>{j.date=d;j.by=by;j.colMode=cm;const t=tplById(j.tpl);if(t){t.an.fields.forEach(f=>{const s=(t.map||{})[f.key]||defaultMap(f.key);if(s==='date'||s==='by')j.f[f.key]=fieldVal(j,f,t)});placeCol(j,t)}});drawJobs()};
