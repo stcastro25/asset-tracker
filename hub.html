@@ -196,7 +196,7 @@ html.mair-dark #toast{background:#E5ECF2;color:#10212F}#toast.on{opacity:1}
   <button class="it" data-app="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">All apps</span></button>
   <div id="items"></div>
   <div class="sp"></div>
-  <div class="me"><span class="av" id="meAv" aria-hidden="true"></span><div class="who"><b id="meName"></b><span class="r" id="meRole"></span><div class="row"><button class="lk" id="pwBtn">Change password</button><button class="lk" id="outBtn">Sign out</button></div></div></div>
+  <div class="me"><span class="av" id="meAv" aria-hidden="true"></span><div class="who"><b id="meName"></b><span class="r" id="meRole"></span><div class="row"><button class="lk" id="pwBtn">Change password</button><button class="lk" id="newsBtn">What’s new</button><button class="lk" id="outBtn">Sign out</button></div></div></div>
 </nav>
 <main>
   <header><h1 id="title">All apps</h1>
@@ -207,7 +207,7 @@ html.mair-dark #toast{background:#E5ECF2;color:#10212F}#toast.on{opacity:1}
     <button class="ib" id="hOut" title="Sign out" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg><span class="t">Sign out</span></button>
   </header>
   <div id="stage">
-    <div class="page" id="home"><div class="wrap"><div class="acct"><span id="acName"></span><span class="sp"></span><button class="lk" id="acPw">Change password</button><button class="lk" id="acOut">Sign out</button></div><section class="hero"><div><p class="date" id="hDate"></p><h2 id="hHi">MAIR Biomed apps</h2><p class="sub" id="hello">Choose an app. Apps you open stay ready in the background, so switching is instant.</p></div><button class="hsearch" id="hSearch" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search apps, forms or an asset number</span><kbd>Ctrl K</kbd></button></section><div class="cont" id="hCont" hidden></div><div class="sech"><h3>Your apps</h3><span id="appN"></span></div><div class="grid" id="grid"></div><div class="fhead"><h3>Forms</h3><span>Microsoft Forms · open in a new window</span><button class="ftog" id="fTog" aria-expanded="true"></button></div><div class="grid" id="forms"></div><div class="foot"><span>MAIR Biomed · Biomedical Engineering, Mediclinic Airport Road</span><span>Tip: press Ctrl K in any app to search</span></div></div></div>
+    <div class="page" id="home"><div class="wrap"><div class="acct"><span id="acName"></span><span class="sp"></span><button class="lk" id="acPw">Change password</button><button class="lk" id="acNews">What’s new</button><button class="lk" id="acOut">Sign out</button></div><section class="hero"><div><p class="date" id="hDate"></p><h2 id="hHi">MAIR Biomed apps</h2><p class="sub" id="hello">Choose an app. Apps you open stay ready in the background, so switching is instant.</p></div><button class="hsearch" id="hSearch" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search apps, forms or an asset number</span><kbd>Ctrl K</kbd></button></section><div class="cont" id="hCont" hidden></div><div class="sech"><h3>Your apps</h3><span id="appN"></span></div><div class="grid" id="grid"></div><div class="fhead"><h3>Forms</h3><span>Microsoft Forms · open in a new window</span><button class="ftog" id="fTog" aria-expanded="true"></button></div><div class="grid" id="forms"></div><div class="foot"><span>MAIR Biomed · Biomedical Engineering, Mediclinic Airport Road</span><span>Tip: press Ctrl K in any app to search</span></div></div></div>
     <div class="page" id="team" hidden><div class="wrap"><h2>Team &amp; access</h2><p class="sub">Tick the apps each person can use. Changes apply straight away. Admins can use every app.</p>
       <div class="tbar"><button class="btn pri" id="addBtn">Add a person</button><span class="sp"></span><span class="hint" id="tStat" style="margin:0"></span></div>
       <div class="tw"><table><thead><tr id="tHead"></tr></thead><tbody id="tBody"></tbody></table></div>
@@ -247,6 +247,22 @@ const APPS=[
   ic:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M12 10v6"/>'},
  {id:'ppm',name:'PPM Checklist',short:'PPM',url:'/ppm/',color:'#7c3aed',desc:'Fill PPM dockets from the asset list, safety test records, Word and PDF, many at once.',
   ic:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 13l2 2 4-4"/>'}];
+/* What's new: shown once after each update (per browser); add a new entry at the top for every release */
+const NEWS=[{v:'2026-12-28',title:'New this week',items:[
+ {app:'ppm',t:'NEW – PPM Checklist',d:'Pick machines from the Asset Tracker list (or paste a list of serial / asset numbers), tick the PPM steps and get your own Word docket filled in, plus the electrical safety test record – one machine or many at once, as one PDF or a ZIP. Every PPM is kept in History.'},
+ {app:'tickets',t:'Ticket Maker – Quick log',d:'Log everyday jobs fast: type one job per line with “@ place”, tap a regular job, or log moved equipment. Choose “Send to d.Code now” to send straight away (3-second Cancel), or put them in the queue.'},
+ {app:'tickets',t:'Ticket Maker – keep working while it sends',d:'The sending progress now shows under the Send button instead of a pop-up, with a clear ✅ / ⚠ status line in Quick log.'},
+ {app:'hours',t:'My Hours – set many days at once',d:'Tick several days (or Shift+click a range) and set the same shift for all of them. The weekly report shows where you were over or under 45 hours.'},
+ {app:'assets',t:'Asset Tracker – stickers',d:'Print 1×3 stickers or download them as a PDF in the size you choose.'}]}];
+const NEWS_KEY='hub_news_seen';
+function showNews(force){const n=NEWS[0];if(!n||!ME)return;let seen='';try{seen=localStorage.getItem(NEWS_KEY)||''}catch(e){}let off=false;try{off=localStorage.getItem(NEWS_KEY+'_off')==='1'}catch(e){}if(!force&&(seen>=n.v||off))return;
+ const items=n.items.filter(x=>!x.app||allowed(x.app));if(!items.length){try{localStorage.setItem(NEWS_KEY,n.v)}catch(e){}return}
+ if(!force&&$('#dlg').open){setTimeout(()=>showNews(false),1500);return}
+ dialog('✨ What’s new – '+n.title,items.map(x=>{const a=APPS.find(y=>y.id===x.app);return`<div class="nw" style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line,#e5e7eb)">${a?`<span style="flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:${a.color}">${svg(a.ic)}</span>`:''}<div style="flex:1;min-width:0"><b>${esc(x.t)}</b><div style="font-size:13.5px;opacity:.85;margin-top:2px">${esc(x.d)}</div></div>${a?`<button class="lk" data-newsgo="${a.id}" style="flex:none">Open</button>`:''}</div>`}).join('')+'<p style="font-size:12.5px;opacity:.7;margin:10px 0 0">You can see this again any time from “What’s new” (under your name, or at the top of the home page on a phone).</p>',
+  `<label style="display:flex;gap:8px;align-items:center;margin-right:auto;font-size:13.5px;cursor:pointer"><input type="checkbox" id="newsOff" ${off?'checked':''} style="width:17px;height:17px"> Don’t show update pop-ups again</label><button class="pri" id="newsOk">Got it</button>`);
+ const done=()=>{try{localStorage.setItem(NEWS_KEY,n.v);localStorage.setItem(NEWS_KEY+'_off',$('#newsOff')&&$('#newsOff').checked?'1':'0')}catch(e){}};
+ $('#newsOk').onclick=()=>{done();closeDlg()};$('#dlg').addEventListener('close',done,{once:true});
+ $('#dB').querySelectorAll('[data-newsgo]').forEach(b=>b.onclick=()=>{done();closeDlg();show(b.dataset.newsgo)})}
 const TEAM_IC='<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3 3 0 0 1 0 6M18 20a5.5 5.5 0 0 0-3-4.9"/>';
 const $=s=>document.querySelector(s),svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -327,7 +343,7 @@ au.onAuthStateChanged(auth,async u=>{
   if(d.must){$('#gate').hidden=false;$('#gbox').innerHTML='<div class="spin">Almost there…</div>';await choosePw(true);d.must=false}
   ME={uid:u.uid,...d};started=true;$('#gate').hidden=true;
   try{localStorage.setItem(LASTN,d.name)}catch(e){}
-  renderShell();if(d.role==='admin')initLegacy();
+  renderShell();if(d.role==='admin')initLegacy();setTimeout(()=>showNews(false),700);
   // live: when an admin changes this person's access, the menu updates straight away
   UNSUBME=fs.onSnapshot(ref('users/'+u.uid),s=>{if(s.metadata&&s.metadata.fromCache)return;if(!s.exists()||s.data().active!==true){setMsg('You were signed out because your account was changed by an admin.');au.signOut(auth);return}const n=s.data();
     const before=JSON.stringify(effApps(ME))+ME.role;ME={uid:u.uid,...n};if(JSON.stringify(effApps(ME))+ME.role!==before){renderShell();toast('Your app access was updated')}},
@@ -425,7 +441,7 @@ $('#qkL').addEventListener('click',e=>{const b=e.target.closest('[data-qi]');if(
 $('#qk').addEventListener('mousedown',e=>{if(e.target.id==='qk')closePalette()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='k'||e.key==='K')){e.preventDefault();openPalette()}else if(e.key==='Escape'&&!$('#qk').hidden)closePalette()});
 
-$('#outBtn').onclick=$('#hOut').onclick=$('#acOut').onclick=signOut;$('#pwBtn').onclick=$('#acPw').onclick=()=>choosePw(false);
+$('#outBtn').onclick=$('#hOut').onclick=$('#acOut').onclick=signOut;$('#pwBtn').onclick=$('#acPw').onclick=()=>choosePw(false);$('#newsBtn').onclick=$('#acNews').onclick=()=>showNews(true);
 addEventListener('keydown',e=>{if(ME&&e.altKey&&/^[0-7]$/.test(e.key)&&(e.key==='0'||APPS[+e.key-1])){e.preventDefault();show(e.key==='0'?'home':APPS[+e.key-1].id)}});
 
 // ---------- Team & access (admins) ----------
