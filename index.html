@@ -123,6 +123,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .selbar b{margin-right:6px;font-size:13.5px;white-space:nowrap}
 .selbar .btn{height:32px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff;font-size:13px}
 .selbar .btn:hover{background:rgba(255,255,255,.2)}
+.drawer .btn.tko{border-color:#7cc3e3;color:#075985;font-weight:600}html.mair-dark .drawer .btn.tko{color:#7dd3fc;border-color:#1E5A7A}
+.selbar .btn.tk{background:#0B7FB0;border-color:#2B9BD0;font-weight:700}.selbar .btn.tk:hover{background:#0A6C96}
 .selbar .btn.del{background:#B4231B;border-color:#B4231B}
 .selbar .btn.del:hover{background:#951A13}
 .selbar .x{border:0;background:none;color:#fff;opacity:.75;font-size:20px;width:30px;height:30px;border-radius:6px;cursor:pointer}
@@ -384,10 +386,10 @@ body.has-sel .toast{bottom:calc(86px + var(--safe-b))}
 
 <div class="selbar" id="selbar" hidden role="region" aria-label="Selected assets">
   <b id="sel-n"></b>
+  <button class="btn tk" data-act="ticket-sel" title="Open Ticket Maker with these machines filled in">🎫 Create tickets</button>
   <button class="btn" data-act="bulk-edit">Edit field</button>
   <button class="btn" data-act="export-sel">Export</button>
   <button class="btn" data-act="labels-sel">Labels</button>
-  <button class="btn" data-act="ticket-sel" title="Open Ticket Maker with these machines filled in">🎫 Tickets</button>
   <button class="btn del" data-act="bulk-del">Delete</button>
   <button class="x" data-act="sel-clear" aria-label="Clear selection" title="Clear selection (Esc)">×</button>
 </div>
@@ -919,7 +921,7 @@ function renderDrawer(){
       ${r.notes?`<div class="grp">Notes</div><p style="margin:0;white-space:pre-wrap">${esc(r.notes)}</p>`:''}
       <p class="xs muted" style="margin-top:18px">${nb.i>=0?`Asset ${fmtN(nb.i+1)} of ${fmtN(nb.n)} in this list`:''}</p>
     </div>
-    <div class="df"><button class="btn pri" data-act="edit" data-k="${r._k}">${I.edit}Edit</button><button class="btn" data-act="dup" data-k="${r._k}">${I.copy}Duplicate</button><button class="btn" data-act="label-one" data-k="${r._k}">${I.bars}Label</button><button class="btn" data-act="ticket-one" data-k="${r._k}" title="Open Ticket Maker with this machine filled in">🎫 Create ticket</button><span class="sp"></span><button class="btn danger-o" data-act="del-one" data-k="${r._k}" aria-label="Delete asset">${I.del}</button></div>`;
+    <div class="df"><button class="btn pri" data-act="edit" data-k="${r._k}">${I.edit}Edit</button><button class="btn" data-act="dup" data-k="${r._k}">${I.copy}Duplicate</button><button class="btn" data-act="label-one" data-k="${r._k}">${I.bars}Label</button><button class="btn tko" data-act="ticket-one" data-k="${r._k}" title="Open Ticket Maker with this machine filled in">🎫 Create ticket</button><span class="sp"></span><button class="btn danger-o" data-act="del-one" data-k="${r._k}" aria-label="Delete asset">${I.del}</button></div>`;
 }
 
 /* ---------- add / edit form ---------- */
