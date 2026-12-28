@@ -7,7 +7,7 @@
   var doc = document, root = doc.documentElement;
   var path = location.pathname.replace(/index\.html$/, '');
   var APP = path === '/' ? 'audit' : (path.split('/')[1] || 'audit');   // audit endorse hours assets tickets pdf hub
-  var NATIVE_DARK = APP === 'audit' || APP === 'pdf' || APP === 'hub';    // these already have their own dark colours
+  var NATIVE_DARK = APP === 'audit' || APP === 'pdf' || APP === 'hub' || APP === 'ppm';    // these already have their own dark colours
   var FONT = '"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif';
 
   function pref() { try { return localStorage.getItem(KEY) || 'light'; } catch (e) { return 'light'; } }
