@@ -46,6 +46,9 @@ kbd{background:#eef2f7;border:1px solid #d6dde8;border-radius:5px;padding:0 5px;
 .hoBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hoBtns button{flex:1 1 220px;min-height:46px}.hoSend{background:#fff;color:#0f766e;border:2px solid #0f766e;font-weight:700}.hoSend:hover{background:#f0fdfa}html.mair-dark .hoSend{background:transparent!important;color:#5eead4!important;border-color:#14b8a6!important}html.mair-dark .hoBtns .pri{background:#0B7FB0!important;color:#fff!important;border-color:#0B7FB0!important}
 html.mair-dark .hoM,html.mair-dark .hoPv{background:#0b1f2c;border-color:#1E5A7A;color:#dbeafe}
 html.mair-dark .hoMsg{background:#0E2D3D;border-color:#1E5A7A;color:#dbeafe}.hoMsg b{font-weight:700}.flash{animation:flash 1.6s ease-out 1}@keyframes flash{0%{box-shadow:0 0 0 4px #60a5fa}100%{box-shadow:0 0 0 0 transparent}}
+.schCard{background:#faf5ff;border-color:#ddd6fe}.schCard h2{display:flex;align-items:center;gap:8px}.schN{margin-left:auto;font-size:12.5px;font-weight:700;background:#7c3aed;color:#fff;border-radius:999px;padding:3px 10px}
+.srun{margin:8px 0 10px}.srH{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13px;margin-bottom:5px}.srBar{height:12px;border-radius:999px;background:#e9e3fb;overflow:hidden;display:flex}.srBar i{display:block;height:100%}.srBar .ok{background:#16a34a}.srBar .bad{background:#dc2626}.srBar .cx{background:#a8a29e}
+html.mair-dark .schCard{background:#1b1530;border-color:#3b2f63}html.mair-dark .srBar{background:#2e2550}
 </style></head><body>
 <header><span class="lg0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1166c9"/><stop offset="1" stop-color="#062a66"/></linearGradient><linearGradient id="pl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe0ff"/><stop offset="1" stop-color="#3ec3ff"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="url(#bg)"/><g opacity=".22"><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(0 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(36 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(72 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(108 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(144 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(180 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(216 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(252 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(288 48 46)"/><rect x="45" y="9" width="6" height="9" rx="1.5" fill="#fff" transform="rotate(324 48 46)"/><circle cx="48" cy="46" r="31" fill="none" stroke="#fff" stroke-width="6"/></g><path d="M39 22h18v15h15v18H57v15H39V55H24V37h15z" fill="#fff"/><path d="M12 46h24l5-11 7 22 6-15 4 4h26" fill="none" stroke="url(#pl)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 46h24l5-11 7 22 6-15 4 4h26" fill="none" stroke="#0a3d8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="80" r="4" fill="#ff5a5f"/><circle cx="48" cy="84" r="4" fill="#3ec3ff"/><circle cx="71" cy="80" r="4" fill="#7ee08a"/></svg></span><h1>MCME Ticket Maker<small><i style="background:#ff5a5f"></i>ED <i style="background:#3ec3ff"></i>ICU <i style="background:#7ee08a"></i>Clinics · Biomedical Engineering</small></h1>
 <button onclick="openM('mSet')">⚙ My details</button><button onclick="openM('mHelp')">❓ Setup</button></header>
@@ -164,6 +167,7 @@ html.mair-dark .hoMsg{background:#0E2D3D;border-color:#1E5A7A;color:#dbeafe}.hoM
  <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Copy didn't work? Copy the batch by hand</summary><textarea id="manual" rows="3" readonly style="margin-top:6px;font-size:11px"></textarea></details>
 </div>
 
+<div id="schRuns"></div>
 <div class="card">
  <h2 id="hist">🕘 Sent history</h2>
  <div id="hlpQ"></div>
@@ -408,8 +412,8 @@ async function autoSend(only,quiet){
  const order=dueT.concat(laterT),done=new Set();
  const commit=()=>{const when=new Date().toISOString();let ch=false;const OH=LS('onHelper')||[];
   for(const t of res.sent)if(!done.has(t.id)){done.add(t.id);delete t.err;H.unshift(Object.assign({},t,{desc:String(t.desc||'').replace(/\{location\}/g,t.where||'the location'),where:t.where||'',sent:when,batch,via:'helper'}));ch=true}
-  for(const t of res.sched)if(!done.has(t.id)){done.add(t.id);delete t.err;OH.push(Object.assign({},t,{handed:when}));ch=true}
-  if(ch){SS('hist',H.slice(0,5000));SS('onHelper',OH)}Q=Q.filter(t=>!done.has(t.id));saveQ();drawH();hlpDraw()};
+  for(const t of res.sched)if(!done.has(t.id)){done.add(t.id);delete t.err;OH.push(Object.assign({},t,{handed:when}));runAdd(batch,when,t);ch=true}
+  if(ch){SS('hist',H.slice(0,5000));SS('onHelper',OH)}Q=Q.filter(t=>!done.has(t.id));saveQ();drawH();hlpDraw();drawRuns()};
  const left=()=>dueT.filter(t=>ST[t.id]==='wait'||ST[t.id]==='now').length;
  const eta=()=>{if(!times.length)return'';const avg=times.reduce((a,b)=>a+b,0)/times.length,s=Math.round(avg*left()/1000);return s<5?'':s<60?` · about ${s} s left`:` · about ${Math.round(s/60)} min left`};
  const lab=t=>{const a=[t.asset,t.equip||t.type].filter(Boolean).join(' · ');return a||[t.building,t.dept,t.room].filter(Boolean).join(' / ')||'Ticket'};
@@ -453,17 +457,39 @@ function hlpDraw(st){const OH=LS('onHelper')||[];const el=$('hlpQ');if(!HELP||!O
  const _h=`<div class="card" style="background:#f5f3ff;border-color:#ddd6fe;margin:0 0 12px;padding:12px"><b>⏰ Waiting on the helper: ${OH.length}</b> <span class="hint">– sent to d.Code on their day by themselves</span>
  <div style="overflow:auto;max-height:220px;margin-top:6px"><table class="tbl"><tbody>${OH.slice().sort((a,b)=>dueMs(a.at)-dueMs(b.at)).map(t=>`<tr><td class="hint" style="white-space:nowrap">📅 ${fmtAt(t.at)}</td><td><b>${esc(t.asset||'—')}</b></td><td>${esc((t.desc||'').slice(0,90))}</td><td><button class="sm" data-hc="${esc(t.id)}">↩ Take back</button></td></tr>`).join('')}</tbody></table></div>
  <div class="bar" style="margin-top:6px"><button class="sm" onclick="hlpStatus(true)">↻ Check now</button>${live?'':' <span class="hint">checking…</span>'}</div></div>`;if(el._h!==_h){el._h=_h;el.innerHTML=_h}}
+/* ---------- 📅 Scheduled tickets: one progress bar per batch handed to the helper ---------- */
+function runAdd(b,when,t){const R=LS('schedRuns')||[];let r=R.find(x=>x.id===b);if(!r){r={id:b,when,ids:[],ats:{},type:t.type||'',cx:[]};R.unshift(r)}if(!r.ids.includes(t.id)){r.ids.push(t.id);r.ats[t.id]=t.at||''}SS('schedRuns',R.slice(0,30))}
+let SCH_LIVE=null;
+function runState(r){const OH=new Set((LS('onHelper')||[]).map(t=>t.id)),sent=new Set(H.filter(h=>/scheduled/.test(h.via||'')).map(h=>h.id)),bad=new Set(Q.filter(t=>t.err).map(t=>t.id)),back=new Set(Q.map(t=>t.id));
+ const n={sent:0,fail:0,wait:0,cx:0,next:null,last:null};r.ids.forEach(id=>{const at=r.ats[id]||'';if(!n.last||dueMs(at)>dueMs(n.last))n.last=at;
+  if(sent.has(id))n.sent++;else if(bad.has(id))n.fail++;else if((r.cx||[]).includes(id)||back.has(id))n.cx++;else{n.wait++;if(!n.next||dueMs(at)<dueMs(n.next))n.next=at}});return n}
+function drawRuns(){const el=$('schRuns');if(!el)return;if(!HELP){el.innerHTML='';return}
+ const ALL=LS('schedRuns')||[];let chg=false;ALL.forEach(r=>{const w=runState(r).wait;if(!w&&!r.done){r.done=new Date().toISOString();chg=true}if(w&&r.done){delete r.done;chg=true}});if(chg)SS('schedRuns',ALL);
+ const R=ALL.map(r=>Object.assign({},r,{s:runState(r)})).filter(r=>r.s.wait||Date.now()-new Date(r.done||r.when).getTime()<3*864e5);
+ const mine=new Set((LS('schedRuns')||[]).flatMap(r=>r.ids)),other=SCH_LIVE?SCH_LIVE.filter(q=>!mine.has(q.id)):[];
+ if(!R.length&&!other.length){el.innerHTML='';return}
+ const W=R.reduce((a,r)=>a+r.s.wait,0)+other.length;
+ const bar=r=>{const s=r.s,T=r.ids.length||1,pc=k=>(s[k]/T*100).toFixed(2)+'%';
+  const head=s.wait?`<b>${s.sent} of ${r.ids.length}</b> sent · <b>${s.wait}</b> waiting${s.next?` · next <b>${esc(fmtAt(s.next))}</b>`:''}`:`✅ All done – <b>${s.sent}</b> sent`;
+  return`<div class="srun"><div class="srH"><span>${esc(r.type||'Tickets')} · scheduled ${esc(new Date(r.when).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}${s.last?` · until ${esc(fmtAt(s.last))}`:''}</span><span class="sp"></span><span>${head}</span></div>
+   <div class="srBar" role="progressbar" aria-valuemin="0" aria-valuemax="${r.ids.length}" aria-valuenow="${s.sent}" aria-label="${esc(r.type||'Tickets')} scheduled: ${s.sent} of ${r.ids.length} sent"><i class="ok" style="width:${pc('sent')}"></i><i class="bad" style="width:${pc('fail')}"></i><i class="cx" style="width:${pc('cx')}"></i></div>
+   ${s.fail||s.cx?`<div class="hint" style="margin-top:3px">${s.fail?`<span class="req">⚠ ${s.fail} not sent – back in the queue with the reason</span> `:''}${s.cx?`↩ ${s.cx} taken back`:''}</div>`:''}</div>`};
+ el.innerHTML=`<div class="card schCard"><h2>📅 Scheduled tickets <span class="schN">${W} waiting</span></h2>
+  <div class="hint" style="margin:-4px 0 10px">The helper sends these on their day by themselves (it checks every 10 minutes) – this PC can be off. This is separate from “Send now”.</div>
+  ${R.map(bar).join('')}${other.length?`<div class="hint" style="margin-top:6px">+ ${other.length} more scheduled from another device or person – next ${esc(fmtAt(other.map(q=>q.at).sort((a,b)=>dueMs(a)-dueMs(b))[0]))}</div>`:''}
+  <div class="bar" style="margin-top:8px"><button class="sm" onclick="hlpStatus(true)">↻ Check now</button><span class="hint" id="schAge">${SCH_LIVE?'Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'checking…'}</span><span class="sp"></span><button class="ghost sm" onclick="document.getElementById('hlpQ').scrollIntoView({behavior:'smooth'})">See the list ↓</button></div></div>`}
+setInterval(()=>{if(HELP&&document.visibilityState==='visible'&&((LS('onHelper')||[]).length||(SCH_LIVE&&SCH_LIVE.length)))hlpStatus()},120000);
 async function hlpStatus(manual){if(!HELP)return;let st;try{st=await hcall({action:'status'})}catch(e){if(manual)toast('Helper not reachable: '+e.message);return}
  let OH=LS('onHelper')||[];const live=new Set(st.queued.map(q=>q.id)),logBy={};(st.log||[]).forEach(l=>{if(!logBy[l.id])logBy[l.id]=l});
  const keep=[],back=[];let moved=0;
  OH.forEach(t=>{if(live.has(t.id))return keep.push(t);const l=logBy[t.id];
-  if(l&&l.ok){const w=String(l.msg||'').replace(/^Sent – /,'');H.unshift(Object.assign({},t,{desc:String(t.desc||'').replace(/\{location\}/g,w||'the location'),where:w,sent:l.when,via:'helper (scheduled)'}));moved++}
+  if(l&&l.ok){const w=String(l.msg||'').replace(/^Sent – /,'').replace(/\s*\[HTTP[\s\S]*$/,'').replace(/\s*·\s*ref\s+\S+\s*$/,'');H.unshift(Object.assign({},t,{desc:String(t.desc||'').replace(/\{location\}/g,w||'the location'),where:w,sent:l.when,via:'helper (scheduled)'}));moved++}
   else if(l&&!l.ok){t.err=l.msg||'not accepted';back.push(t)}
   else keep.push(t)});
  if(moved)SS('hist',H.slice(0,5000));if(back.length){Q=Q.concat(back);saveQ();toast(back.length+' scheduled ticket(s) could not be sent – back in the queue with the reason')}
- SS('onHelper',keep);drawH();hlpDraw(st);if(manual)toast(moved?moved+' scheduled ticket(s) were sent':'Up to date')}
+ SS('onHelper',keep);SCH_LIVE=st.queued||[];drawH();hlpDraw(st);drawRuns();if(manual)toast(moved?moved+' scheduled ticket(s) were sent':'Up to date')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-hc]');if(!b||!HELP)return;b.disabled=true;
- try{await hcall({action:'cancel',ids:[b.dataset.hc]});let OH=LS('onHelper')||[];const t=OH.find(x=>x.id===b.dataset.hc);SS('onHelper',OH.filter(x=>x.id!==b.dataset.hc));if(t){Q.push(t);saveQ()}hlpDraw();toast('Taken back into the queue – you can edit it and send again')}
+ try{await hcall({action:'cancel',ids:[b.dataset.hc]});let OH=LS('onHelper')||[];const t=OH.find(x=>x.id===b.dataset.hc);SS('onHelper',OH.filter(x=>x.id!==b.dataset.hc));if(t){Q.push(t);saveQ()}{const R=LS('schedRuns')||[];R.forEach(r=>{if(r.ids.includes(b.dataset.hc)){r.cx=r.cx||[];r.cx.push(b.dataset.hc)}});SS('schedRuns',R)}hlpDraw();drawRuns();toast('Taken back into the queue – you can edit it and send again')}
  catch(x){b.disabled=false;toast('Could not take it back: '+x.message)}});
 function reQueue(){const l=LS('lastBatch');if(!l||!l.length)return toast('No batch to restore');Q=Q.concat(l);saveQ();toast('Last batch put back in the queue')}
 /* ---------- history ---------- */
