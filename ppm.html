@@ -685,7 +685,7 @@ function genFill(doc,an,job){const body=bodyOf(doc),P=all(body,'p'),TC=all(body,
  if(job.cm&&job.cm.yes&&job.cm.text){const sp=kids(body,'sectPr')[0];const p=doc.createElementNS(W,'w:p'),r=doc.createElementNS(W,'w:r'),t=doc.createElementNS(W,'w:t');t.setAttribute('xml:space','preserve');t.textContent='Corrective maintenance required: YES – '+job.cm.text;r.appendChild(t);p.appendChild(r);body.insertBefore(p,sp||null)}}
 
 /* ============ Template library: pick the right MEDEQUIP form for a machine ============ */
-let LIB=null;               // {templates:[…], rules:[[rx,cat]], stop:[…], general:id}
+let LIB=null,LIBREADY=false;               // {templates:[…], rules:[[rx,cat]], stop:[…], general:id}
 function libCat(name){if(!LIB)return null;const n=String(name||'').toUpperCase();for(const r of LIB.rules){let x=r._rx;if(!x){try{x=r._rx=new RegExp(r[0])}catch(e){x=r._rx=/$^/}}if(x.test(n))return r[1]==='__NONE'?null:r[1]}return null}
 function specHit(spec,mfr,model){if(!spec)return 0;const toks=(String(spec).toUpperCase().match(/[A-Z0-9][A-Z0-9\-]+/g)||[]).filter(x=>x.length>=3&&!LIB.stop.includes(x));
  const mm=String(model||'').toUpperCase().replace(/[^A-Z0-9]/g,''),mf=String(mfr||'').toUpperCase();let sc=0;
@@ -1052,6 +1052,19 @@ JB.addEventListener('change',e=>{const s=e.target.closest('[data-fmy]');if(!s)re
 function fmyHtml(key,v){const M=MS.map(x=>x.toUpperCase()),mt=String(v||'').toUpperCase().match(/([A-Z]{3})[A-Z]*\.?\s*[-\/ ]?\s*(\d{4})?/),cm=mt?mt[1]:'',cy=mt&&mt[2]?mt[2]:'',Y0=new Date().getFullYear(),YS=[];for(let y=Y0-3;y<=Y0+3;y++)YS.push(String(y));if(cy&&!YS.includes(cy))YS.unshift(cy);
  return`<div class="fmy"><select data-fmy="${esc(key)}" data-mm aria-label="Month">${M.map(m=>`<option ${m===cm?'selected':''}>${m}</option>`).join('')}</select><select data-fmy="${esc(key)}" data-yy aria-label="Year">${YS.map(y=>`<option ${y===cy?'selected':''}>${y}</option>`).join('')}</select></div>`}
 
+/* ---- machines handed over from Asset Tracker (▶ Do PPM) ---- */
+function takePpmHandoff(tries){let pay=null;try{pay=JSON.parse(localStorage.getItem('mair_ppm_handoff')||'null')}catch(e){}
+ if(!pay||!Array.isArray(pay.items)||Date.now()-(pay.at||0)>15*60e3)return;
+ if((!ASSETS.length||!LIBREADY)&&(tries||0)<60){setTimeout(()=>takePpmHandoff((tries||0)+1),700);return}if(!ASSETS.length)return;
+ try{localStorage.removeItem('mair_ppm_handoff')}catch(e){}
+ const n=s=>String(s||'').trim().toUpperCase(),byId=new Map(),byF=new Map(),byS=new Map();ASSETS.forEach(a=>{if(a.id)byId.set(n(a.id),a);if(a.faid)byF.set(n(a.faid),a);if(a.serial)byS.set(n(a.serial),a)});
+ const keys=[],miss=[];pay.items.forEach(x=>{const a=(x.faid&&byF.get(n(x.faid)))||(x.code&&byId.get(n(x.code)))||(x.serial&&byS.get(n(x.serial)));if(a){if(!keys.includes(a._k))keys.push(a._k)}else miss.push(x.code||x.serial||x.faid)});
+ if(!keys.length)return toast('Those machines are not in the PPM asset list',5000);
+ keys.forEach(k=>SEL.add(k));SS('sel',[...SEL]);syncJobs();try{document.querySelector('nav.tabs [data-tab=do]').click()}catch(e){}
+ pdOpen(keys);toast(`${keys.length} machine${keys.length>1?'s':''} from Asset Tracker`+(miss.length?` · ${miss.length} not found`:''),4000)}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.mair==='handoff')takePpmHandoff()});
+window.addEventListener('storage',e=>{if(e.key==='mair_ppm_handoff'&&e.newValue)takePpmHandoff()});
+setTimeout(takePpmHandoff,300);
 /* ============ start ============ */
 function setSt(t,kind){const s=$('st');s.textContent=t;s.dataset.st=kind||'';s.style.background=kind==='bad'?'#b91c1c':kind==='warn'?'#b45309':'#ffffff22'}
 function useAssets(map){const L=[];for(const k in map){const a=map[k];if(!Array.isArray(a))continue;const o={_k:k};KEYS.forEach((key,i)=>o[key]=a[i]==null?'':String(a[i]));o._h=norm([o.name,o.id,o.faid,o.serial,o.dept,o.model,o.mfr,o.type].join(' '));L.push(o)}
@@ -1089,7 +1102,7 @@ try{
   let tpls=[];try{const s=await fs.getDocs(fs.collection(db,'ppm_templates'));tpls=s.docs.map(d=>{try{return JSON.parse(d.data().data)}catch(e){return null}}).filter(Boolean);DB=window.DB_IMPL;CLOUD.ok=true}
   catch(e){console.warn('templates',e);if(/permission/.test(e.code||'')){setSt('No access to PPM Checklist','bad');GATE='Your account is not ticked for PPM Checklist. Ask an admin to tick it in Team &amp; access.';search();return}}
   await loadTemplates(tpls);
-  try{LIB=await window.DB_IMPL.getLibIndex()}catch(e){console.warn('library',e)}
+  try{LIB=await window.DB_IMPL.getLibIndex()}catch(e){console.warn('library',e)}LIBREADY=true;
   try{await DB.loadHist()}catch(e){console.warn('history',e)}
   try{const s=await fs.getDocs(fs.collection(db,'asset_tracker_chunks'));const map={};s.docs.forEach(d=>{const r=(d.data()||{}).rows||{};for(const k in r)map[k]=r[k]});useAssets(map);setSt(ASSETS.length.toLocaleString()+' machines','ok')}
   catch(e){console.warn('assets',e);setSt('Asset list not available','bad');GATE='The Asset Tracker list could not be loaded ('+esc(e.code||e.message)+').';search()}
