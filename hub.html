@@ -249,7 +249,12 @@ const APPS=[
  {id:'ppm',name:'PPM Checklist',short:'PPM',url:'/ppm/',color:'#7c3aed',desc:'Fill PPM dockets from the asset list, safety test records, Word and PDF, many at once.',
   ic:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 13l2 2 4-4"/>'}];
 /* What's new: shown once after each update (per browser); add a new entry at the top for every release */
-const NEWS=[{v:'2026-12-28b',title:'New today',items:[
+const NEWS=[{v:'2026-12-31',title:'New today',items:[
+ {app:'ppm',t:'PPM Checklist – every MEDEQUIP form',d:'Each machine now gets its own MEDEQUIP form: the one made for its make & model (🎯) when there is one, otherwise the form for its type, otherwise the General PM checklist. Its details come from the asset list – change the date or anything else before you download.'},
+ {app:'ppm',t:'PPM Checklist – Pass / Fail / N/A and “All passed”',d:'Mark each check Pass, Fail or N/A, or press ✓ All passed for one machine or every machine at once. Readings show the acceptable range; leave one empty if it passed but you did not note the number – the form then says “Within limits”. A failed check offers 🎫 Create a ticket.'},
+ {app:'ppm',t:'PPM Checklist – reports',d:'Download a 📊 Excel or 📄 PDF summary report, and many PPMs at once as one PDF or a ZIP (PDF + Word each). History can be filtered by date, result and department.'},
+ {app:'hours',t:'My Hours – made for phones',d:'Each day is a neat card on the phone, boxes no longer zoom in on iPhone, and Settings fit the screen.'}]},
+ {v:'2026-12-28b',title:'Earlier this week',items:[
  {app:'assets',t:'Asset Tracker → Create ticket',d:'Scan or search a machine and press 🎫 Create ticket: Ticket Maker opens with the machine already filled in – just pick PPM, Corrective or any type. Tick several machines and press 🎫 Tickets to do them all at once.'},
  {app:'tickets',t:'Ticket Maker – serial numbers work too',d:'Paste serial numbers in “Many asset numbers” (or Moved equipment) and they are changed to the asset number for you.'},
  {app:'ppm',t:'PPM Checklist – paste a list',d:'📋 Paste a list of serial numbers, asset codes or FAIDs to choose many machines at once.'},
@@ -261,7 +266,7 @@ const NEWS=[{v:'2026-12-28b',title:'New today',items:[
  {app:'hours',t:'My Hours – set many days at once',d:'Tick several days (or Shift+click a range) and set the same shift for all of them. The weekly report shows where you were over or under 45 hours.'},
  {app:'assets',t:'Asset Tracker – stickers',d:'Print 1×3 stickers or download them as a PDF in the size you choose.'}]}];
 const NEWS_KEY='hub_news_seen';
-function showNews(force){const n=NEWS[0];if(!n||!ME)return;let seen='';try{seen=localStorage.getItem(NEWS_KEY)||''}catch(e){}let off=false;try{off=localStorage.getItem(NEWS_KEY+'_off')==='1'}catch(e){}if(!force&&(seen>=n.v||off))return;
+function showNews(force){const n=force&&ME?(NEWS.find(g=>g.items.some(x=>!x.app||allowed(x.app)))||NEWS[0]):NEWS[0];if(!n||!ME)return;let seen='';try{seen=localStorage.getItem(NEWS_KEY)||''}catch(e){}let off=false;try{off=localStorage.getItem(NEWS_KEY+'_off')==='1'}catch(e){}if(!force&&(seen>=n.v||off))return;
  const items=n.items.filter(x=>!x.app||allowed(x.app));if(!items.length){try{localStorage.setItem(NEWS_KEY,n.v)}catch(e){}return}
  if(!force&&$('#dlg').open){setTimeout(()=>showNews(false),1500);return}
  dialog('✨ What’s new – '+n.title,items.map(x=>{const a=APPS.find(y=>y.id===x.app);return`<div class="nw" style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line,#e5e7eb)">${a?`<span style="flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:${a.color}">${svg(a.ic)}</span>`:''}<div style="flex:1;min-width:0"><b>${esc(x.t)}</b><div style="font-size:13.5px;opacity:.85;margin-top:2px">${esc(x.d)}</div></div>${a?`<button class="lk" data-newsgo="${a.id}" style="flex:none">Open</button>`:''}</div>`}).join('')+'<p style="font-size:12.5px;opacity:.7;margin:10px 0 0">You can see this again any time from “What’s new” (under your name, or at the top of the home page on a phone).</p>',
