@@ -48,6 +48,15 @@ dialog{border:0;border-radius:14px;padding:0;max-width:760px;width:94vw;backgrou
 .note{padding:10px 12px;border-radius:10px;background:var(--pri2);font-size:13px;margin-top:10px}.note.bad{background:var(--badbg);color:var(--bad)}
 .gate{max-width:520px;margin:40px auto;text-align:center}
 [hidden]{display:none!important}
+#pd{padding:0;border:0;border-radius:16px;width:min(900px,96vw);max-height:92vh;display:none;flex-direction:column;background:var(--bg,#f4f6fa);color:inherit;box-shadow:0 20px 60px rgba(0,0,0,.35)}#pd[open]{display:flex}#pd::backdrop{background:rgba(15,23,42,.55)}
+.pdh{display:flex;gap:10px;align-items:flex-start;padding:14px 16px 8px;background:var(--card);border-bottom:1px solid var(--line)}.pdh h3{margin:0;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pddots{display:flex;flex-wrap:wrap;gap:5px;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--line)}.pddots:empty{display:none}
+.pdd{width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:11px;font-weight:800}.pdd.ok{background:#16a34a;border-color:#16a34a}.pdd.bad{background:#dc2626;border-color:#dc2626}.pdd.warn{background:#f59e0b;border-color:#f59e0b}.pdd.on{outline:3px solid var(--pri,#1d4ed8);outline-offset:1px}.pdd.sum{border-radius:6px;width:auto;padding:0 6px}
+.pdb{flex:1;overflow:auto;padding:4px 16px 14px;overscroll-behavior:contain}.pdf{display:flex;gap:8px;align-items:center;padding:10px 16px;background:var(--card);border-top:1px solid var(--line);flex-wrap:wrap}.pdf button{min-height:42px}
+.pdj{border:0;background:none;padding:0;box-shadow:none}.pdst{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.pdsum{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.pdlist{display:flex;flex-direction:column;gap:6px}.pdrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:0}.pdrow small{grid-column:1;color:var(--mut)}.pdrow .pill{grid-row:1/3;grid-column:2;align-self:center}
+.pdprog{padding:8px 16px;background:var(--card);border-top:1px solid var(--line);font-size:13px}.pdprog .prog{margin-top:4px}.fmy{display:flex;gap:6px}.fmy select{flex:1;min-width:0}.dop{min-height:32px;padding:4px 10px;white-space:nowrap}
+@media(max-width:700px){#pd{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}.pdb{padding:4px 12px 14px}.pdf{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.pdf button{flex:1}.pdf .sp{display:none}.dop{padding:4px 8px}}
 .inl{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600}.inl input{width:auto}
 .gtop{display:flex;flex-direction:column;gap:8px;margin-top:10px}.tsel{width:auto;max-width:100%;flex:1 1 260px}.gmeta{gap:8px 16px}
 .gsteps{display:flex;flex-direction:column;gap:5px}.gst{display:flex;gap:10px;align-items:center;padding:6px 8px 6px 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;background:var(--card)}
@@ -57,7 +66,7 @@ dialog{border:0;border-radius:14px;padding:0;max-width:760px;width:94vw;backgrou
 .gr .gt{flex:1;min-width:0}.gr .gt small{display:block;color:var(--mut);font-size:12px}.gr input{width:130px}
 .hx button{min-height:36px}
 @media(max-width:700px){.gst,.gr{flex-wrap:wrap}.gst .seg.pf{width:100%}.seg.pf button{flex:1;min-height:40px}.gr input{flex:1;width:auto}.tsel{flex:1 1 100%}.hx .sp{display:none}}
-@media(max-width:700px){header{padding:8px 12px;flex-wrap:wrap}header h1 small{display:none}nav.tabs{order:3;width:100%}nav.tabs button{flex:1;padding:6px 4px}main{padding:10px}.card{padding:13px}.it .r{display:none}.steps{grid-template-columns:1fr}}
+@media(max-width:700px){header{padding:8px 12px;flex-wrap:wrap}header h1 small{display:none}nav.tabs{order:3;width:100%}nav.tabs button{flex:1;padding:6px 4px}main{padding:10px}.card{padding:13px}.it .r{display:flex;justify-content:center}.it .r .pill{display:none}.steps{grid-template-columns:1fr}}
 </style></head><body>
 <header>
  <svg class="lg" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#ffffff1f"/><rect x="28" y="20" width="40" height="56" rx="6" fill="none" stroke="#fff" stroke-width="6"/><path d="M38 50l8 8 14-16" fill="none" stroke="#7fe0ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -77,7 +86,7 @@ dialog{border:0;border-radius:14px;padding:0;max-width:760px;width:94vw;backgrou
   <div class="hint" id="resInfo"></div>
  </div>
  <div class="card" id="cFill" hidden>
-  <h2><span class="num">2</span> Fill in the checklist <span class="sp"></span><button class="sm pri" id="passAll" title="Every check on every machine below = Pass">✓ All passed on every machine</button><button class="sm" id="openAll">Open all</button><button class="sm" id="closeAll">Close all</button></h2>
+  <h2><span class="num">2</span> Fill in the checklist <span class="sp"></span><button class="sm pri" id="pdAll" title="Go through the machines one by one in a pop-up">▶ Do PPMs one by one</button><button class="sm" id="passAll" title="Every check on every machine below = Pass">✓ All passed on every machine</button><button class="sm" id="openAll">Open all</button><button class="sm" id="closeAll">Close all</button></h2>
   <div class="grid">
    <div><label for="dDate">PPM date</label><input type="date" id="dDate"></div>
    <div><label for="dBy">Done by</label><select id="dBy"></select></div>
@@ -125,6 +134,7 @@ dialog{border:0;border-radius:14px;padding:0;max-width:760px;width:94vw;backgrou
  </div>
 </section>
 </main>
+<dialog id="pd" aria-labelledby="pdT"><div class="pdh"><div style="min-width:0;flex:1"><h3 id="pdT"></h3><div class="mut sm" id="pdSub"></div></div><button class="ghost sm" id="pdClose" aria-label="Close">✕</button></div><div class="pddots" id="pdDots"></div><div class="pdb" id="pdBody"></div><div class="pdprog" id="pdProg" hidden><span></span><div class="prog"><i></i></div></div><div class="pdf" id="pdF"></div></dialog>
 <dialog id="dlg"><div class="dh"><h3 id="dT"></h3><button class="ghost sm" onclick="closeDlg()" aria-label="Close">✕</button></div><div class="db" id="dB"></div><div class="df" id="dF"></div></dialog>
 <div id="toast" role="status"></div>
 <script>
@@ -720,13 +730,13 @@ function tplOptions(j,t){const a=j.a,alts=(a._alts||[]).map(libTplObj).filter(Bo
  if(LIB){const rest=LIB.templates.map(m=>m.id).filter(id=>!sug.some(x=>x.libId===id)&&!same.some(x=>x.libId===id));h+=`<optgroup label="All MEDEQUIP forms">${rest.map(id=>{const m=LIB.templates.find(x=>x.id===id);return`<option value="lib:${esc(id)}" ${'lib:'+id===j.tpl?'selected':''}>${esc(libName(m))} · ${esc(m.file.replace(/\.docx$/,''))}</option>`}).join('')}</optgroup>`}
  if(!t)h='<option value="" selected>– choose a form –</option>'+h;return h}
 function genBody(j,t){const a=j.a,hw=t.lib?(t.libId===(LIB&&libPick(a).id)?HOW[a._how]:['Chosen by hand','']):null;
- const lp=lastPpm(j.key,j.date),nd=nextDue(j),c=genCounts(j,t);
+ const lp=lastPpm(j.key,j.date),nd=nextDue(j),c=t.an?genCounts(j,t):{p:0,f:0,n:0,o:0,r:0};
  let h=`<div class="gtop"><div class="row sm"><span class="mut">Form:</span><select data-tplsel class="tsel">${tplOptions(j,t)}</select>${hw?`<span class="pill ${hw[1]}">${esc(hw[0])}</span>`:''}</div>
   <div class="row sm gmeta"><label class="inl">PPM date <input type="date" data-jdate value="${esc(j.date)}"></label>
   <span>${lp?`Last PPM <b>${esc(fmtD(lp.date))}</b> · ${esc(lp.by||'')} · <span class="pill ${/Ready|Pass|Done/.test(lp.result)?'ok':'bad'}">${esc(lp.result==='Ready'?'Passed':lp.result)}</span>`:'<span class="mut">No PPM saved here yet</span>'}</span>
   ${nd?`<span>Next due <b>${esc(fmtD(nd))}</b></span>`:''}</div></div>`;
  if(j.loading)return h+'<div class="note">Opening the form…</div>';
- h+=`<div class="sec"><h3>Details on the form <span class="mut sm" style="text-transform:none;letter-spacing:0">filled from the asset list – change anything that is wrong</span></h3><div class="grid">${t.an.fields.map(f=>`<div><label>${esc(f.label)}</label><input data-f="${esc(f.key)}" value="${esc(j.f[f.key]??'')}"></div>`).join('')||'<div class="mut sm">This form has no detail boxes the app can fill.</div>'}</div></div>`;
+ h+=`<div class="sec"><h3>Details on the form <span class="mut sm" style="text-transform:none;letter-spacing:0">filled from the asset list – change anything that is wrong</span></h3><div class="grid">${t.an.fields.map(f=>`<div><label>${esc(f.label)}</label>${/^(monthyear|next)$/.test(f.src)?fmyHtml(f.key,j.f[f.key]):`<input data-f="${esc(f.key)}" value="${esc(j.f[f.key]??'')}">`}</div>`).join('')||'<div class="mut sm">This form has no detail boxes the app can fill.</div>'}</div></div>`;
  const S=t.an.steps.rows.map((x,i)=>[x,i]).filter(([x])=>x.kind==='step'),R=t.an.steps.rows.map((x,i)=>[x,i]).filter(([x])=>x.kind==='reading');
  if(S.length){h+=`<div class="sec"><h3>Checks <span class="pill ${c.f?'bad':'ok'}">${c.p} passed${c.f?' · '+c.f+' failed':''}${c.n?' · '+c.n+' N/A':''}</span><span class="sp"></span><button class="sm pri" data-allpass>✓ All passed</button></h3><div class="gsteps">`+
   S.map(([x,i])=>{const v=j.na[i]?'n':j.chk[i]?'p':'f';return`<div class="gst ${v}"><span class="gt">${esc(x.text)}</span><span class="seg pf" role="group" aria-label="${esc(x.text)}"><button data-sv="p" data-si="${i}" class="${v==='p'?'on':''}" aria-pressed="${v==='p'}">Pass</button><button data-sv="f" data-si="${i}" class="${v==='f'?'on':''}" aria-pressed="${v==='f'}">Fail</button><button data-sv="n" data-si="${i}" class="${v==='n'?'on':''}" aria-pressed="${v==='n'}">N/A</button></span></div>`}).join('')+'</div></div>'}
@@ -783,6 +793,7 @@ async function reportPdf(recs,title,period){if(!recs.length)return toast('Nothin
  pg.drawText('Page '+(++n),{x:W0-M-40,y:M-12,size:8,font:F});out.setTitle(title);save(title+'.pdf',await out.save(),'application/pdf')}
 
 /* ============ jobs (one per chosen machine) ============ */
+const JB={addEventListener:(t,f,c)=>{$('jobs').addEventListener(t,f,c);$('pdBody').addEventListener(t,f,c)}};
 function tplFor(a){const own=tplForOwn(a),p=libPick(a);a._how=p?p.how:'';a._alts=p?p.alts:[];if(p&&p.how==='model')return libTplObj(p.id);if(own)return own;return p?libTplObj(p.id):null}
 function newJob(a){const t=tplFor(a);const j={na:{},fe:{},key:a._k,a,tpl:t?t.id:'',date:$('dDate').value||todayS(),by:$('dBy').value||ME.name,colMode:$('dCol').value,col:0,prev:null,f:{},chk:{},rd:{},cm:{yes:false,text:''},est:null,open:false};
  if(t){if(t.an)initJob(j,t);else{j.tpl=t.id;j.loading=true;ensureTpl(t).then(()=>{j.loading=false;if(j.tpl===t.id){initJob(j,t);redrawJob(j)}}).catch(e=>{j.loading=false;j.lerr=e.message;redrawJob(j)})}}return j}
@@ -804,7 +815,7 @@ function search(){const q=norm($('q').value),toks=q.split(' ').filter(Boolean);l
  if(toks.length)L=L.filter(a=>{const h=a._h;return toks.every(t=>h.includes(t))});
  if(FILTER==='due')L=L.slice().sort((a,b)=>(a.next||'')<(b.next||'')?-1:1);
  SHOWN=L;const max=150,view=L.slice(0,max);
- $('res').innerHTML=view.length?view.map(a=>{const d=dueOf(a),t=a._t;return`<div class="it${SEL.has(a._k)?' sel':''}" data-k="${esc(a._k)}"><input type="checkbox" ${SEL.has(a._k)?'checked':''} aria-label="Choose ${esc(a.name)}" tabindex="-1"><div class="t"><b>${esc(a.name||'(no name)')}</b><small>${esc([a.id,a.faid&&'FAID '+a.faid,a.serial&&'SN '+a.serial,a.dept].filter(Boolean).join(' · '))}</small></div><div class="r">${t?`<span class="pill ${a._how==='model'&&t.lib?'ok':a._how==='general'&&t.lib?'warn':'pri'}">${a._how==='model'&&t.lib?'🎯 ':''}${esc(t.name)}</span>`:'<span class="pill">no template</span>'}${a.next?`<span class="pill ${d==='over'?'bad':d==='month'?'warn':''}">PPM ${d==='over'?'overdue ':''}${esc(fmtD(a.next))}</span>`:''}</div></div>`}).join(''):`<div class="empty">${ASSETS.length?'No machines match.':GATE||'Loading the asset list…'}</div>`;
+ $('res').innerHTML=view.length?view.map(a=>{const d=dueOf(a),t=a._t;return`<div class="it${SEL.has(a._k)?' sel':''}" data-k="${esc(a._k)}"><input type="checkbox" ${SEL.has(a._k)?'checked':''} aria-label="Choose ${esc(a.name)}" tabindex="-1"><div class="t"><b>${esc(a.name||'(no name)')}</b><small>${esc([a.id,a.faid&&'FAID '+a.faid,a.serial&&'SN '+a.serial,a.dept].filter(Boolean).join(' · '))}</small></div><div class="r"><button class="sm pri dop" data-dop="${esc(a._k)}" aria-label="Do PPM: ${esc(a.name)}">▶ Do PPM</button>${t?`<span class="pill ${a._how==='model'&&t.lib?'ok':a._how==='general'&&t.lib?'warn':'pri'}">${a._how==='model'&&t.lib?'🎯 ':''}${esc(t.name)}</span>`:'<span class="pill">no template</span>'}${a.next?`<span class="pill ${d==='over'?'bad':d==='month'?'warn':''}">PPM ${d==='over'?'overdue ':''}${esc(fmtD(a.next))}</span>`:''}</div></div>`}).join(''):`<div class="empty">${ASSETS.length?'No machines match.':GATE||'Loading the asset list…'}</div>`;
  $('resInfo').textContent=L.length>max?`Showing the first ${max} of ${L.length} – type more to narrow it down.`:L.length?`${L.length} machine${L.length>1?'s':''}`:'';
  $('selN').textContent=SEL.size?`${SEL.size} chosen`:'None chosen'}
 function toggleSel(k,on){if(on==null)on=!SEL.has(k);if(on)SEL.add(k);else SEL.delete(k);SS('sel',[...SEL]);syncJobs()}
@@ -834,18 +845,18 @@ function estSection(j){let h='';{const rows=estRows(j.est.cfg),st=estStatus(j),g
    `<details><summary class="sm" style="cursor:pointer;color:var(--pri);font-weight:600">Edit each reading</summary><div class="estw" style="margin-top:8px"><table class="est"><thead><tr><th>Test</th><th>Mains</th><th>SFC</th><th style="text-align:right">Value</th><th>Limit</th><th>Status</th></tr></thead><tbody>${rows.map((r,i)=>{const p=rowPass(r,j.est.v[i]);return`<tr><td>${esc(r.t)}</td><td>${esc(r.mains)}</td><td>${esc(r.sfc)}</td><td style="text-align:right"><input data-ev="${i}" value="${esc(j.est.v[i])}"> ${esc(r.u)}</td><td>${r.lim==null?'':esc(r.lim)}</td><td data-es="${i}">${p==null?'':p?'<span class="pill ok">Pass</span>':'<span class="pill bad">Fail</span>'}</td></tr>`}).join('')}</tbody></table></div></details>`+
    `<div style="margin-top:8px"><label>Comment on the safety test record</label><input data-ecm value="${esc(j.est.comment)}" placeholder="optional"></div></div>`}return h}
 function jobOf(el){const d=el.closest('.job');return d&&JOBS.get(d.dataset.k)}
-function redrawJob(j){const d=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"]`);if(!d)return drawJobs();const y=scrollY;d.querySelector('.bd').innerHTML=jobBody(j);statusPill(j);scrollTo(0,y)}
-function statusPill(j){const d=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"]`);if(!d)return;const[c,l]=jobStatus(j),p=d.querySelector('[data-stp]');p.className='pill '+c;p.textContent=l;updOut()}
+function redrawJob(j){const L=document.querySelectorAll(`.job[data-k="${CSS.escape(j.key)}"]`);if(!L.length)return drawJobs();const y=scrollY,pb=$('pdBody'),py=pb.scrollTop;L.forEach(d=>{const bd=d.querySelector('.bd');if(bd&&(bd.innerHTML.trim()||d.classList.contains('pdj')))bd.innerHTML=jobBody(j)});statusPill(j);scrollTo(0,y);pb.scrollTop=py;if($('pd').open)$('pdDots').innerHTML=PDQ.length>1?pdDots():''}
+function statusPill(j){const[c,l]=jobStatus(j);document.querySelectorAll(`.job[data-k="${CSS.escape(j.key)}"] [data-stp]`).forEach(p=>{p.className='pill '+c;p.textContent=l});updOut()}
 function updOut(){const js=[...JOBS.values()],ok=js.length&&js.every(j=>tplById(j.tpl)),hasEst=js.some(j=>j.est),cf=$('cfmIn').checked||!hasEst;$('cfm').hidden=!hasEst;$('cfm').classList.toggle('ok',$('cfmIn').checked);
  ['goPdf','goDocx','goEst'].forEach(id=>$(id).disabled=!ok||!cf||!!BUSY);$('goEst').disabled=$('goEst').disabled||!hasEst;
  const n=js.length;$('goPdf').textContent=n>1&&BATCH==='one'?`⬇ One PDF – ${n} machines (docket + safety test)`:n>1?`⬇ ZIP – ${n} machines`:'⬇ Combined PDF (docket + safety test)'}
 
 /* ============ make files ============ */
 let BUSY=null;
-function prog(i,n,msg){$('prog').hidden=false;$('progI').style.width=(n?Math.round(i/n*100):0)+'%';$('progT').textContent=msg||''}
+function prog(i,n,msg){$('prog').hidden=false;$('progI').style.width=(n?Math.round(i/n*100):0)+'%';$('progT').textContent=msg||'';const pp=$('pdProg');if(pp&&$('pd').open){pp.hidden=false;pp.querySelector('i').style.width=$('progI').style.width;pp.querySelector('span').textContent=msg||''}}
 function save(name,bytes,type){const b=bytes instanceof Blob?bytes:new Blob([bytes],{type});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 const baseName=j=>slugF((j.a.id||j.a.faid||j.a.name))+'_'+j.date;
-async function make(kind){const js=[...JOBS.values()];if(!js.length||BUSY)return;const bad=js.find(j=>!tplById(j.tpl));if(bad)return toast('Choose a form for '+bad.a.name);const ld=js.find(j=>j.loading);if(ld)return toast('Still opening the form for '+ld.a.name+' – try again in a moment');
+async function make(kind,only){const js=only||[...JOBS.values()];if(!js.length||BUSY)return;const bad=js.find(j=>!tplById(j.tpl));if(bad)return toast('Choose a form for '+bad.a.name);const ld=js.find(j=>j.loading);if(ld)return toast('Still opening the form for '+ld.a.name+' – try again in a moment');
  BUSY=kind;updOut();const n=js.length;const P=await pdfLib().catch(e=>{toast(e.message);return null});if(!P){BUSY=null;updOut();return}
  try{
   if(n===1||BATCH==='one'){
@@ -861,7 +872,7 @@ async function make(kind){const js=[...JOBS.values()];if(!js.length||BUSY)return
    save(`PPM_${n}_machines_${js[0].date}.zip`,await z.generateAsync({type:'blob'}))}
   prog(n,n,`✅ Done – ${n} machine${n>1?'s':''}. ${CLOUD.ok?'Saved to History.':''}`);await saveHist(js)}
  catch(e){console.error(e);prog(0,1,'⚠ '+(e.message||e));toast('Could not make the file: '+(e.message||e),6000)}
- finally{BUSY=null;updOut()}}
+ finally{BUSY=null;updOut();const pp=$('pdProg');if(pp)pp.hidden=true}}
 
 /* ============ history (shared) ============ */
 function recOf(j){const t=tplById(j.tpl);return{id:slugF(j.key)+'_'+j.date,key:j.key,date:j.date,tpl:j.tpl,tplName:t?t.name:'',col:j.col,by:j.by,a:{faid:j.a.faid,id:j.a.id,name:j.a.name,serial:j.a.serial,mfr:j.a.mfr,model:j.a.model,dept:j.a.dept,ppms:j.a.ppms},f:j.f,chk:j.chk,rd:j.rd,cm:j.cm,na:j.na||{},fe:j.fe||{},sum:t&&t.gen&&t.an?genCounts(j,t):null,next:nextDue(j),how:j.a._how||'',est:j.est,prev:j.prev?{date:j.prev.date,col:j.prev.col,chk:j.prev.chk,by:j.prev.by}:null,result:jobStatus(j)[1],estStatus:estStatus(j)||'',at:Date.now(),who:ME.name||''}}
@@ -909,7 +920,7 @@ document.querySelector('nav.tabs').onclick=e=>{const b=e.target.closest('[data-t
 let QT=0;$('q').oninput=()=>{clearTimeout(QT);QT=setTimeout(search,120)};
 $('pendNote').onclick=e=>{const b=e.target.closest('[data-tneed2]');if(b){REPL=PEND.find(x=>x.id===b.dataset.tneed2);$('tUp').click()}};
 $('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;FILTER=b.dataset.f;SS('filter',FILTER);drawChips();search()};
-$('res').onclick=e=>{const it=e.target.closest('.it');if(it)toggleSel(it.dataset.k)};
+$('res').onclick=e=>{const dp=e.target.closest('[data-dop]');if(dp){e.stopPropagation();const k=dp.dataset.dop;if(!SEL.has(k))toggleSel(k,true);pdOpen([k]);return}const it=e.target.closest('.it');if(it)toggleSel(it.dataset.k)};
 $('selAll').onclick=()=>{if(SHOWN.length>200&&!confirm(`Choose all ${SHOWN.length} machines?`))return;SHOWN.slice(0,500).forEach(a=>SEL.add(a._k));SS('sel',[...SEL]);syncJobs();toast(`${SEL.size} chosen`)};
 /* paste a list of serial numbers / asset codes / FAIDs (one per line, or from an Excel column) */
 const nk=s=>String(s||'').toUpperCase().replace(/[\s\-_./]+/g,'');
@@ -924,16 +935,16 @@ $('pasteBtn').onclick=pasteList;
 $('selNone').onclick=()=>{SEL.clear();SS('sel',[]);syncJobs()};
 $('openAll').onclick=()=>{JOBS.forEach(j=>j.open=true);drawJobs()};$('closeAll').onclick=()=>{JOBS.forEach(j=>j.open=false);drawJobs()};
 $('dDate').onchange=$('dBy').onchange=$('dCol').onchange=()=>{const d=$('dDate').value||todayS(),by=$('dBy').value,cm=$('dCol').value;SS('by',by);JOBS.forEach(j=>{j.date=d;j.by=by;j.colMode=cm;const t=tplById(j.tpl);if(t&&t.gen){if(t.an)refreshGen(j,t);return}if(t){t.an.fields.forEach(f=>{const s=(t.map||{})[f.key]||defaultMap(f.key);if(s==='date'||s==='by')j.f[f.key]=fieldVal(j,f,t)});placeCol(j,t)}});drawJobs()};
-$('jobs').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('job'))return;const j=JOBS.get(d.dataset.k);if(!j)return;j.open=d.open;if(d.open&&!d.querySelector('.bd').innerHTML.trim())d.querySelector('.bd').innerHTML=jobBody(j)},true);
-$('jobs').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){e.preventDefault();toggleSel(rm.dataset.rm,false);return}
+JB.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('job'))return;const j=JOBS.get(d.dataset.k);if(!j)return;j.open=d.open;if(d.open&&!d.querySelector('.bd').innerHTML.trim())d.querySelector('.bd').innerHTML=jobBody(j)},true);
+JB.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){e.preventDefault();toggleSel(rm.dataset.rm,false);return}
  const j=jobOf(e.target);if(!j)return;const ca=e.target.closest('[data-chkall]');if(ca){const t=tplById(j.tpl);t.an.steps.rows.forEach((x,i)=>{if(x.kind==='step'||x.kind==='tools')j.chk[i]=ca.dataset.chkall==='1'});redrawJob(j);return}
  const cm=e.target.closest('[data-cm]');if(cm){j.cm.yes=cm.dataset.cm==='1';j.cmAuto=false;redrawJob(j);if(j.cm.yes){const ta=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"] [data-cmt]`);ta&&ta.focus()}return}});
-$('jobs').addEventListener('change',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
+JB.addEventListener('change',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
  if('chk' in d){j.chk[d.chk]=el.checked;el.closest('.step').classList.toggle('off',!el.checked);return}
  if('tplsel' in d){if(el.value.startsWith('lib:'))return;const t=tplById(el.value);if(t){initJob(j,t);redrawJob(j)}return}
  if('eston' in d){const t=tplById(j.tpl);j.est=el.checked?{on:true,cfg:JSON.parse(JSON.stringify(t.est)),v:estRows(t.est).map(r=>r.v),comment:''}:null;redrawJob(j);return}
  if('eg' in d){const rows=estRows(j.est.cfg);rows.forEach((r,i)=>{if(r.g===d.eg)j.est.v[i]=el.value.trim()});redrawJob(j);return}});
-$('jobs').addEventListener('input',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
+JB.addEventListener('input',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
  if('f' in d){j.f[d.f]=el.value;return}if('rs' in d){j.rd[d.rs].set=el.value;return}if('rr' in d){j.rd[d.rr].read=el.value;return}if('cmt' in d){j.cm.text=el.value;j.cmAuto=false;return}if('ecm' in d){j.est.comment=el.value;return}
  if('ev' in d){j.est.v[d.ev]=el.value.trim();document.querySelectorAll(`.job[data-k="${CSS.escape(j.key)}"] [data-ev="${d.ev}"]`).forEach(x=>{if(x!==el)x.value=el.value});const r=estRows(j.est.cfg)[d.ev],p=rowPass(r,el.value),c=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"] [data-es="${d.ev}"]`);if(c)c.innerHTML=p==null?'':p?'<span class="pill ok">Pass</span>':'<span class="pill bad">Fail</span>';statusPill(j)}});
 $('cfmIn').onchange=updOut;
@@ -953,14 +964,14 @@ function setStep(j,i,v){if(v==='n'){j.na[i]=true;j.chk[i]=false}else{delete j.na
  const t=tplById(j.tpl);if(t&&t.gen&&t.an){const c=genCounts(j,t);if(!c.f&&j.cmAuto){j.cm.yes=false;j.cm.text='';j.cmAuto=false}if(c.f&&(!j.cm.yes||j.cmAuto)){j.cm.yes=true;j.cmAuto=true;{const L=t.an.steps.rows.map((x,k)=>x.kind==='step'&&!j.chk[k]&&!j.na[k]?x.text:null).filter(Boolean);j.cm.text='Failed: '+L.join('; ')}}}}
 function allPass(j){const t=tplById(j.tpl);if(!t||!t.an)return;(t.an.steps?t.an.steps.rows:[]).forEach((x,i)=>{if(x.kind==='step'||x.kind==='tools'){j.chk[i]=true;if(j.na)delete j.na[i]}});if(j.cmAuto){j.cm.yes=false;j.cm.text='';j.cmAuto=false}}
 $('passAll').onclick=()=>{let n=0;JOBS.forEach(j=>{if(j.loading)return;allPass(j);n++});drawJobs();toast(`All checks set to Pass on ${n} machine${n>1?'s':''}`)};
-$('jobs').addEventListener('click',e=>{const j=jobOf(e.target);if(!j)return;
+JB.addEventListener('click',e=>{const j=jobOf(e.target);if(!j)return;
  const sv=e.target.closest('[data-sv]');if(sv){setStep(j,+sv.dataset.si,sv.dataset.sv);redrawJob(j);return}
  if(e.target.closest('[data-allpass]')){allPass(j);redrawJob(j);toast('All checks: Pass');return}
  if(e.target.closest('[data-tk]')){toTickets([j]);return}});
-$('jobs').addEventListener('change',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
+JB.addEventListener('change',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
  if('jdate' in d&&el.value){j.date=el.value;const t=tplById(j.tpl);if(t&&t.gen&&t.an)refreshGen(j,t);redrawJob(j);return}
  if('tplsel' in d&&el.value.startsWith('lib:')){const t=libTplObj(el.value.slice(4));if(!t)return;j.tpl=t.id;if(t.an){initJob(j,t);redrawJob(j);return}j.loading=true;redrawJob(j);ensureTpl(t).then(()=>{j.loading=false;if(j.tpl===t.id){initJob(j,t);redrawJob(j)}}).catch(err=>{j.loading=false;j.lerr=err.message;redrawJob(j)})}},true);
-$('jobs').addEventListener('input',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
+JB.addEventListener('input',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
  if('f' in d){j.fe=j.fe||{};j.fe[d.f]=1}
  if('rv' in d){const i=+d.rv;j.rd[i]={read:el.value};const t=tplById(j.tpl),x=t.an.steps.rows[i],ok=rdOk(x,el.value),k=el.closest('.gr');k.classList.toggle('bad',ok===false);const p=k.querySelector('[data-rk]');p.className='pill '+(ok===false?'bad':ok?'ok':'');p.textContent=ok===false?'Out of range':ok?'In range':el.value?'':'—';statusPill(j)}});
 $('goRepX').onclick=()=>{const js=[...JOBS.values()].filter(j=>tplById(j.tpl));reportXlsx(js.map(recOf),`PPM_summary_${js.length}_machines_${js[0]?js[0].date:todayS()}`)};
@@ -1000,6 +1011,46 @@ $('libUp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   idx.at=Date.now();idx.by=ME.name||'';await DB.putLibIndex(idx);pr(1,1,'Done');LIB=idx;LIBT.clear();TPLS=TPLS.filter(t=>!t.lib);retag();drawLib();toast(`✅ Library imported – ${n} forms`,5000)}
  catch(err){console.error(err);$('libInfo').textContent='⚠ '+(err.message||err);toast('Import stopped: '+(err.code||err.message||err),7000)}
  finally{setTimeout(()=>{$('libProg').hidden=true},1500)}};
+
+/* ============ "Do PPM" pop-up: one machine, or many one after another ============ */
+let PDQ=[],PDI=0;                       // queue of job keys, current index (PDI===PDQ.length → summary page)
+function pdOpen(keys){keys=keys.filter(k=>JOBS.has(k));if(!keys.length)return;
+ // same form back to back, so a run of identical machines is quick
+ const ord=new Map(keys.map((k,i)=>[k,i]));PDQ=keys.slice().sort((a,b)=>{const A=JOBS.get(a),B=JOBS.get(b);return(A.tpl||'').localeCompare(B.tpl||'')||ord.get(a)-ord.get(b)});
+ PDI=0;pdDraw();const d=$('pd');if(!d.open)d.showModal();$('pdBody').scrollTop=0}
+function pdJob(){return JOBS.get(PDQ[PDI])}
+function pdDots(){return PDQ.map((k,i)=>{const j=JOBS.get(k),s=j?jobStatus(j)[0]:'';return`<button class="pdd ${s}${i===PDI?' on':''}" data-pdgo="${i}" aria-label="Machine ${i+1}: ${esc(j?j.a.name:'')}" title="${esc(j?j.a.name+' · '+(j.a.id||''):'')}"></button>`}).join('')+(PDQ.length>1?`<button class="pdd sum${PDI===PDQ.length?' on':''}" data-pdgo="${PDQ.length}" aria-label="Summary" title="Summary and download">Σ</button>`:'')}
+function pdDraw(){const n=PDQ.length,j=pdJob();$('pdDots').innerHTML=n>1?pdDots():'';
+ if(!j){ // summary
+  const js=PDQ.map(k=>JOBS.get(k)).filter(Boolean),st=js.map(jobStatus),ok=st.filter(s=>s[0]==='ok').length,bad=st.filter(s=>s[0]==='bad').length,wr=st.length-ok-bad;
+  $('pdT').textContent=`Done – ${n} machine${n>1?'s':''}`;$('pdSub').textContent='Check the list, then download';
+  $('pdBody').innerHTML=`<div class="pdsum"><span class="pill ok">${ok} ready</span>${bad?`<span class="pill bad">${bad} failed</span>`:''}${wr?`<span class="pill warn">${wr} need a look</span>`:''}</div>
+   <div class="pdlist">${js.map((j,i)=>{const[c,l]=st[i];return`<button class="pdrow" data-pdgo="${i}"><b>${esc(j.a.name)}</b><small>${esc([j.a.id,j.a.dept,fmtD(j.date)].filter(Boolean).join(' · '))}</small><span class="pill ${c}">${esc(l)}</span></button>`}).join('')}</div>
+   <div class="hint" style="margin-top:10px">Tap a machine to go back to it. Downloads save every machine to History.</div>`;
+  $('pdF').innerHTML=`<button class="ghost" data-pdnav="-1">◀ Back</button><span class="sp"></span><button id="pdX">📊 Excel summary</button><button data-pdmk="docx" data-pdb="zip">⬇ Word (ZIP)</button>${n>1?'<button data-pdmk="pdf" data-pdb="zip">🗂 ZIP – PDF + Word each</button>':''}<button class="pri" data-pdmk="pdf" data-pdb="one">⬇ ${n>1?'One PDF':'PDF'}</button>`;return}
+ $('pdT').textContent=j.a.name||'(no name)';$('pdSub').textContent=[j.a.id,j.a.serial&&'SN '+j.a.serial,j.a.dept].filter(Boolean).join(' · ')+(n>1?`  ·  machine ${PDI+1} of ${n}`:'');
+ $('pdBody').innerHTML=`<div class="job pdj" data-k="${esc(j.key)}"><div class="pdst"><span data-stp class="pill"></span>${PDI>0&&JOBS.get(PDQ[PDI-1])&&JOBS.get(PDQ[PDI-1]).tpl===j.tpl&&tplById(j.tpl)&&tplById(j.tpl).gen?'<button class="sm" data-pdcopy>⧉ Same checks as the previous machine</button>':''}</div><div class="bd">${jobBody(j)}</div></div>`;statusPill(j);
+ const last=PDI===n-1;
+ $('pdF').innerHTML=`${PDI>0?'<button class="ghost" data-pdnav="-1">◀ Back</button>':''}<span class="sp"></span>`+
+  (n>1?`<button data-pdpass>✓ All passed${last?' & finish':' & next'}</button><button class="pri" data-pdnav="1">${last?'Finish ▶':'Next ▶'}</button>`
+      :`<button data-pdpass1>✓ All passed</button><button data-pdmk="docx">⬇ Word</button><button class="pri" data-pdmk="pdf">⬇ PDF</button>`)}
+function pdGo(i){PDI=Math.max(0,Math.min(PDQ.length,i));pdDraw();$('pdBody').scrollTop=0}
+$('pd').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.pdgo!=null)return pdGo(+d.pdgo);
+ if(d.pdnav)return pdGo(PDI+ +d.pdnav);
+ if('pdpass' in d){const j=pdJob();if(j&&!j.loading){allPass(j)}return pdGo(PDI+1)}
+ if('pdpass1' in d){const j=pdJob();if(j&&!j.loading){allPass(j);pdDraw();toast('All checks: Pass')}return}
+ if('pdcopy' in d){const j=pdJob(),p=JOBS.get(PDQ[PDI-1]);if(!j||!p)return;j.chk={...p.chk};j.na={...(p.na||{})};if(p.cmAuto){j.cm={...p.cm};j.cmAuto=true}pdDraw();toast('Copied the Pass / Fail / N/A choices – readings are not copied');return}
+ if(d.pdmk){const js=PDQ.map(k=>JOBS.get(k)).filter(Boolean),keep=BATCH;if(d.pdb)BATCH=d.pdb;try{await make(d.pdmk,js)}finally{BATCH=keep}return}
+ if(b.id==='pdX'){const js=PDQ.map(k=>JOBS.get(k)).filter(Boolean);reportXlsx(js.map(recOf),`PPM_summary_${js.length}_machines_${js[0]?js[0].date:todayS()}`);return}
+ if(b.id==='pdClose'){$('pd').close()}});
+$('pd').addEventListener('close',()=>{drawJobs()});
+$('pd').addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight'&&PDQ.length>1)pdGo(PDI+1);if(e.key==='ArrowLeft'&&PDQ.length>1)pdGo(PDI-1)});
+$('pdAll').onclick=()=>pdOpen([...JOBS.keys()]);
+/* month / year boxes as two drop-downs */
+JB.addEventListener('change',e=>{const s=e.target.closest('[data-fmy]');if(!s)return;const j=jobOf(e.target);if(!j)return;const k=s.dataset.fmy,w=s.closest('.fmy'),m=w.querySelector('[data-mm]').value,y=w.querySelector('[data-yy]').value;j.f[k]=(m&&y)?m+' '+y:(m||y);j.fe=j.fe||{};j.fe[k]=1});
+function fmyHtml(key,v){const M=MS.map(x=>x.toUpperCase()),mt=String(v||'').toUpperCase().match(/([A-Z]{3})[A-Z]*\.?\s*[-\/ ]?\s*(\d{4})?/),cm=mt?mt[1]:'',cy=mt&&mt[2]?mt[2]:'',Y0=new Date().getFullYear(),YS=[];for(let y=Y0-3;y<=Y0+3;y++)YS.push(String(y));if(cy&&!YS.includes(cy))YS.unshift(cy);
+ return`<div class="fmy"><select data-fmy="${esc(key)}" data-mm aria-label="Month">${M.map(m=>`<option ${m===cm?'selected':''}>${m}</option>`).join('')}</select><select data-fmy="${esc(key)}" data-yy aria-label="Year">${YS.map(y=>`<option ${y===cy?'selected':''}>${y}</option>`).join('')}</select></div>`}
 
 /* ============ start ============ */
 function setSt(t,kind){const s=$('st');s.textContent=t;s.dataset.st=kind||'';s.style.background=kind==='bad'?'#b91c1c':kind==='warn'?'#b45309':'#ffffff22'}
