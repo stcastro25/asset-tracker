@@ -402,7 +402,7 @@ function show(id,push){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b&&ME)show(b.dataset.app)});
 // an app asks to open another one (e.g. Asset Tracker → Ticket Maker with machines handed over)
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.mair!=='open'||!ME)return;const id=e.data.app;
-  if(!APPS.some(x=>x.id===id))return;if(!allowed(id)){toast('You don’t have '+APPS.find(x=>x.id===id).name+' – ask an admin to tick it for you');try{localStorage.removeItem('mair_ticket_handoff')}catch(_){}return}
+  if(!APPS.some(x=>x.id===id))return;if(!allowed(id)){toast('You don’t have '+APPS.find(x=>x.id===id).name+' – ask an admin to tick it for you');try{localStorage.removeItem(id==='ppm'?'mair_ppm_handoff':'mair_ticket_handoff')}catch(_){}return}
   const had=!!frames[id];show(id);if(had&&e.data.handoff){const f=frames[id];try{f.contentWindow.postMessage({mair:'handoff'},location.origin)}catch(_){}}});
 $('#hSearch').onclick=()=>{if(typeof openPalette==='function')openPalette()};
 $('#reload').onclick=()=>{const f=frames[cur];if(f)f.src=APPS.find(x=>x.id===cur).url};
