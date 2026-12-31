@@ -48,6 +48,15 @@ dialog{border:0;border-radius:14px;padding:0;max-width:760px;width:94vw;backgrou
 .note{padding:10px 12px;border-radius:10px;background:var(--pri2);font-size:13px;margin-top:10px}.note.bad{background:var(--badbg);color:var(--bad)}
 .gate{max-width:520px;margin:40px auto;text-align:center}
 [hidden]{display:none!important}
+.inl{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600}.inl input{width:auto}
+.gtop{display:flex;flex-direction:column;gap:8px;margin-top:10px}.tsel{width:auto;max-width:100%;flex:1 1 260px}.gmeta{gap:8px 16px}
+.gsteps{display:flex;flex-direction:column;gap:5px}.gst{display:flex;gap:10px;align-items:center;padding:6px 8px 6px 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;background:var(--card)}
+.gst.f{border-color:#f0a3a3;background:var(--badbg)}.gst.n{opacity:.7}.gst .gt{flex:1;min-width:0}
+.seg.pf button{min-height:34px;padding:4px 12px;font-size:13px}.seg.pf button[data-sv=p].on{background:#15803d;color:#fff}.seg.pf button[data-sv=f].on{background:#b91c1c;color:#fff}.seg.pf button[data-sv=n].on{background:#64748b;color:#fff}
+.grd{display:flex;flex-direction:column;gap:5px}.gr{display:flex;gap:10px;align-items:center;padding:6px 8px 6px 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}.gr.bad{border-color:#f0a3a3;background:var(--badbg)}
+.gr .gt{flex:1;min-width:0}.gr .gt small{display:block;color:var(--mut);font-size:12px}.gr input{width:130px}
+.hx button{min-height:36px}
+@media(max-width:700px){.gst,.gr{flex-wrap:wrap}.gst .seg.pf{width:100%}.seg.pf button{flex:1;min-height:40px}.gr input{flex:1;width:auto}.tsel{flex:1 1 100%}.hx .sp{display:none}}
 @media(max-width:700px){header{padding:8px 12px;flex-wrap:wrap}header h1 small{display:none}nav.tabs{order:3;width:100%}nav.tabs button{flex:1;padding:6px 4px}main{padding:10px}.card{padding:13px}.it .r{display:none}.steps{grid-template-columns:1fr}}
 </style></head><body>
 <header>
@@ -68,20 +77,20 @@ dialog{border:0;border-radius:14px;padding:0;max-width:760px;width:94vw;backgrou
   <div class="hint" id="resInfo"></div>
  </div>
  <div class="card" id="cFill" hidden>
-  <h2><span class="num">2</span> Fill in the checklist <span class="sp"></span><button class="sm" id="openAll">Open all</button><button class="sm" id="closeAll">Close all</button></h2>
+  <h2><span class="num">2</span> Fill in the checklist <span class="sp"></span><button class="sm pri" id="passAll" title="Every check on every machine below = Pass">✓ All passed on every machine</button><button class="sm" id="openAll">Open all</button><button class="sm" id="closeAll">Close all</button></h2>
   <div class="grid">
    <div><label for="dDate">PPM date</label><input type="date" id="dDate"></div>
    <div><label for="dBy">Done by</label><select id="dBy"></select></div>
    <div><label for="dCol">Month column on the docket</label><select id="dCol"><option value="auto">Automatic (from History)</option><option value="0">1st column</option><option value="1">2nd column</option></select></div>
   </div>
-  <div class="hint">These apply to every machine below. Open a machine to change its details, steps, readings or safety test.</div>
+  <div class="hint">These apply to every machine below. Open a machine to check its form, change its own date, mark a check as Fail or N/A, or type readings. The form for each machine is picked for you – <b>🎯</b> means a form made for that exact make &amp; model.</div>
   <div id="jobs"></div>
  </div>
  <div class="card" id="cOut" hidden>
   <h2><span class="num">3</span> Download</h2>
   <label class="confirm" id="cfm"><input type="checkbox" id="cfmIn"><span><b>I checked the readings.</b> The electrical safety values start filled with typical passing results – they must match what the analyser showed for each machine. Change any that differ before downloading.</span></label>
   <div class="row" id="batchRow" hidden><span class="mut sm">For several machines:</span><div class="seg"><button class="on" data-b="one">One file with all machines</button><button data-b="zip">ZIP – separate files per machine</button></div></div>
-  <div class="bar" style="margin-top:12px"><button class="pri big" id="goPdf">⬇ Combined PDF (docket + safety test)</button><button id="goDocx">⬇ Word docket (.docx)</button><button id="goEst">⬇ Safety test PDF</button></div>
+  <div class="bar" style="margin-top:12px"><button class="pri big" id="goPdf">⬇ Combined PDF (docket + safety test)</button><button id="goDocx">⬇ Word docket (.docx)</button><button id="goEst">⬇ Safety test PDF</button><button id="goRepX">📊 Excel summary</button></div>
   <div class="prog" id="prog" hidden><i id="progI"></i></div><div class="hint" id="progT"></div>
  </div>
 </section>
@@ -89,13 +98,26 @@ dialog{border:0;border-radius:14px;padding:0;max-width:760px;width:94vw;backgrou
 <section id="tab-hist" hidden>
  <div class="card">
   <h2>🕘 PPM history <span class="sp"></span><button class="sm" id="hReload">↻ Refresh</button></h2>
-  <div class="row"><div class="sp"><input id="hq" type="search" placeholder="Search machine, code, serial, who…"></div><button id="hDl" disabled>⬇ PDF of ticked</button></div>
+  <div class="row"><div class="sp" style="min-width:200px"><input id="hq" type="search" placeholder="Search machine, code, serial, who…"></div>
+   <label class="inl sm">From <input type="date" id="hFrom"></label><label class="inl sm">To <input type="date" id="hTo"></label>
+   <select id="hRes" style="width:auto"><option value="">All results</option><option value="ok">Passed</option><option value="bad">Failed / corrective</option></select>
+   <select id="hDep" style="width:auto"><option value="">All departments</option></select></div>
+  <div class="bar hx" style="margin-top:8px"><span class="mut sm" id="hInfo"></span><span class="sp"></span>
+   <button id="hDl" disabled>⬇ One PDF</button><button id="hZip" disabled>🗂 ZIP – PDF + Word each</button><button id="hRepX">📊 Excel report</button><button id="hRepP">📄 PDF report</button></div>
+  <div class="hint">Tick PPMs for the PDF and ZIP. The reports use the ticked PPMs – or, if none are ticked, everything shown by the filters.</div>
   <div class="tblw" style="margin-top:10px"><table class="tbl"><thead><tr><th><input type="checkbox" id="hAll" aria-label="Tick all"></th><th>PPM date</th><th>Machine</th><th>Code / serial</th><th>Template</th><th>Done by</th><th>Result</th><th></th></tr></thead><tbody id="hBody"></tbody></table></div>
   <div class="hint">Every download is saved here, so you can download the same documents again later.</div>
  </div>
 </section>
 <!-- ===================== TEMPLATES ===================== -->
 <section id="tab-tpl" hidden>
+ <div class="card" id="cLib">
+  <h2>📚 MEDEQUIP form library <span class="sp"></span><span id="libAdm" hidden><label for="libUp" class="sm" style="margin:0"><span class="pill pri" style="cursor:pointer;padding:7px 12px;font-size:13px">⬆ Import library pack (.zip)</span></label><input type="file" id="libUp" accept=".zip" hidden></span></h2>
+  <div id="libInfo" class="hint"></div>
+  <div class="prog" id="libProg" hidden><i id="libProgI"></i></div>
+  <div class="row" style="margin-top:8px"><div class="sp"><input id="libQ" type="search" placeholder="Search the forms – type of machine, make, model, file name…"></div></div>
+  <div class="tblw" style="margin-top:8px;max-height:380px"><table class="tbl"><thead><tr><th>Form</th><th>Made for</th><th>File</th><th style="text-align:right">Machines</th><th></th></tr></thead><tbody id="libBody"></tbody></table></div>
+ </div>
  <div class="card">
   <h2>📄 Checklist templates <span class="sp"></span><label for="tUp" class="sm" style="margin:0"><span class="pill pri" style="cursor:pointer;padding:7px 12px;font-size:13px">＋ Add a Word template (.docx)</span></label><input type="file" id="tUp" accept=".docx" hidden></h2>
   <div class="hint">One template per type of machine. Upload the Word PPM docket you already use – the app finds its fields, steps and month columns. Machines are matched to a template by words in the asset name.</div>
@@ -261,7 +283,7 @@ function placeGroups(box,groups){const P=9525;
      it.paras.forEach(pp=>{const d=document.createElement('div');d.textContent=pp.t||'\u00a0';d.style.cssText=`font-family:"${pp.font||'Calibri'}",Arial,sans-serif;font-size:${pp.sz}pt;line-height:1.15;font-weight:${pp.b?700:400};font-style:${pp.i?'italic':'normal'};color:${pp.color&&pp.color!=='auto'?'#'+pp.color:'#000'};text-align:${pp.jc==='center'?'center':pp.jc==='right'||pp.jc==='end'?'right':pp.jc==='both'?'justify':'left'};padding-left:${pp.ind/15}px;white-space:pre-wrap`;inner.appendChild(d)});e.appendChild(inner)}}
    g.appendChild(e)});
   sec.appendChild(g)})}
-async function fillDocx(job,forView){const tpl=tplById(job.tpl);const{zip,doc}=await openDocx(tpl.bytes);const body=bodyOf(doc),tbls=all(body,'tbl'),an=tpl.an;
+async function fillDocx(job,forView){const tpl=tplById(job.tpl);if(tpl&&tpl.gen)return fillGen(job,forView,tpl);const{zip,doc}=await openDocx(tpl.bytes);const body=bodyOf(doc),tbls=all(body,'tbl'),an=tpl.an;
  // fields
  an.fields.forEach(f=>{const src=(tpl.map||{})[f.key]||defaultMap(f.key);if(src==='keep')return;const tc=kids(kids(tbls[f.t],'tr')[f.r],'tc')[f.c];if(!tc)return;setCell(tc,src==='blank'?'':job.f[f.key]??'')});
  // steps
@@ -512,12 +534,259 @@ let PEND=[];
 async function loadTemplates(remote){const out=[];PEND=[];for(const b of BUILTIN){const o=remote.find(r=>r.id===b.id)||{};const t={...b,...o,b64:o.b64||b.b64,builtin:true};if(!t.b64){t.est=Object.assign(estDefaults(),t.est||{});t.map=t.map||{};PEND.push(t);continue}try{out.push(await prepTpl(t))}catch(e){console.warn('template',e);PEND.push(t)}}
  for(const r of remote){if(BUILTIN.some(b=>b.id===r.id)||!r.b64)continue;try{out.push(await prepTpl({...r}))}catch(e){console.warn('template',r.name,e)}}
  TPLS=out}
-function tplFor(a){const n=' '+norm(a.name)+' '+norm(a.type)+' ';let best=null,bl=0;for(const t of TPLS){if((t.exclude||[]).some(x=>norm(x)&&n.includes(' '+norm(x))))continue;for(const m of t.match||[]){const k=norm(m);if(k&&(' '+n+' ').includes(' '+k)&&k.length>bl){best=t;bl=k.length}}}return best}
+function tplForOwn(a){const n=' '+norm(a.name)+' '+norm(a.type)+' ';let best=null,bl=0;for(const t of TPLS){if((t.exclude||[]).some(x=>norm(x)&&n.includes(' '+norm(x))))continue;for(const m of t.match||[]){const k=norm(m);if(k&&(' '+n+' ').includes(' '+k)&&k.length>bl){best=t;bl=k.length}}}return best}
+
+/* ============ Library templates (MEDEQUIP forms): find boxes and steps in any Word layout, fill them 1:1 ============ */
+const GEN_LABELS=[
+ // [key, regex (no flags), what goes in]
+ ['done',  "(?:test\\s+done\\s+by(?:\\s*[–\\-]\\s*name)?|ppm\\s+carried\\s+out\\s+by|carried\\s+out\\s+by|checked\\s+by|performed\\s+by|inspected\\s+by|inspector\\s+name|tested\\s+by|engineer(?:'?s)?\\s+name|biomedical\\s+engineer(?!\\s*signature)|technician(?:\\s+name)?|done\\s+by)", 'by'],
+ ['assetsn',"asset\\s*(?:no\\.?|number|#)\\s*\\/\\s*serial\\s*(?:no\\.?|number|#)?|serial\\s*\\/\\s*asset", 'idsn'],
+ ['asset', "asset\\s*(?:no\\.?|number|#|code)(?:\\s*ref\\.?)?|asset#|equipment\\s+no\\.?|p\\.?\\s?p\\.?\\s?m\\.?\\s*no\\.?", 'id'],
+ ['serial',"system\\s+serial\\s+number|system\\s+id\\s+or\\s+serial\\s*#|serial\\s*(?:no\\.?|number|#)|sl\\.?\\s*no\\.?|s\\/n|sr\\.?\\s*no\\.?|\\bsn\\b", 'serial'],
+ ['model', "(?:system\\s+)?model(?:\\s*no\\.?)?(?:\\s*#)?|manufacturer\\s*\\/\\s*model", 'model'],
+ ['mfr',   "manufacturer|manufacture|\\bmake\\b", 'mfr'],
+ ['hosp',  "hospital\\s+name|hospital|facility|customer|client\\s*\\/\\s*site", 'site'],
+ ['loc',   "location\\s*\\/\\s*dept|location|dept\\.?\\s*name|department|\\bdept\\b", 'dept'],
+ ['month', "month\\s*\\/\\s*year", 'monthyear'],
+ ['next',  "next\\s+ppm(?:\\s+date)?|next\\s+pm(?:\\s+due)?", 'next'],
+ ['last',  "last\\s+ppm", 'blank'],
+ ['ref',   "report\\s+no\\.?|ref\\.?\\s+no\\.?|fsr\\s+no\\.?|sheet\\s+no\\.?", 'blank'],
+ ['date',  "date\\s+of\\s+pm|test\\s+date|date\\s+inspected|date\\s*\\(dd\\/mm\\/yyyy\\)|\\bdate\\b", 'date'],
+ ['name',  "equipment\\s+name|device\\s+name|device\\s+type|equipment\\s+description|equipment|description|product|\\bname\\b", 'name'],
+];
+const TOOL_CTX=/\btools?\b|test\s*(?:equipment|instrument)s?\s*used|calibrat|analy[sz]er|simulator|\btester\b|fluke|rigel|metron|multimeter|thermometer\s*used/i;
+const HEADV=v=>!!v&&(/^\s*\d+\s*(?:%|bpm|mmhg|°c|kg|lpm|l\/min|ml\/h|w|v|j)\s*$/i.test(v)||!/\d/.test(v)&&/^(pass|fail|ok|yes|no|remarks?|status|results?|checklist(?:\s+item)?|test\s+and\s+inspection.*|system\s+check|pm\s+details|checked|comments?|item|activity|description|procedure|steps?)\b/i.test(v.trim()));
+const GEN_SKIP=/effective|compiled|revised|review|installation|authori[sz]ed|doc\.?\s*no|in use since|replacement|transfer|requisition|due date|done date/i;
+const GEN_RX=new RegExp(GEN_LABELS.map(l=>'('+l[1]+')').join('|'),'gi');
+const PH=/^[\s.…_\-–:#|]*$/;           // only placeholder dots / lines
+const ST_HEAD=/^(?:ok\s*\/\s*n\.?a\.?|ok\s*\/\s*not\s*ok|checked?|status|status\s*\(.*\)|pass|ok|yes|results?|done|functional.*|check|✓|tick|remarks?|comments?|pass\s*\/\s*fail|results?\s*pass\s*\/\s*fail|measured values?|n\/?a|fail|no|ng)$/i;
+const UNIT_RX=/(%|bpm|mmhg|ml\/h|ml|joules?|\bj\b|°c|kpa|cmh2o|lpm|l\/min|kg|lbs?|mm|rpm|w\b|v\b|ma\b|ua\b|µa)/i;
+
+/* a paragraph's text as Word shows it, with where each character lives */
+function pSegs(p){const segs=[];let pos=0;const walk=n=>{for(const c of n.childNodes){if(c.nodeType!==1)continue;if(c.namespaceURI===W&&c.localName==='t'){segs.push({n:c,k:'t',s:pos,l:c.textContent.length});pos+=c.textContent.length}else if(c.namespaceURI===W&&c.localName==='tab'){segs.push({n:c,k:'tab',s:pos,l:1});pos+=1}else if(c.namespaceURI===W&&c.localName==='br'){segs.push({n:c,k:'br',s:pos,l:1});pos+=1}else if(c.namespaceURI===W&&(c.localName==='p'||c.localName==='tbl'))continue;else walk(c)}};walk(p);
+ return{segs,text:segs.map(x=>x.k==='t'?x.n.textContent:x.k==='tab'?'\t':'\n').join('')}}
+/* replace characters [s,e) of a paragraph with text, keeping the run style where the text starts */
+function pReplace(p,s,e,text){const{segs}=pSegs(p);let put=false;
+ if(s===e){const g=segs.find(g=>g.s<=s&&s<g.s+g.l);if(g){if(g.k==='t'){const v=g.n.textContent;g.n.textContent=v.slice(0,s-g.s)+text+v.slice(s-g.s);g.n.setAttribute('xml:space','preserve')}
+   else{const doc=p.ownerDocument,run=g.n.parentNode,r=doc.createElementNS(W,'w:r');const rp=run&&kids(run,'rPr')[0];if(rp)r.appendChild(rp.cloneNode(true));const t=doc.createElementNS(W,'w:t');t.setAttribute('xml:space','preserve');t.textContent=text;r.appendChild(t);if(run&&run.localName==='r')run.parentNode.insertBefore(r,run);else g.n.parentNode.insertBefore(t,g.n)}return}}
+ for(const g of segs){const gs=g.s,ge=g.s+g.l;if(ge<=s||gs>=e){continue}
+  if(g.k==='t'){const v=g.n.textContent,a=Math.max(0,s-gs),b=Math.min(g.l,e-gs);g.n.textContent=v.slice(0,a)+(put?'':text)+v.slice(b);g.n.setAttribute('xml:space','preserve');put=true}
+  else{ if(!put){const t=g.n.ownerDocument.createElementNS(W,'w:t');t.setAttribute('xml:space','preserve');t.textContent=text;g.n.parentNode.replaceChild(t,g.n);put=true}else g.n.parentNode.removeChild(g.n)}}
+ if(!put){// nothing to overwrite (label at the very end): add a run after the last run
+  const rs=all(p,'r'),last=rs[rs.length-1],doc=p.ownerDocument,r=doc.createElementNS(W,'w:r');if(last){const rp=kids(last,'rPr')[0];if(rp)r.appendChild(rp.cloneNode(true))}const t=doc.createElementNS(W,'w:t');t.setAttribute('xml:space','preserve');t.textContent=text;r.appendChild(t);if(last)last.parentNode.insertBefore(r,last.nextSibling);else p.appendChild(r)}}
+function genLabelAt(m){for(let i=0;i<GEN_LABELS.length;i++)if(m[i+1]!=null)return GEN_LABELS[i];return null}
+function cellText(tc){return txt(tc).replace(/\s+/g,' ').trim()}
+function isLabelCell(t){if(!t||t.length>48)return null;const rx=new RegExp('^(?:'+GEN_LABELS.map(l=>'('+l[1]+')').join('|')+')\\s*[:#.\\-–]?\\s*(?:\\(.*\\))?\\s*$','i');const m=t.match(rx);if(!m||GEN_SKIP.test(t))return null;for(let i=0;i<GEN_LABELS.length;i++)if(m[i+1]!=null)return GEN_LABELS[i];return null}
+function rowCells(tr){return kids(tr,'tc')}
+function isReading(t){return t.length<40&&/^\d/.test(t)&&UNIT_RX.test(t)&&!/[a-z]{5,}/i.test(t.replace(/bpm|mmhg|joules|lbs|kpa|cmh2o/ig,''))}
+
+function analyseGen(doc){
+ const body=bodyOf(doc),P=all(body,'p'),TC=all(body,'tc'),R={gen:true,fields:[],steps:{M:1,rows:[]},desc:''};
+ const pIndex=new Map(P.map((p,i)=>[p,i])),cIndex=new Map(TC.map((c,i)=>[c,i]));
+ const used=new Set();      // paragraphs / cells already taken by a field or a step
+ const addField=(L,label,place,val,ctx)=>{if(HEADV(val)||/signature|\bsign(?:ed)?\s*:/i.test(val||''))return false;const key=L[0]+(R.fields.filter(f=>f.k===L[0]).length||'');R.fields.push({k:L[0],key,label:label.replace(/\s*[:#\-–]+\s*$/,'').trim(),src:L[2],val:(val||'').replace(/[.…_]{3,}/g,'').trim(),...place,ctx:(ctx||'').replace(/\s+/g,' ').slice(0,90)});return true};
+ // 1) step tables
+ all(body,'tbl').forEach(tb=>{const rows=kids(tb,'tr');let head=null,hi=-1;
+  // tables with a "Measured / Reading / Actual" column: each row is a reading
+  let mcol=-1,mhi=-1;rows.forEach((tr,ri)=>{if(mcol>=0)return;const cs=rowCells(tr).map(cellText);const k=cs.findIndex((t,ci)=>ci>0&&t.length<60&&/\b(measured|reading|actual|observed|obtained)\b/i.test(t)&&!/set\s/i.test(t));if(k>0){mcol=k;mhi=ri}});
+  if(mcol>0){let n=0;const hdr=rowCells(rows[mhi]).map(cellText),limC=hdr.findIndex((t,ci)=>ci>mcol&&/range|limit|tolerance|accept|spec|expected|standard/i.test(t));
+   rows.forEach((tr,ri)=>{if(ri<=mhi)return;const tcs=rowCells(tr);if(tcs.length<=mcol)return;const cs=tcs.map(cellText);if(tcs.some(tc=>used.has(tc)))return;
+    const t=cs.slice(0,mcol).filter(Boolean).join(' · ');if(!t||!/[a-z0-9]/i.test(t)||/measured|reading/i.test(cs[mcol]))return;if(cs[mcol]&&!PH.test(cs[mcol]))return;
+    const lim=limC>0&&cs[limC]?cs[limC]:'';R.steps.rows.push({kind:'reading',text:t,unit:'',lim,outs:[{c:cIndex.get(tcs[mcol]),unit:''}]});tcs.forEach(tc=>used.add(tc));n++});
+  }
+  rows.forEach((tr,ri)=>{if(head||mcol>0&&ri>=mhi)return;const cs=rowCells(tr).map(cellText);if(cs.length>=2&&cs.slice(1).some(t=>ST_HEAD.test(t))&&!cs.slice(1).every(t=>!t)){head=cs;hi=ri}});
+  let passC=-1,failC=-1,style='tick';
+  if(head){head.forEach((h,ci)=>{if(ci===0)return;if(passC<0&&/^(pass|ok|yes|checked?|done|✓|tick|functional.*|status.*|results?.*|check)$/i.test(h))passC=ci;if(passC<0&&/^(?:pass\s*\/\s*fail|ok\s*\/\s*n\.?a\.?|ok\s*\/\s*not\s*ok)$/i.test(h))passC=ci;if(failC<0&&/^(fail|no|ng)$/i.test(h))failC=ci});
+   const ph=passC>=0?head[passC]:'';if(/status|^ok\s*\//i.test(ph))style='okno';else if(/result/i.test(ph)&&!/pass\s*\/\s*fail/i.test(ph))style='passfail';else if(/functional/i.test(ph))style='yesno';}
+  const textC=head?head.findIndex((h,ci)=>ci>0&&ci!==passC&&/^(check\s*items?|items?|procedure|checking\s+procedure|description|test(?:s|\s+item)?|activity|task)$/i.test(h)):-1;
+  const cand=[];
+  rows.forEach((tr,ri)=>{if(ri<=hi)return;const tcs=rowCells(tr);if(tcs.length<2)return;if(tcs.some(tc=>used.has(tc)))return;let i0=0;const cs=tcs.map(cellText);if(/^\d{1,3}\.?$/.test(cs[0])&&cs.length>=3)i0=1;if(textC>0&&tcs.length>textC)i0=textC;const t=cs[i0];
+   if(!t||t.length<3||!/[a-z]{2}/i.test(t))return;if(/^(?:ppm\s*steps?|steps?|checking\s+procedure|procedure|tests?|ppm\s*checklist|checklist(?:\s+item)?|component\s*\/\s*function|description|activity|items?)\s*:?$/i.test(t))return;if(isLabelCell(t)||GEN_SKIP.test(t))return;if(/^(signature|sign)\b/i.test(t))return;
+   const rest=cs.slice(i0+1);
+   if(isReading(t)&&rest.every(x=>!x||x.length<12)){cand.push({kind:'reading',ri,i0,tcs,t});return}
+   const shortC=x=>!x||x.length<=6||/^[☐☑☒✓✔√xX]+$/.test(x);
+   if(rest.length&&rest.every(shortC)||passC>i0&&tcs.length>passC&&shortC(cs[passC]))cand.push({kind:'step',ri,i0,tcs,t})});
+  if(!cand.filter(c=>c.kind==='step').length&&!cand.some(c=>c.kind==='reading'))return;
+  if(!head&&cand.filter(c=>c.kind==='step').length<3)return;
+  cand.forEach(c=>{const tcs=c.tcs;
+   if(c.kind==='reading'){const outs=tcs.slice(c.i0+1).map(tc=>({c:cIndex.get(tc),unit:cellText(tc)}));if(!outs.length)return;R.steps.rows.push({kind:'reading',text:c.t,unit:outs.map(o=>o.unit).filter(Boolean).join(' / ')||(c.t.match(UNIT_RX)||[''])[0],outs});tcs.forEach(tc=>used.add(tc));return}
+   let pc=passC>=0&&passC<tcs.length?passC:c.i0+1,fc=failC>=0&&failC<tcs.length?failC:-1;
+   R.steps.rows.push({kind:'step',text:c.t.replace(/^[☐☑☒□■]\s*/,''),mark:cIndex.get(tcs[pc]),fail:fc>=0?cIndex.get(tcs[fc]):null,style,def:true});tcs.forEach(tc=>used.add(tc))})});
+ // 2) tick boxes written in the text (☐ Turn system ON …)
+ P.forEach((p,pi)=>{const t=txt(p).trim();if(/^[☐□]\s*\S/.test(t)&&t.length>4){const tc=p.closest&&null;R.steps.rows.push({kind:'step',text:t.replace(/^[☐□]\s*/,''),box:pi,style:'box',def:true});used.add(p)}});
+ // 3) label cells: value in the next cell, or below a header row
+ all(body,'tr').forEach(tr=>{const tcs=rowCells(tr),cs=tcs.map(cellText);
+  const rowT=cs.join(' ');if(TOOL_CTX.test(rowT))return;const docRow=/compiled|revised|authori[sz]ed|effective|review\s*date|doc\.?\s*no/i.test(rowT);
+  tcs.forEach((tc,ci)=>{if(used.has(tc))return;let L=isLabelCell(cs[ci]);if(!L)return;if(docRow&&L[0]==='date')return;if(L[0]==='name'&&/^name\b/i.test(cs[ci])&&/signature|\bsign(?:ed)?\b/i.test(rowT+' '+cellText(tr.nextSibling||tr)))L=GEN_LABELS[0];
+   let vi=ci+1;while(vi<tcs.length&&/^[:\-–]$/.test(cs[vi]))vi++;
+   if(vi<tcs.length&&!isLabelCell(cs[vi])&&!used.has(tcs[vi])){if(addField(L,cs[ci],{mode:'cell',c:cIndex.get(tcs[vi])},cs[vi],rowT)){used.add(tc);used.add(tcs[vi])}return}
+   // column headers: value in the row below
+   const nx=tr.nextSibling&&tr.nextSibling.nodeType===1&&tr.nextSibling.localName==='tr'?tr.nextSibling:null;
+   if(nx){const ncs=rowCells(nx);if(ncs.length===tcs.length&&!isLabelCell(cellText(ncs[ci]))&&!used.has(ncs[ci])&&cs.filter(isLabelCell).length>=2){if(addField(L,cs[ci],{mode:'cell',c:cIndex.get(ncs[ci])},cellText(ncs[ci]),rowT)){used.add(tc);used.add(ncs[ci])}return}}
+   if(vi>=tcs.length&&/^(test\s+done|date\s*\()/i.test(cs[ci])){/* label alone in its row: write after it */used.add(tc);addField(L,cs[ci],{mode:'after',c:cIndex.get(tc)},'')}})});
+ // 4) labels written inline: "LOCATION: ........ ASSET NO. ……… MONTH/YEAR: …"
+ P.forEach((p,pi)=>{if(used.has(p))return;const tc=p.parentNode&&p.parentNode.localName==='tc'?p.parentNode:null;if(tc&&used.has(tc))return;
+  const{text}=pSegs(p);if(!text.trim()||text.length>400)return;
+  const ms=[];GEN_RX.lastIndex=0;let m;while((m=GEN_RX.exec(text))){const L=genLabelAt(m);if(!L)continue;const s=m.index,e=s+m[0].length;
+   if(s>0&&/[a-z0-9]/i.test(text[s-1]))continue;
+   const before=text.slice(Math.max(0,s-14),s);if(GEN_SKIP.test(before+m[0]))continue;
+   const rowC0=tc&&tc.parentNode?txt(tc.parentNode):'';if(L[0]==='date'&&/compiled|revised|authori[sz]ed|effective|review\s*date|doc\.?\s*no/i.test(rowC0+' '+text.slice(Math.max(0,s-30),s)))continue;
+   const oldV=tc&&/^(done|date|asset|serial|model|mfr|loc)$/.test(L[0])&&!new RegExp(GEN_RX.source,'i').test(text.slice(e))&&/^\s{2,}\S.{0,38}$/.test(text.slice(e).replace(/\s+$/,''));   const after=text.slice(e,e+10);if(!oldV&&!/^\s*[:#.\-–=]/.test(after)&&!/^\s*[…_]/.test(after)&&!/^\s*\.{2}/.test(after)&&!(e===text.trimEnd().length&&tc&&/^(hosp|loc|month|asset)$/.test(L[0])))continue;
+   if(/^(hosp|loc)$/.test(L[0])&&/[A-Za-z0-9)]\s?$/.test(text.slice(0,s))&&!/[:;|,.]\s?$/.test(text.slice(0,s)))continue;
+   const ctx=text.slice(Math.max(0,s-60),s);if(TOOL_CTX.test(ctx)||TOOL_CTX.test(text.slice(s,e+2)))continue;
+   const rowCtx=tc&&tc.parentNode?txt(tc.parentNode):text;let LL=L;if(L[0]==='name'&&/^name$/i.test(m[0].trim())&&/signature|\bsign(?:ed)?\b|tested\s+by|done\s+by|checked\s+by/i.test(text+' '+rowCtx+' '+[1,2,3].map(k=>P[pi+k]?txt(P[pi+k]):'').join(' ')))LL=GEN_LABELS[0];
+   ms.push({L:LL,s,e,lab:m[0]})}
+  ms.forEach((x,i)=>{const end=i+1<ms.length?ms[i+1].s:text.length;let vs=x.e;const sep=text.slice(vs,end).match(/^[\s:#\-–=]*\.?(?=[^.]|$)/);vs+=sep?Math.min(sep[0].length,text.slice(vs,end).length):0;
+   // a "." right after the label that is part of a dotted line is placeholder, not separator
+   let raw=text.slice(vs,end);let ve=end;const tail=raw.match(/\s+$/);if(tail&&i+1<ms.length)ve=end-tail[0].length;raw=text.slice(vs,ve);
+   const sg=raw.search(/\s*\b(?:signature|sign(?:ed)?)\s*[:.…]/i);if(sg>=0){ve=vs+sg;raw=raw.slice(0,sg)}
+   {const vs0=x.e+text.slice(x.e).match(/^[ \t]*[:#\-–=]?[ ]?/)[0].length;if(vs0<vs&&!text.slice(vs0,ve).trim()){vs=ve=vs0;raw=''}}
+   if(raw.length>80&&!PH.test(raw))return;
+   addField(x.L,x.lab,{mode:'inline',p:pi,s:vs,e:ve,last:i+1===ms.length},raw,text)})});
+ const d=R.fields.find(f=>f.k==='name');R.desc=d&&!PH.test(d.val)?d.val:'';
+ R.fields.forEach(f=>{f.label=f.label.replace(/\s+/g,' ')});
+ return R}
+
+function genValue(j,f){const a=j.a,src=(j.map&&j.map[f.key])||f.src;
+ if(src==='by')return j.by||'';if(src==='date')return fmtDMY(j.date);if(src==='blank')return'';
+ if(src==='monthyear'){const [y,m]=j.date.split('-');return MS[+m-1].toUpperCase()+' '+y}
+ if(src==='next'){const w=+a.ppms||0;if(!w)return'';const d=new Date(j.date+'T00:00');d.setDate(d.getDate()+Math.round(w*7));return MS[d.getMonth()].toUpperCase()+' '+d.getFullYear()}
+ if(src==='site')return /mediclinic/i.test(f.val||'')?f.val:'Mediclinic Airport Road Hospital';
+ if(src==='idsn')return [a.id,a.serial].filter(Boolean).join(' / ');
+ if(src==='keep')return f.val;
+ return a[src]||''}
+function genFill(doc,an,job){const body=bodyOf(doc),P=all(body,'p'),TC=all(body,'tc');
+ // inline fields: right to left inside each paragraph so offsets stay right
+ const inl=an.fields.filter(f=>f.mode==='inline').sort((x,y)=>x.p-y.p||y.s-x.s);
+ inl.forEach(f=>{const p=P[f.p];if(!p)return;const v=job.f[f.key]??'';const{text:pt}=pSegs(p);const sp=f.s===f.e&&f.s>0&&!/\s/.test(pt[f.s-1])?' ':'';pReplace(p,f.s,f.e,sp+(v||'')+(f.last?'':'   '))});
+ an.fields.filter(f=>f.mode==='cell').forEach(f=>{const tc=TC[f.c];if(tc)setCell(tc,job.f[f.key]??'')});
+ an.fields.filter(f=>f.mode==='after').forEach(f=>{const tc=TC[f.c];if(!tc)return;const p=kids(tc,'p').pop();if(!p)return;const{text}=pSegs(p);pReplace(p,text.length,text.length,'  '+(job.f[f.key]??''))});
+ an.steps.rows.forEach((x,i)=>{const on=!!job.chk[i];
+  if(x.kind==='reading'){const v=(job.rd[i]&&job.rd[i].read)||'';const parts=String(v).split('/').map(s=>s.trim());x.outs.forEach((o,k)=>{const tc=TC[o.c];if(!tc)return;const n=parts[k]??(k===0?v:'');const u=(o.unit||'').trim();setCell(tc,n===''?u:(u?n+' '+u:n))});return}
+  const na=!!(job.na&&job.na[i]);
+  if(x.style==='box'){const p=P[x.box];if(!p)return;const{text}=pSegs(p);const k=text.search(/[☐□]/);if(k>=0)pReplace(p,k,k+1,na?'N/A':on?'☑':'☐');return}
+  const mk=TC[x.mark],fl=x.fail!=null?TC[x.fail]:null;
+  if(na){if(mk)setCell(mk,'N/A');if(fl)setCell(fl,'');return}
+  if(x.style==='okno'){if(mk)setCell(mk,on?'OK':'NO');return}
+  if(x.style==='passfail'){if(mk)setCell(mk,on?'Pass':'Fail');return}
+  if(x.style==='yesno'&&!fl){if(mk)setCell(mk,on?'Yes':'No');return}
+  if(mk){if(on||fl)setCell(mk,on,{tick:true});else setCell(mk,'FAIL')}if(fl)setCell(fl,!on,{tick:true})});
+ {const [yy,mm]=job.date.split('-');P.forEach(p=>{const t=txt(p);if(/^\s*month\s*:\s*[a-z]{3,9}\.?\s*$/i.test(t)){const{text}=pSegs(p);const k=text.indexOf(':');pReplace(p,k+1,text.length,' '+MS[+mm-1].toUpperCase())}else if(/^\s*year\s*:\s*\d{4}\s*$/i.test(t)){const{text}=pSegs(p);const k=text.indexOf(':');pReplace(p,k+1,text.length,' '+yy)}})}
+ if(job.cm&&job.cm.yes&&job.cm.text){const sp=kids(body,'sectPr')[0];const p=doc.createElementNS(W,'w:p'),r=doc.createElementNS(W,'w:r'),t=doc.createElementNS(W,'w:t');t.setAttribute('xml:space','preserve');t.textContent='Corrective maintenance required: YES – '+job.cm.text;r.appendChild(t);p.appendChild(r);body.insertBefore(p,sp||null)}}
+
+/* ============ Template library: pick the right MEDEQUIP form for a machine ============ */
+let LIB=null;               // {templates:[…], rules:[[rx,cat]], stop:[…], general:id}
+function libCat(name){if(!LIB)return null;const n=String(name||'').toUpperCase();for(const r of LIB.rules){let x=r._rx;if(!x){try{x=r._rx=new RegExp(r[0])}catch(e){x=r._rx=/$^/}}if(x.test(n))return r[1]==='__NONE'?null:r[1]}return null}
+function specHit(spec,mfr,model){if(!spec)return 0;const toks=(String(spec).toUpperCase().match(/[A-Z0-9][A-Z0-9\-]+/g)||[]).filter(x=>x.length>=3&&!LIB.stop.includes(x));
+ const mm=String(model||'').toUpperCase().replace(/[^A-Z0-9]/g,''),mf=String(mfr||'').toUpperCase();let sc=0;
+ for(const k of toks){const kk=k.replace(/[^A-Z0-9]/g,'');if(kk&&kk.length>=3&&mm.includes(kk))sc+=3;else if(mf.includes(k)||(k==='DRAGER'&&mf.includes('DRAEGER'))||(k==='FUJIFILM'&&mf.includes('FUJI')))sc+=1}return sc}
+/* → {id, how:'model'|'type'|'general', cat, alts:[ids]} */
+function libPick(a){if(!LIB)return null;const cat=libCat(a.name),w=/^\d+$/.test(String(a.ppms||''))?+a.ppms:null;
+ const L=LIB.templates.filter(t=>t.cat===cat);
+ if(!cat||!L.length)return{id:LIB.general,how:'general',cat:cat||'',alts:[]};
+ const score=t=>{let s=specHit(t.spec,a.mfr,a.model)*10;if(t.spec&&s===0)s-=5;if(w&&t.weeks===w)s+=4;if(t.ext==='docx')s+=2;if(t.todo)s-=6;s+=Math.min(t.meas||0,3);s+=Math.min(t.steps,20)/10;if(t.steps===0)s-=6;return s};
+ const S=L.map((t,i)=>({t,i,s:score(t)})).sort((x,y)=>y.s-x.s||x.i-y.i);const b=S[0].t;
+ return{id:b.id,how:specHit(b.spec,a.mfr,a.model)?'model':'type',cat,alts:S.slice(1,4).map(x=>x.t.id)}}
+
+/* ============ MEDEQUIP template library (shared, imported once by an admin) ============ */
+const LIBT=new Map();          // library id -> template object (made when first needed)
+const titleC=s=>String(s||'').toLowerCase().replace(/(^|[\s\/(\-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Ecg|Ctg|Esu|Ent|Iabp|Abpm|Bp|Tens|Eswl|Co2|Ot|Icu|Nicu|Iol|Uv|Ivf|Eeg|Emg|Vng|Ppm|Hfa|Oct)\b/g,x=>x.toUpperCase());
+function libName(m){return titleC(m.cat)+(m.spec?' – '+m.spec:'')}
+function libTplObj(id){if(!LIB||!id)return null;let t=LIBT.get(id);if(t)return t;const m=LIB.templates.find(x=>x.id===id);if(!m)return null;
+ t={id:'lib:'+id,libId:id,lib:true,gen:true,name:libName(m),file:m.file,meta:m,map:{},rates:[],est:Object.assign(estDefaults(),{on:false}),bytes:null,an:null};LIBT.set(id,t);TPLS.push(t);return t}
+async function ensureTpl(t){if(!t||t.an)return t;if(!t.lib)return t;if(t._p)return t._p;
+ t._p=(async()=>{if(!DB||!DB.getLibTpl)throw new Error('The template library is not available offline');const b64=await DB.getLibTpl(t.libId);if(!b64)throw new Error('This form is missing from the library – ask an admin to import the library pack again');
+  t.bytes=B64.from(b64);const{doc}=await openDocx(t.bytes);t.an=analyseGen(doc);return t})();
+ try{return await t._p}catch(e){t._p=null;throw e}}
+const HOW={model:['🎯 Made for this make & model','ok'],type:['Same type of machine','pri'],general:['General PM checklist','warn']};
+
+/* readings: "160-240", "≤ 500", "< 5", "45,000 lux" → [lo,hi] */
+function limOf(s){s=String(s||'').replace(/,/g,'');let m=s.match(/(-?\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(-?\d+(?:\.\d+)?)/);if(m)return[+m[1],+m[2]];m=s.match(/(?:≤|<=|<|max\.?|below)\s*(-?\d+(?:\.\d+)?)/i);if(m)return[null,+m[1]];m=s.match(/(?:≥|>=|>|min\.?|above)\s*(-?\d+(?:\.\d+)?)/i);if(m)return[+m[1],null];m=s.match(/(-?\d+(?:\.\d+)?)\s*(?:±|\+\/-)\s*(\d+(?:\.\d+)?)/);if(m)return[+m[1]-+m[2],+m[1]+ +m[2]];return null}
+function rdOk(x,v){v=String(v||'').trim();if(!v)return null;const L=limOf(x.lim);if(!L)return null;const n=parseFloat(v.replace(/,/g,''));if(isNaN(n))return null;return(L[0]==null||n>=L[0])&&(L[1]==null||n<=L[1])}
+
+/* ---- jobs on a library form ---- */
+function initGen(j,t){j.tpl=t.id;j.f={};j.fe={};j.na={};j.chk={};j.rd={};t.an.fields.forEach(f=>j.f[f.key]=genValue(j,f));
+ t.an.steps.rows.forEach((x,i)=>{if(x.kind==='step')j.chk[i]=true;if(x.kind==='reading'){j.chk[i]=true;j.rd[i]={read:''}}});j.est=null;j.col=0;j.prev=null}
+function refreshGen(j,t){t.an.fields.forEach(f=>{if(j.fe&&j.fe[f.key])return;if(/^(date|by|monthyear|next)$/.test(f.src))j.f[f.key]=genValue(j,f)})}
+function genCounts(j,t){let p=0,f=0,n=0,o=0,r=0;t.an.steps.rows.forEach((x,i)=>{if(x.kind==='step'){if(j.na&&j.na[i])n++;else if(j.chk[i])p++;else f++}if(x.kind==='reading'){r++;if(rdOk(x,(j.rd[i]||{}).read)===false)o++}});return{p,f,n,o,r}}
+function lastPpm(key,before){return HIST.filter(h=>h.key===key&&(!before||h.date<before)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at)[0]||null}
+function nextDue(j){const w=+j.a.ppms||0;if(!w)return'';const d=new Date(j.date+'T00:00');d.setDate(d.getDate()+Math.round(w*7));return d.toISOString().slice(0,10)}
+function tplOptions(j,t){const a=j.a,alts=(a._alts||[]).map(libTplObj).filter(Boolean),pick=a._how&&LIB?libTplObj(libPick(a).id):null;
+ const sug=[...new Set([pick,...alts].filter(Boolean))],own=TPLS.filter(x=>!x.lib),cat=LIB?libCat(a.name):null;
+ const same=LIB?LIB.templates.filter(m=>m.cat===cat).map(m=>libTplObj(m.id)).filter(x=>x&&!sug.includes(x)):[];
+ const o=x=>`<option value="${esc(x.id)}" ${x.id===j.tpl?'selected':''}>${esc(x.name)}${x.lib?' · '+esc(x.file.replace(/\.docx$/,'')):''}</option>`;
+ let h='';if(sug.length)h+=`<optgroup label="Suggested for this machine">${sug.map(o).join('')}</optgroup>`;if(same.length)h+=`<optgroup label="Same type">${same.map(o).join('')}</optgroup>`;
+ if(own.length)h+=`<optgroup label="Your templates">${own.map(o).join('')}</optgroup>`;
+ if(LIB){const rest=LIB.templates.map(m=>m.id).filter(id=>!sug.some(x=>x.libId===id)&&!same.some(x=>x.libId===id));h+=`<optgroup label="All MEDEQUIP forms">${rest.map(id=>{const m=LIB.templates.find(x=>x.id===id);return`<option value="lib:${esc(id)}" ${'lib:'+id===j.tpl?'selected':''}>${esc(libName(m))} · ${esc(m.file.replace(/\.docx$/,''))}</option>`}).join('')}</optgroup>`}
+ if(!t)h='<option value="" selected>– choose a form –</option>'+h;return h}
+function genBody(j,t){const a=j.a,hw=t.lib?(t.libId===(LIB&&libPick(a).id)?HOW[a._how]:['Chosen by hand','']):null;
+ const lp=lastPpm(j.key,j.date),nd=nextDue(j),c=genCounts(j,t);
+ let h=`<div class="gtop"><div class="row sm"><span class="mut">Form:</span><select data-tplsel class="tsel">${tplOptions(j,t)}</select>${hw?`<span class="pill ${hw[1]}">${esc(hw[0])}</span>`:''}</div>
+  <div class="row sm gmeta"><label class="inl">PPM date <input type="date" data-jdate value="${esc(j.date)}"></label>
+  <span>${lp?`Last PPM <b>${esc(fmtD(lp.date))}</b> · ${esc(lp.by||'')} · <span class="pill ${/Ready|Pass|Done/.test(lp.result)?'ok':'bad'}">${esc(lp.result==='Ready'?'Passed':lp.result)}</span>`:'<span class="mut">No PPM saved here yet</span>'}</span>
+  ${nd?`<span>Next due <b>${esc(fmtD(nd))}</b></span>`:''}</div></div>`;
+ if(j.loading)return h+'<div class="note">Opening the form…</div>';
+ h+=`<div class="sec"><h3>Details on the form <span class="mut sm" style="text-transform:none;letter-spacing:0">filled from the asset list – change anything that is wrong</span></h3><div class="grid">${t.an.fields.map(f=>`<div><label>${esc(f.label)}</label><input data-f="${esc(f.key)}" value="${esc(j.f[f.key]??'')}"></div>`).join('')||'<div class="mut sm">This form has no detail boxes the app can fill.</div>'}</div></div>`;
+ const S=t.an.steps.rows.map((x,i)=>[x,i]).filter(([x])=>x.kind==='step'),R=t.an.steps.rows.map((x,i)=>[x,i]).filter(([x])=>x.kind==='reading');
+ if(S.length){h+=`<div class="sec"><h3>Checks <span class="pill ${c.f?'bad':'ok'}">${c.p} passed${c.f?' · '+c.f+' failed':''}${c.n?' · '+c.n+' N/A':''}</span><span class="sp"></span><button class="sm pri" data-allpass>✓ All passed</button></h3><div class="gsteps">`+
+  S.map(([x,i])=>{const v=j.na[i]?'n':j.chk[i]?'p':'f';return`<div class="gst ${v}"><span class="gt">${esc(x.text)}</span><span class="seg pf" role="group" aria-label="${esc(x.text)}"><button data-sv="p" data-si="${i}" class="${v==='p'?'on':''}" aria-pressed="${v==='p'}">Pass</button><button data-sv="f" data-si="${i}" class="${v==='f'?'on':''}" aria-pressed="${v==='f'}">Fail</button><button data-sv="n" data-si="${i}" class="${v==='n'?'on':''}" aria-pressed="${v==='n'}">N/A</button></span></div>`}).join('')+'</div></div>'}
+ else h+=`<div class="sec"><div class="note">This form has no tick boxes the app can fill (it is a log or written sheet). The details above are filled in; tick the rest by hand.</div></div>`;
+ if(R.length){h+=`<div class="sec"><h3>Readings <span class="mut sm" style="text-transform:none;letter-spacing:0">type what you measured · leave empty if it passed but you did not note the number – the form then says “Within limits”</span></h3><div class="grd">`+
+  R.map(([x,i])=>{const v=(j.rd[i]||{}).read||'',ok=rdOk(x,v);return`<div class="gr ${ok===false?'bad':''}"><span class="gt">${esc(x.text)}${x.lim?`<small>Range ${esc(x.lim)}</small>`:''}</span><input data-rv="${i}" value="${esc(v)}" inputmode="decimal" placeholder="Within limits" aria-label="Reading: ${esc(x.text)}"><span data-rk="${i}" class="pill ${ok===false?'bad':ok?'ok':''}">${ok===false?'Out of range':ok?'In range':v?'':'—'}</span></div>`}).join('')+'</div></div>'}
+ h+=`<div class="sec"><h3>Corrective maintenance required?</h3><div class="row"><div class="seg"><button data-cm="1" class="${j.cm.yes?'on':''}">Yes</button><button data-cm="0" class="${j.cm.yes?'':'on'}">No</button></div>${j.cm.yes||c.f||c.o?`<button class="sm" data-tk>🎫 Create a ticket for this machine</button>`:''}</div>${j.cm.yes?`<textarea data-cmt placeholder="Describe the problem and what is needed" style="margin-top:8px">${esc(j.cm.text)}</textarea>`:''}</div>`;
+ if(j.est)h+=estSection(j);else h+=`<div class="sec"><h3>Electrical safety test record <span class="sp"></span><label class="sm" style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0"><input type="checkbox" data-eston> add one</label></h3></div>`;
+ return h}
+
+/* ---- hand machines to Ticket Maker ---- */
+function toTickets(js){const items=js.map(j=>({code:j.a.id||'',name:j.a.name||'',dept:j.a.dept||'',serial:j.a.serial||'',faid:j.a.faid||''})).filter(x=>x.code||x.serial);if(!items.length)return toast('No asset number to put on a ticket');
+ try{localStorage.setItem('mair_ticket_handoff',JSON.stringify({at:Date.now(),from:'ppm',items}))}catch(e){return toast('This browser blocks storage – copy the asset number instead')}
+ let inHub=false;try{inHub=window.parent!==window&&window.parent.location.origin===location.origin}catch(e){}
+ if(inHub){window.parent.postMessage({mair:'open',app:'tickets',handoff:true},location.origin);return}
+ const w=window.open('/tickets/?from=ppm','_blank');if(!w)location.href='/tickets/?from=ppm'}
+
+/* ---- Word filling for a library form ---- */
+async function fillGen(job,forView,tpl){await ensureTpl(tpl);const{zip,doc}=await openDocx(tpl.bytes);const rd={};
+ tpl.an.steps.rows.forEach((x,i)=>{if(x.kind==='reading'){const v=String((job.rd[i]||{}).read||'').trim();rd[i]={read:v||'Within limits'}}});
+ genFill(doc,tpl.an,{...job,rd,na:job.na||{}});
+ const groups=forView?await viewFix(doc,zip):null;
+ if(forView){all(doc,'sym').forEach(s=>{if(/F0FC/i.test(s.getAttributeNS(W,'char')||'')){const t=doc.createElementNS(W,'w:t');t.textContent='✔';s.parentNode.replaceChild(t,s)}})}
+ zip.file('word/document.xml',new XMLSerializer().serializeToString(doc));
+ const out=await zip.generateAsync({type:'uint8array',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});if(groups)out.__groups=groups;return out}
+
+/* ============ reports: Excel + PDF summary of many PPMs ============ */
+async function xlsxLib(){if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX');return window.XLSX}
+function recRow(h){const t=tplById(h.tpl)||(h.tpl&&h.tpl.startsWith('lib:')?libTplObj(h.tpl.slice(4)):null);let p='',f='',n='';
+ if(h.sum){p=h.sum.p;f=h.sum.f;n=h.sum.n}
+ const res=h.result==='Ready'?'Passed':h.result;
+ return{'PPM date':h.date,'Asset code':h.a.id||'','FAID':h.a.faid||'','Machine':h.a.name||'','Make':h.a.mfr||'','Model':h.a.model||'','Serial':h.a.serial||'','Department':h.a.dept||'','Form used':h.tplName||(t?t.name:''),'Done by':h.by||'','Result':res,'Checks passed':p,'Checks failed':f,'N/A':n,'Safety test':h.estStatus||'','Corrective needed':h.cm&&h.cm.yes?'Yes':'No','Corrective notes':h.cm&&h.cm.yes?h.cm.text||'':'','Next due':h.next||''}}
+async function reportXlsx(recs,title){if(!recs.length)return toast('Nothing to put in the report');const X=await xlsxLib().catch(e=>{toast(e.message);return null});if(!X)return;
+ const rows=recs.map(recRow).sort((a,b)=>a['PPM date']<b['PPM date']?-1:1),ws=X.utils.json_to_sheet(rows);
+ ws['!cols']=Object.keys(rows[0]).map(k=>({wch:Math.min(40,Math.max(k.length+2,...rows.map(r=>String(r[k]).length+1)))}));ws['!autofilter']={ref:ws['!ref']};
+ const by={};rows.forEach(r=>{const d=r.Department||'(none)';const o=by[d]=by[d]||{Department:d,PPMs:0,Passed:0,'Failed / corrective':0};o.PPMs++;if(r.Result==='Passed')o.Passed++;else o['Failed / corrective']++});
+ const sum=Object.values(by).sort((a,b)=>b.PPMs-a.PPMs);sum.push({Department:'TOTAL',PPMs:rows.length,Passed:rows.filter(r=>r.Result==='Passed').length,'Failed / corrective':rows.filter(r=>r.Result!=='Passed').length});
+ const ws2=X.utils.json_to_sheet(sum);ws2['!cols']=[{wch:30},{wch:8},{wch:8},{wch:20}];
+ const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'PPMs');X.utils.book_append_sheet(wb,ws2,'By department');
+ save(title+'.xlsx',X.write(wb,{bookType:'xlsx',type:'array'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+async function reportPdf(recs,title,period){if(!recs.length)return toast('Nothing to put in the report');const P=await pdfLib().catch(e=>{toast(e.message);return null});if(!P)return;const{rgb,StandardFonts}=P;
+ const out=await P.PDFDocument.create(),F=await out.embedFont(StandardFonts.Helvetica),B=await out.embedFont(StandardFonts.HelveticaBold);
+ const rows=recs.map(recRow).sort((a,b)=>a['PPM date']<b['PPM date']?-1:1),W0=842,H0=595,M=30;
+ const cols=[['PPM date',54],['Asset code',118],['Machine',130],['Department',92],['Make / model',110],['Serial',72],['Done by',80],['Result',70],['Notes',56]];
+ const cut=(s,w,f,z)=>{s=String(s||'');while(s&&f.widthOfTextAtSize(s,z)>w-4)s=s.slice(0,-1);return s};const safe=s=>String(s||'').replace(/[^\x20-\x7E]/g,'');
+ const pass=rows.filter(r=>r.Result==='Passed').length;let pg,y,n=0;
+ const head=()=>{pg=out.addPage([W0,H0]);y=H0-M;pg.drawText('PPM summary report – Mediclinic Airport Road Hospital, Biomedical Engineering',{x:M,y,size:13,font:B,color:rgb(.05,.2,.4)});y-=16;
+  pg.drawText(safe(`${period} · ${rows.length} PPMs · ${pass} passed · ${rows.length-pass} failed or need corrective work · made ${fmtD(todayS())}`),{x:M,y,size:9,font:F,color:rgb(.3,.3,.3)});y-=18;
+  let x=M;pg.drawRectangle({x:M,y:y-4,width:W0-2*M,height:15,color:rgb(.9,.93,.97)});cols.forEach(([c,w])=>{pg.drawText(c,{x:x+2,y,size:8,font:B});x+=w});y-=16};
+ head();for(const r of rows){if(y<M+14){pg.drawText('Page '+(++n),{x:W0-M-40,y:M-12,size:8,font:F});head()}
+  const v=[r['PPM date'],r['Asset code'],r.Machine,r.Department,[r.Make,r.Model].filter(Boolean).join(' '),r.Serial,r['Done by'],r.Result,r['Corrective notes']];let x=M;
+  cols.forEach(([c,w],k)=>{pg.drawText(cut(safe(v[k]),w,F,8),{x:x+2,y,size:8,font:k===7?B:F,color:k===7&&r.Result!=='Passed'?rgb(.7,.1,.1):rgb(0,0,0)});x+=w});
+  pg.drawLine({start:{x:M,y:y-4},end:{x:W0-M,y:y-4},thickness:.3,color:rgb(.8,.8,.8)});y-=13}
+ pg.drawText('Page '+(++n),{x:W0-M-40,y:M-12,size:8,font:F});out.setTitle(title);save(title+'.pdf',await out.save(),'application/pdf')}
 
 /* ============ jobs (one per chosen machine) ============ */
-function newJob(a){const t=tplFor(a);const j={key:a._k,a,tpl:t?t.id:'',date:$('dDate').value||todayS(),by:$('dBy').value||ME.name,colMode:$('dCol').value,col:0,prev:null,f:{},chk:{},rd:{},cm:{yes:false,text:''},est:null,open:false};
- if(t)initJob(j,t);return j}
-function initJob(j,t){j.tpl=t.id;j.f={};t.an.fields.forEach(f=>j.f[f.key]=fieldVal(j,f,t));j.f.__code=j.a.id;j.f.__dept=j.a.dept;j.f.__name=j.a.name;j.f.__mfr=j.a.mfr;j.f.__model=j.a.model;j.f.__serial=j.a.serial;
+function tplFor(a){const own=tplForOwn(a),p=libPick(a);a._how=p?p.how:'';a._alts=p?p.alts:[];if(p&&p.how==='model')return libTplObj(p.id);if(own)return own;return p?libTplObj(p.id):null}
+function newJob(a){const t=tplFor(a);const j={na:{},fe:{},key:a._k,a,tpl:t?t.id:'',date:$('dDate').value||todayS(),by:$('dBy').value||ME.name,colMode:$('dCol').value,col:0,prev:null,f:{},chk:{},rd:{},cm:{yes:false,text:''},est:null,open:false};
+ if(t){if(t.an)initJob(j,t);else{j.tpl=t.id;j.loading=true;ensureTpl(t).then(()=>{j.loading=false;if(j.tpl===t.id){initJob(j,t);redrawJob(j)}}).catch(e=>{j.loading=false;j.lerr=e.message;redrawJob(j)})}}return j}
+function initJob(j,t){if(t.gen)return initGen(j,t);j.tpl=t.id;j.f={};t.an.fields.forEach(f=>j.f[f.key]=fieldVal(j,f,t));j.f.__code=j.a.id;j.f.__dept=j.a.dept;j.f.__name=j.a.name;j.f.__mfr=j.a.mfr;j.f.__model=j.a.model;j.f.__serial=j.a.serial;
  j.chk={};j.rd={};let ri=0;(t.an.steps?t.an.steps.rows:[]).forEach((x,i)=>{if(x.kind==='step'||x.kind==='tools')j.chk[i]=x.def!==false;if(x.kind==='reading'){const s=t.rates[ri++];j.chk[i]=true;j.rd[i]={set:s??'',read:s??''}}});
  j.est=t.est.on?{on:true,cfg:JSON.parse(JSON.stringify(t.est)),v:estRows(t.est).map(r=>r.v),comment:''}:null;placeCol(j,t)}
 function fieldVal(j,f,t){const src=(t.map||{})[f.key]||defaultMap(f.key);if(src==='keep')return f.val;if(src==='blank')return'';if(src==='freq'){const w=+j.a.ppms||0;return w?Math.max(1,Math.round(w/4.345))+'M':f.val}if(src==='date')return fmtDMY(j.date);if(src==='by')return j.by;return j.a[src]||''}
@@ -527,27 +796,27 @@ function placeCol(j,t){if(j.colMode==='auto'){const r=autoCol(j,t);j.col=r.col;j
 function dueOf(a){if(!a.next)return'';const d=new Date(a.next+'T00:00'),n=new Date();n.setHours(0,0,0,0);if(d<n)return'over';if(d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth())return'month';return''}
 function drawPend(){const n=$('pendNote');n.hidden=!PEND.length;if(PEND.length)n.innerHTML=`📄 ${PEND.map(t=>'<b>'+esc(t.name)+'</b>').join(', ')} ${PEND.length>1?'need their':'needs its'} Word docket once before use. <button class="sm pri" data-tneed2="${esc(PEND[0].id)}" style="margin-left:6px">⬆ Add ${esc(PEND[0].file||'the Word file')}</button>`}
 function drawChips(){drawPend();const c={};ASSETS.forEach(a=>{const t=a._t;if(t)c[t.id]=(c[t.id]||0)+1});const due=ASSETS.filter(a=>a._t&&dueOf(a)).length;
- const ch=[['','All machines',ASSETS.length],...TPLS.map(t=>['t:'+t.id,t.name,c[t.id]||0]),['due','Due / overdue (with a template)',due],['sel','Chosen',SEL.size]];
+ const mm=ASSETS.filter(a=>a._how==='model').length,gn=ASSETS.filter(a=>a._how==='general'&&a._t&&a._t.lib).length;const ch=[['','All machines',ASSETS.length],['due','Due / overdue',due],['sel','Chosen',SEL.size],...TPLS.filter(t=>!t.lib&&c[t.id]).map(t=>['t:'+t.id,t.name,c[t.id]||0]),...(LIB?[['how:model','🎯 Form for its make & model',mm],['how:general','General PM checklist',gn]]:[])];
  $('chips').innerHTML=ch.map(([k,l,n])=>`<button class="chip${FILTER===k?' on':''}" data-f="${esc(k)}">${esc(l)}<b>${n}</b></button>`).join('')}
 let SHOWN=[];
 function search(){const q=norm($('q').value),toks=q.split(' ').filter(Boolean);let L=ASSETS;
- if(FILTER.startsWith('t:')){const id=FILTER.slice(2);L=L.filter(a=>a._t&&a._t.id===id)}else if(FILTER==='due')L=L.filter(a=>a._t&&dueOf(a));else if(FILTER==='sel')L=L.filter(a=>SEL.has(a._k));
+ if(FILTER.startsWith('t:')){const id=FILTER.slice(2);L=L.filter(a=>a._t&&a._t.id===id)}else if(FILTER.startsWith('how:')){const h=FILTER.slice(4);L=L.filter(a=>a._how===h&&a._t&&a._t.lib)}else if(FILTER==='due')L=L.filter(a=>a._t&&dueOf(a));else if(FILTER==='sel')L=L.filter(a=>SEL.has(a._k));
  if(toks.length)L=L.filter(a=>{const h=a._h;return toks.every(t=>h.includes(t))});
  if(FILTER==='due')L=L.slice().sort((a,b)=>(a.next||'')<(b.next||'')?-1:1);
  SHOWN=L;const max=150,view=L.slice(0,max);
- $('res').innerHTML=view.length?view.map(a=>{const d=dueOf(a),t=a._t;return`<div class="it${SEL.has(a._k)?' sel':''}" data-k="${esc(a._k)}"><input type="checkbox" ${SEL.has(a._k)?'checked':''} aria-label="Choose ${esc(a.name)}" tabindex="-1"><div class="t"><b>${esc(a.name||'(no name)')}</b><small>${esc([a.id,a.faid&&'FAID '+a.faid,a.serial&&'SN '+a.serial,a.dept].filter(Boolean).join(' · '))}</small></div><div class="r">${t?`<span class="pill pri">${esc(t.name)}</span>`:'<span class="pill">no template</span>'}${a.next?`<span class="pill ${d==='over'?'bad':d==='month'?'warn':''}">PPM ${d==='over'?'overdue ':''}${esc(fmtD(a.next))}</span>`:''}</div></div>`}).join(''):`<div class="empty">${ASSETS.length?'No machines match.':GATE||'Loading the asset list…'}</div>`;
+ $('res').innerHTML=view.length?view.map(a=>{const d=dueOf(a),t=a._t;return`<div class="it${SEL.has(a._k)?' sel':''}" data-k="${esc(a._k)}"><input type="checkbox" ${SEL.has(a._k)?'checked':''} aria-label="Choose ${esc(a.name)}" tabindex="-1"><div class="t"><b>${esc(a.name||'(no name)')}</b><small>${esc([a.id,a.faid&&'FAID '+a.faid,a.serial&&'SN '+a.serial,a.dept].filter(Boolean).join(' · '))}</small></div><div class="r">${t?`<span class="pill ${a._how==='model'&&t.lib?'ok':a._how==='general'&&t.lib?'warn':'pri'}">${a._how==='model'&&t.lib?'🎯 ':''}${esc(t.name)}</span>`:'<span class="pill">no template</span>'}${a.next?`<span class="pill ${d==='over'?'bad':d==='month'?'warn':''}">PPM ${d==='over'?'overdue ':''}${esc(fmtD(a.next))}</span>`:''}</div></div>`}).join(''):`<div class="empty">${ASSETS.length?'No machines match.':GATE||'Loading the asset list…'}</div>`;
  $('resInfo').textContent=L.length>max?`Showing the first ${max} of ${L.length} – type more to narrow it down.`:L.length?`${L.length} machine${L.length>1?'s':''}`:'';
  $('selN').textContent=SEL.size?`${SEL.size} chosen`:'None chosen'}
 function toggleSel(k,on){if(on==null)on=!SEL.has(k);if(on)SEL.add(k);else SEL.delete(k);SS('sel',[...SEL]);syncJobs()}
 function syncJobs(){for(const k of [...JOBS.keys()])if(!SEL.has(k))JOBS.delete(k);for(const k of SEL){if(!JOBS.has(k)){const a=AK.get(k);if(a)JOBS.set(k,newJob(a))}}search();drawChips();drawJobs()}
 
 /* ============ UI: fill in ============ */
-function jobStatus(j){const t=tplById(j.tpl);if(!t)return['bad','No template'];const s=estStatus(j);if(j.cm.yes)return['warn','Corrective work needed'];if(s==='Fail')return['bad','Safety test FAIL'];if(s==='Incomplete')return['warn','Readings missing'];return['ok','Ready']}
+function jobStatus(j){const t=tplById(j.tpl);if(!t)return['bad','No template'];if(j.loading)return['warn','Opening form…'];if(j.lerr)return['bad','Form not available'];if(t.gen&&t.an){const c=genCounts(j,t),s=estStatus(j);if(c.f)return['bad',c.f+' check'+(c.f>1?'s':'')+' failed'];if(c.o)return['bad','Reading out of range'];if(s==='Fail')return['bad','Safety test FAIL'];if(j.cm.yes)return['warn','Corrective work needed'];return['ok','Ready']}const s=estStatus(j);if(j.cm.yes)return['warn','Corrective work needed'];if(s==='Fail')return['bad','Safety test FAIL'];if(s==='Incomplete')return['warn','Readings missing'];return['ok','Ready']}
 function drawJobs(){const js=[...JOBS.values()];$('cFill').hidden=$('cOut').hidden=!js.length;$('batchRow').hidden=js.length<2;
  $('jobs').innerHTML=js.map(j=>{const t=tplById(j.tpl),[c,l]=jobStatus(j);return`<details class="job" data-k="${esc(j.key)}" ${j.open?'open':''}><summary><b>${esc(j.a.name)}</b><span class="mut sm">${esc([j.a.id,j.a.serial&&'SN '+j.a.serial].filter(Boolean).join(' · '))}</span><span class="sp"></span><span class="pill pri">${esc(t?t.name:'—')}</span><span class="pill ${c}" data-stp>${esc(l)}</span><button class="ghost sm" data-rm="${esc(j.key)}" aria-label="Remove">✕</button></summary><div class="bd">${j.open?jobBody(j):''}</div></details>`}).join('');
  updOut()}
-function jobBody(j){const t=tplById(j.tpl);
- const tsel=`<div class="row sm" style="margin-top:10px"><span class="mut">Template:</span><select data-tplsel style="width:auto">${TPLS.map(x=>`<option value="${esc(x.id)}" ${x.id===j.tpl?'selected':''}>${esc(x.name)}</option>`).join('')}${t?'':'<option selected value="">– choose –</option>'}</select></div>`;
+function jobBody(j){const t=tplById(j.tpl);if(t&&t.gen){if(j.lerr)return`<div class="note bad">${esc(j.lerr)}</div>`;return genBody(j,t)}
+ const tsel=`<div class="row sm" style="margin-top:10px"><span class="mut">Template:</span><select data-tplsel style="width:auto;max-width:100%">${tplOptions(j,t)}</select></div>`;
  if(!t)return tsel+'<div class="note bad">No template matches this machine. Choose one above, or add its Word docket in Templates.</div>';
  const an=t.an,plan=colPlan(j,t);
  let h=tsel+`<div class="sec"><h3>Details on the docket</h3><div class="grid">${an.fields.map(f=>`<div><label>${esc(f.label)}</label><input data-f="${esc(f.key)}" value="${esc(j.f[f.key]??'')}"></div>`).join('')}</div></div>`;
@@ -556,13 +825,14 @@ function jobBody(j){const t=tplById(j.tpl);
   const rr=an.steps.rows.map((x,i)=>x.kind==='reading'?`<div><span class="mut">Set</span><input inputmode="decimal" data-rs="${i}" value="${esc(j.rd[i].set)}"><span class="mut">Read</span><input inputmode="decimal" data-rr="${i}" value="${esc(j.rd[i].read)}"><span class="mut">${esc(x.unit)}</span></div>`:'').join('');
   if(rr)h+=`<div style="margin-top:10px"><label>Readings (${esc(an.steps.rows.find(x=>x.kind==='reading').unit)})</label><div class="rd">${rr}</div></div>`;h+='</div>'}
  h+=`<div class="sec"><h3>Corrective maintenance required?</h3><div class="row"><div class="seg"><button data-cm="1" class="${j.cm.yes?'on':''}">Yes</button><button data-cm="0" class="${j.cm.yes?'':'on'}">No</button></div></div>${j.cm.yes?`<textarea data-cmt placeholder="Describe the problem and the solution suggested" style="margin-top:8px">${esc(j.cm.text)}</textarea>`:''}</div>`;
- if(j.est){const rows=estRows(j.est.cfg),st=estStatus(j),gs={};rows.forEach((r,i)=>{(gs[r.g]=gs[r.g]||[]).push(i)});
+ if(j.est)h+=estSection(j);
+ else if(t.est.on)h+=`<div class="sec"><h3>Electrical safety test <span class="sp"></span><label class="sm" style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0"><input type="checkbox" data-eston> include</label></h3></div>`;
+ return h}
+function estSection(j){let h='';{const rows=estRows(j.est.cfg),st=estStatus(j),gs={};rows.forEach((r,i)=>{(gs[r.g]=gs[r.g]||[]).push(i)});
   h+=`<div class="sec"><h3>Electrical safety test <span class="pill ${st==='Pass'?'ok':st==='Fail'?'bad':'warn'}">${esc(st)}</span><span class="mut sm" style="text-transform:none;letter-spacing:0">60601 Class ${j.est.cfg.cls==='II'?'II':'I'} · ${esc((j.est.cfg.parts||[]).map(p=>p.n+'× '+p.type).join(', ')||'no applied parts')} · ${rows.length} readings</span><span class="sp"></span><label class="sm" style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0"><input type="checkbox" data-eston checked> include</label></h3>`+
    `<div class="rd" style="margin-bottom:8px">${Object.entries(gs).map(([g,ix])=>{if(g==='bond'||g==='mains')return ix.map(i=>`<div><span style="min-width:150px">${esc(rows[i].t)}</span><input data-ev="${i}" value="${esc(j.est.v[i])}"><span class="mut">${esc(rows[i].u)}</span></div>`).join('');const vs=[...new Set(ix.map(i=>j.est.v[i]))];return`<div><span style="min-width:150px">${esc(GROUPS[g])} <span class="mut">(${ix.length})</span></span><input data-eg="${g}" value="${esc(vs.length===1?vs[0]:'')}" placeholder="${vs.length>1?'various':''}" title="Sets all ${ix.length} readings – use “Edit each reading” for one"><span class="mut">${esc(rows[ix[0]].u)}</span></div>`}).join('')}</div>`+
    `<details><summary class="sm" style="cursor:pointer;color:var(--pri);font-weight:600">Edit each reading</summary><div class="estw" style="margin-top:8px"><table class="est"><thead><tr><th>Test</th><th>Mains</th><th>SFC</th><th style="text-align:right">Value</th><th>Limit</th><th>Status</th></tr></thead><tbody>${rows.map((r,i)=>{const p=rowPass(r,j.est.v[i]);return`<tr><td>${esc(r.t)}</td><td>${esc(r.mains)}</td><td>${esc(r.sfc)}</td><td style="text-align:right"><input data-ev="${i}" value="${esc(j.est.v[i])}"> ${esc(r.u)}</td><td>${r.lim==null?'':esc(r.lim)}</td><td data-es="${i}">${p==null?'':p?'<span class="pill ok">Pass</span>':'<span class="pill bad">Fail</span>'}</td></tr>`}).join('')}</tbody></table></div></details>`+
-   `<div style="margin-top:8px"><label>Comment on the safety test record</label><input data-ecm value="${esc(j.est.comment)}" placeholder="optional"></div></div>`}
- else if(t.est.on)h+=`<div class="sec"><h3>Electrical safety test <span class="sp"></span><label class="sm" style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0"><input type="checkbox" data-eston> include</label></h3></div>`;
- return h}
+   `<div style="margin-top:8px"><label>Comment on the safety test record</label><input data-ecm value="${esc(j.est.comment)}" placeholder="optional"></div></div>`}return h}
 function jobOf(el){const d=el.closest('.job');return d&&JOBS.get(d.dataset.k)}
 function redrawJob(j){const d=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"]`);if(!d)return drawJobs();const y=scrollY;d.querySelector('.bd').innerHTML=jobBody(j);statusPill(j);scrollTo(0,y)}
 function statusPill(j){const d=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"]`);if(!d)return;const[c,l]=jobStatus(j),p=d.querySelector('[data-stp]');p.className='pill '+c;p.textContent=l;updOut()}
@@ -575,7 +845,7 @@ let BUSY=null;
 function prog(i,n,msg){$('prog').hidden=false;$('progI').style.width=(n?Math.round(i/n*100):0)+'%';$('progT').textContent=msg||''}
 function save(name,bytes,type){const b=bytes instanceof Blob?bytes:new Blob([bytes],{type});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 const baseName=j=>slugF((j.a.id||j.a.faid||j.a.name))+'_'+j.date;
-async function make(kind){const js=[...JOBS.values()];if(!js.length||BUSY)return;const bad=js.find(j=>!tplById(j.tpl));if(bad)return toast('Choose a template for '+bad.a.name);
+async function make(kind){const js=[...JOBS.values()];if(!js.length||BUSY)return;const bad=js.find(j=>!tplById(j.tpl));if(bad)return toast('Choose a form for '+bad.a.name);const ld=js.find(j=>j.loading);if(ld)return toast('Still opening the form for '+ld.a.name+' – try again in a moment');
  BUSY=kind;updOut();const n=js.length;const P=await pdfLib().catch(e=>{toast(e.message);return null});if(!P){BUSY=null;updOut();return}
  try{
   if(n===1||BATCH==='one'){
@@ -594,18 +864,18 @@ async function make(kind){const js=[...JOBS.values()];if(!js.length||BUSY)return
  finally{BUSY=null;updOut()}}
 
 /* ============ history (shared) ============ */
-function recOf(j){const t=tplById(j.tpl);return{id:slugF(j.key)+'_'+j.date,key:j.key,date:j.date,tpl:j.tpl,tplName:t?t.name:'',col:j.col,by:j.by,a:{faid:j.a.faid,id:j.a.id,name:j.a.name,serial:j.a.serial,mfr:j.a.mfr,model:j.a.model,dept:j.a.dept,ppms:j.a.ppms},f:j.f,chk:j.chk,rd:j.rd,cm:j.cm,est:j.est,prev:j.prev?{date:j.prev.date,col:j.prev.col,chk:j.prev.chk,by:j.prev.by}:null,result:jobStatus(j)[1],estStatus:estStatus(j)||'',at:Date.now(),who:ME.name||''}}
+function recOf(j){const t=tplById(j.tpl);return{id:slugF(j.key)+'_'+j.date,key:j.key,date:j.date,tpl:j.tpl,tplName:t?t.name:'',col:j.col,by:j.by,a:{faid:j.a.faid,id:j.a.id,name:j.a.name,serial:j.a.serial,mfr:j.a.mfr,model:j.a.model,dept:j.a.dept,ppms:j.a.ppms},f:j.f,chk:j.chk,rd:j.rd,cm:j.cm,na:j.na||{},fe:j.fe||{},sum:t&&t.gen&&t.an?genCounts(j,t):null,next:nextDue(j),how:j.a._how||'',est:j.est,prev:j.prev?{date:j.prev.date,col:j.prev.col,chk:j.prev.chk,by:j.prev.by}:null,result:jobStatus(j)[1],estStatus:estStatus(j)||'',at:Date.now(),who:ME.name||''}}
 async function saveHist(js){const recs=js.map(recOf);recs.forEach(r=>{const i=HIST.findIndex(h=>h.id===r.id);if(i>=0)HIST[i]=r;else HIST.unshift(r)});drawHist();if(!DB)return;try{for(const r of recs)await DB.setRec(r)}catch(e){console.warn(e);toast('Downloaded, but History could not be saved: '+(e.code||e.message))}}
-function drawHist(){const q=norm($('hq').value),toks=q.split(' ').filter(Boolean);const L=HIST.filter(h=>{const s=norm([h.a.name,h.a.id,h.a.serial,h.a.faid,h.by,h.tplName,h.date].join(' '));return toks.every(t=>s.includes(t))}).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at);
- $('hBody').innerHTML=L.length?L.slice(0,300).map(h=>`<tr><td><input type="checkbox" data-h="${esc(h.id)}"></td><td>${esc(fmtD(h.date))}</td><td><b>${esc(h.a.name)}</b><div class="mut sm">${esc(h.a.dept||'')}</div></td><td>${esc(h.a.id||'')}<div class="mut sm">${esc(h.a.serial?'SN '+h.a.serial:'')}</div></td><td>${esc(h.tplName)}</td><td>${esc(h.by)}</td><td><span class="pill ${/Ready/.test(h.result)?'ok':/FAIL|No template/.test(h.result)?'bad':'warn'}">${esc(h.result==='Ready'?(h.estStatus||'Done'):h.result)}</span></td><td style="white-space:nowrap"><button class="sm" data-hpdf="${esc(h.id)}">PDF</button> <button class="sm" data-hdocx="${esc(h.id)}">Word</button></td></tr>`).join(''):`<tr><td colspan="8" class="empty">${HIST.length?'Nothing matches.':'No PPMs saved yet – they appear here after you download.'}</td></tr>`;hSel()}
-function hSel(){const n=document.querySelectorAll('[data-h]:checked').length;$('hDl').disabled=!n;$('hDl').textContent=n?`⬇ PDF of ${n} ticked`:'⬇ PDF of ticked'}
-function jobFromRec(h){const a=AK.get(h.key)||{...h.a,_k:h.key};return{key:h.key,a,tpl:h.tpl,date:h.date,by:h.by,colMode:String(h.col||0),col:h.col||0,prev:h.prev,f:h.f||{},chk:h.chk||{},rd:h.rd||{},cm:h.cm||{yes:false,text:''},est:h.est||null}}
+function drawHist(){hDeps();const L=histShown();$('hInfo').textContent=L.length?`${L.length} PPM${L.length>1?'s':''} shown`+(L.length>300?' (first 300 listed)':''):'';
+ $('hBody').innerHTML=L.length?L.slice(0,300).map(h=>`<tr><td><input type="checkbox" data-h="${esc(h.id)}"></td><td>${esc(fmtD(h.date))}</td><td><b>${esc(h.a.name)}</b><div class="mut sm">${esc(h.a.dept||'')}</div></td><td>${esc(h.a.id||'')}<div class="mut sm">${esc(h.a.serial?'SN '+h.a.serial:'')}</div></td><td>${esc(h.tplName)}</td><td>${esc(h.by)}</td><td><span class="pill ${/Ready/.test(h.result)?'ok':/FAIL|fail|No template|range/.test(h.result)?'bad':'warn'}">${esc(h.result==='Ready'?'Passed':h.result)}</span></td><td style="white-space:nowrap"><button class="sm" data-hpdf="${esc(h.id)}">PDF</button> <button class="sm" data-hdocx="${esc(h.id)}">Word</button></td></tr>`).join(''):`<tr><td colspan="8" class="empty">${HIST.length?'Nothing matches.':'No PPMs saved yet – they appear here after you download.'}</td></tr>`;hSel()}
+function hSel(){const n=document.querySelectorAll('[data-h]:checked').length;$('hDl').disabled=$('hZip').disabled=!n;$('hDl').textContent=n?`⬇ One PDF (${n})`:'⬇ One PDF';$('hZip').textContent=n?`🗂 ZIP – PDF + Word each (${n})`:'🗂 ZIP – PDF + Word each'}
+function jobFromRec(h){const a=AK.get(h.key)||{...h.a,_k:h.key};if(h.tpl&&h.tpl.startsWith('lib:'))libTplObj(h.tpl.slice(4));return{na:h.na||{},fe:h.fe||{},key:h.key,a,tpl:h.tpl,date:h.date,by:h.by,colMode:String(h.col||0),col:h.col||0,prev:h.prev,f:h.f||{},chk:h.chk||{},rd:h.rd||{},cm:h.cm||{yes:false,text:''},est:h.est||null}}
 async function histMake(ids,kind){const P=await pdfLib();const js=ids.map(id=>HIST.find(h=>h.id===id)).filter(Boolean).map(jobFromRec);if(!js.length)return;const miss=js.find(j=>!tplById(j.tpl));if(miss)return toast('The template for '+miss.a.name+' no longer exists');
  toast('Making the file…');try{if(kind==='docx'){save(baseName(js[0])+'_PPM_docket.docx',await fillDocx(js[0]),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');return}
   const out=await P.PDFDocument.create();for(const j of js){await docxPdfPages(out,await fillDocx(j,true));if(j.est)await estPdf(out,j)}save((js.length===1?baseName(js[0]):'PPM_history_'+js.length)+'_PPM.pdf',await out.save(),'application/pdf')}catch(e){toast('Could not make the file: '+(e.message||e),6000)}}
 
 /* ============ templates tab ============ */
-function drawTpls(){$('tList').innerHTML=PEND.map(t=>`<div class="tpl" style="border-color:#f5c26b"><div class="row"><h3>${esc(t.name)}</h3><span class="pill warn">Word file needed</span><span class="sp"></span><button class="pri sm" data-tneed="${esc(t.id)}">⬆ Add the Word file</button></div><div class="hint">Settings are ready (matches ${esc((t.match||[]).join(', '))}, safety test ${t.est.on?'Class '+esc(t.est.cls)+' · '+esc((t.est.parts||[]).map(p=>p.name).join(', ')):'off'}). Add your Word docket <b>${esc(t.file||'')}</b> once – it is used exactly as it is and shared with the team.</div></div>`).join('')+TPLS.map(t=>{const an=t.an,st=an.steps,n=ASSETS.filter(a=>a._t===t).length;return`<div class="tpl"><div class="row"><h3>${esc(t.name)}</h3>${t.builtin?'<span class="pill">built in</span>':''}<span class="pill pri">${n} machine${n===1?'':'s'}</span><span class="sp"></span><button class="sm" data-tset="${esc(t.id)}">⚙ Settings</button><button class="sm" data-tdl="${esc(t.id)}">⬇ Word file</button><button class="sm" data-tprev="${esc(t.id)}">👁 Try it</button>${t.builtin?'':`<button class="sm danger" data-tdel="${esc(t.id)}">Delete</button>`}</div>
+function drawTpls(){$('tList').innerHTML=PEND.map(t=>`<div class="tpl" style="border-color:#f5c26b"><div class="row"><h3>${esc(t.name)}</h3><span class="pill warn">Word file needed</span><span class="sp"></span><button class="pri sm" data-tneed="${esc(t.id)}">⬆ Add the Word file</button></div><div class="hint">Settings are ready (matches ${esc((t.match||[]).join(', '))}, safety test ${t.est.on?'Class '+esc(t.est.cls)+' · '+esc((t.est.parts||[]).map(p=>p.name).join(', ')):'off'}). Add your Word docket <b>${esc(t.file||'')}</b> once – it is used exactly as it is and shared with the team.</div></div>`).join('')+TPLS.filter(t=>!t.lib).map(t=>{const an=t.an,st=an.steps,n=ASSETS.filter(a=>a._t===t).length;return`<div class="tpl"><div class="row"><h3>${esc(t.name)}</h3>${t.builtin?'<span class="pill">built in</span>':''}<span class="pill pri">${n} machine${n===1?'':'s'}</span><span class="sp"></span><button class="sm" data-tset="${esc(t.id)}">⚙ Settings</button><button class="sm" data-tdl="${esc(t.id)}">⬇ Word file</button><button class="sm" data-tprev="${esc(t.id)}">👁 Try it</button>${t.builtin?'':`<button class="sm danger" data-tdel="${esc(t.id)}">Delete</button>`}</div>
   <div class="kv"><b>Matches names with</b><span>${esc((t.match||[]).join(', '))||'<i>nothing yet – set in Settings</i>'}${(t.exclude||[]).length?' <span class="mut">(not '+esc(t.exclude.join(', '))+')</span>':''}</span><b>Fields found</b><span>${esc(an.fields.map(f=>f.label).join(' · '))||'none'}</span><b>Steps</b><span>${st?`${st.rows.filter(x=>x.kind==='step'||x.kind==='tools').length} steps, ${st.rows.filter(x=>x.kind==='reading').length} readings, ${st.M} month column${st.M>1?'s':''}`:'<span style="color:var(--bad)">no steps table found</span>'}</span><b>Safety test</b><span>${t.est.on?`60601 Class ${t.est.cls==='II'?'II':'I'} · ${esc((t.est.parts||[]).map(p=>`${p.code} ${p.name} (${p.n}× ${p.type})`).join(', ')||'no applied parts')} · ${esc(t.est.analyser)} SN ${esc(t.est.sn)}`:'not included'}</span></div></div>`}).join('')||'<div class="empty">No templates yet.</div>'}
 function tplSettings(t,isNew){const an=t.an,e=t.est;const opts=k=>Object.entries(AF).map(([v,l])=>`<option value="${v}" ${(t.map[k]||defaultMap(k))===v?'selected':''}>${esc(l)}</option>`).join('');
  const parts=(e.parts||[]).map((p,i)=>partRow(p,i)).join('');
@@ -630,7 +900,7 @@ async function addTemplate(file,replace){if(!/\.docx$/i.test(file.name))return t
  if(replace){const isNew=!replace.an;replace.b64=B64.to(u8);replace.bytes=u8;replace.an=an;replace.file=file.name;replace.replaced=true;if(!Array.isArray(replace.rates))replace.rates=[];try{await saveTpl(replace);if(isNew){PEND=PEND.filter(x=>x!==replace);TPLS.unshift(replace)}retag();toast(isNew?replace.name+' template ready':'Word file replaced')}catch(e){toast('Could not save: '+(e.code||e.message))}return}
  const nm=(an.desc||file.name.replace(/\.docx$/i,'').replace(/[_-]+/g,' ')).trim();const t={id:'t'+Date.now().toString(36),name:nm,match:an.desc?[an.desc.toUpperCase()]:[],b64:B64.to(u8),bytes:u8,an,map:{},rates:[],est:estDefaults(),file:file.name};
  t.est.parts=[{code:'1',name:'(BF)',type:'BF',n:1}];if(an.steps&&an.steps.rows.some(x=>x.kind==='reading'))t.rates=an.steps.rows.filter(x=>x.kind==='reading').map(()=>'');tplSettings(t,true)}
-function retag(){ASSETS.forEach(a=>a._t=tplFor(a));for(const j of JOBS.values()){if(!tplById(j.tpl)){const t=tplFor(j.a);if(t)initJob(j,t);else j.tpl=''}}drawTpls();drawChips();search();drawJobs()}
+function retag(){ASSETS.forEach(a=>a._t=tplFor(a));for(const j of JOBS.values()){if(!tplById(j.tpl)){const t=tplFor(j.a);if(t){if(t.an)initJob(j,t);else JOBS.set(j.key,newJob(j.a))}else j.tpl=''}}drawTpls();drawChips();search();drawJobs()}
 async function tryTpl(t){const a=ASSETS.find(x=>x._t===t)||{_k:'sample',name:t.an.desc||t.name,id:'A-SAMPLE-001',faid:'00000',serial:'SN-SAMPLE',mfr:'Maker',model:'Model',dept:'Department',ppms:'26'};const j=newJob(a);initJob(j,t);
  try{const P=await pdfLib(),o=await P.PDFDocument.create();await docxPdfPages(o,await fillDocx(j,true));if(j.est)await estPdf(o,j);save('Sample_'+slugF(t.name)+'.pdf',await o.save(),'application/pdf');toast('Sample made with '+(a._k==='sample'?'made-up details':a.name))}catch(e){toast('Could not make the sample: '+(e.message||e),6000)}}
 
@@ -653,18 +923,18 @@ function pasteList(){dialog('📋 Choose machines from a list',`<p class="mut sm
 $('pasteBtn').onclick=pasteList;
 $('selNone').onclick=()=>{SEL.clear();SS('sel',[]);syncJobs()};
 $('openAll').onclick=()=>{JOBS.forEach(j=>j.open=true);drawJobs()};$('closeAll').onclick=()=>{JOBS.forEach(j=>j.open=false);drawJobs()};
-$('dDate').onchange=$('dBy').onchange=$('dCol').onchange=()=>{const d=$('dDate').value||todayS(),by=$('dBy').value,cm=$('dCol').value;SS('by',by);JOBS.forEach(j=>{j.date=d;j.by=by;j.colMode=cm;const t=tplById(j.tpl);if(t){t.an.fields.forEach(f=>{const s=(t.map||{})[f.key]||defaultMap(f.key);if(s==='date'||s==='by')j.f[f.key]=fieldVal(j,f,t)});placeCol(j,t)}});drawJobs()};
+$('dDate').onchange=$('dBy').onchange=$('dCol').onchange=()=>{const d=$('dDate').value||todayS(),by=$('dBy').value,cm=$('dCol').value;SS('by',by);JOBS.forEach(j=>{j.date=d;j.by=by;j.colMode=cm;const t=tplById(j.tpl);if(t&&t.gen){if(t.an)refreshGen(j,t);return}if(t){t.an.fields.forEach(f=>{const s=(t.map||{})[f.key]||defaultMap(f.key);if(s==='date'||s==='by')j.f[f.key]=fieldVal(j,f,t)});placeCol(j,t)}});drawJobs()};
 $('jobs').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('job'))return;const j=JOBS.get(d.dataset.k);if(!j)return;j.open=d.open;if(d.open&&!d.querySelector('.bd').innerHTML.trim())d.querySelector('.bd').innerHTML=jobBody(j)},true);
 $('jobs').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){e.preventDefault();toggleSel(rm.dataset.rm,false);return}
  const j=jobOf(e.target);if(!j)return;const ca=e.target.closest('[data-chkall]');if(ca){const t=tplById(j.tpl);t.an.steps.rows.forEach((x,i)=>{if(x.kind==='step'||x.kind==='tools')j.chk[i]=ca.dataset.chkall==='1'});redrawJob(j);return}
- const cm=e.target.closest('[data-cm]');if(cm){j.cm.yes=cm.dataset.cm==='1';redrawJob(j);if(j.cm.yes){const ta=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"] [data-cmt]`);ta&&ta.focus()}return}});
+ const cm=e.target.closest('[data-cm]');if(cm){j.cm.yes=cm.dataset.cm==='1';j.cmAuto=false;redrawJob(j);if(j.cm.yes){const ta=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"] [data-cmt]`);ta&&ta.focus()}return}});
 $('jobs').addEventListener('change',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
  if('chk' in d){j.chk[d.chk]=el.checked;el.closest('.step').classList.toggle('off',!el.checked);return}
- if('tplsel' in d){const t=tplById(el.value);if(t){initJob(j,t);redrawJob(j)}return}
+ if('tplsel' in d){if(el.value.startsWith('lib:'))return;const t=tplById(el.value);if(t){initJob(j,t);redrawJob(j)}return}
  if('eston' in d){const t=tplById(j.tpl);j.est=el.checked?{on:true,cfg:JSON.parse(JSON.stringify(t.est)),v:estRows(t.est).map(r=>r.v),comment:''}:null;redrawJob(j);return}
  if('eg' in d){const rows=estRows(j.est.cfg);rows.forEach((r,i)=>{if(r.g===d.eg)j.est.v[i]=el.value.trim()});redrawJob(j);return}});
 $('jobs').addEventListener('input',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
- if('f' in d){j.f[d.f]=el.value;return}if('rs' in d){j.rd[d.rs].set=el.value;return}if('rr' in d){j.rd[d.rr].read=el.value;return}if('cmt' in d){j.cm.text=el.value;return}if('ecm' in d){j.est.comment=el.value;return}
+ if('f' in d){j.f[d.f]=el.value;return}if('rs' in d){j.rd[d.rs].set=el.value;return}if('rr' in d){j.rd[d.rr].read=el.value;return}if('cmt' in d){j.cm.text=el.value;j.cmAuto=false;return}if('ecm' in d){j.est.comment=el.value;return}
  if('ev' in d){j.est.v[d.ev]=el.value.trim();document.querySelectorAll(`.job[data-k="${CSS.escape(j.key)}"] [data-ev="${d.ev}"]`).forEach(x=>{if(x!==el)x.value=el.value});const r=estRows(j.est.cfg)[d.ev],p=rowPass(r,el.value),c=document.querySelector(`.job[data-k="${CSS.escape(j.key)}"] [data-es="${d.ev}"]`);if(c)c.innerHTML=p==null?'':p?'<span class="pill ok">Pass</span>':'<span class="pill bad">Fail</span>';statusPill(j)}});
 $('cfmIn').onchange=updOut;
 $('batchRow').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;BATCH=b.dataset.b;document.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',x===b));updOut()};
@@ -678,6 +948,59 @@ $('tList').addEventListener('click',async e=>{const b=e.target.closest('button')
  if(d.tset)tplSettings(t);if(d.tdl)save(t.file||slugF(t.name)+'.docx',t.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document');if(d.tprev)tryTpl(t);
  if(d.tdel){if(!confirm('Delete the template “'+t.name+'”? Machines using it will need another template.'))return;try{if(DB)await DB.delTpl(t.id);TPLS=TPLS.filter(x=>x!==t);retag();toast('Template deleted')}catch(err){toast('Could not delete: '+(err.code||err.message))}}});
 
+/* ============ new actions: library forms, batch pass, tickets, reports, library import ============ */
+function setStep(j,i,v){if(v==='n'){j.na[i]=true;j.chk[i]=false}else{delete j.na[i];j.chk[i]=v==='p'}
+ const t=tplById(j.tpl);if(t&&t.gen&&t.an){const c=genCounts(j,t);if(!c.f&&j.cmAuto){j.cm.yes=false;j.cm.text='';j.cmAuto=false}if(c.f&&(!j.cm.yes||j.cmAuto)){j.cm.yes=true;j.cmAuto=true;{const L=t.an.steps.rows.map((x,k)=>x.kind==='step'&&!j.chk[k]&&!j.na[k]?x.text:null).filter(Boolean);j.cm.text='Failed: '+L.join('; ')}}}}
+function allPass(j){const t=tplById(j.tpl);if(!t||!t.an)return;(t.an.steps?t.an.steps.rows:[]).forEach((x,i)=>{if(x.kind==='step'||x.kind==='tools'){j.chk[i]=true;if(j.na)delete j.na[i]}});if(j.cmAuto){j.cm.yes=false;j.cm.text='';j.cmAuto=false}}
+$('passAll').onclick=()=>{let n=0;JOBS.forEach(j=>{if(j.loading)return;allPass(j);n++});drawJobs();toast(`All checks set to Pass on ${n} machine${n>1?'s':''}`)};
+$('jobs').addEventListener('click',e=>{const j=jobOf(e.target);if(!j)return;
+ const sv=e.target.closest('[data-sv]');if(sv){setStep(j,+sv.dataset.si,sv.dataset.sv);redrawJob(j);return}
+ if(e.target.closest('[data-allpass]')){allPass(j);redrawJob(j);toast('All checks: Pass');return}
+ if(e.target.closest('[data-tk]')){toTickets([j]);return}});
+$('jobs').addEventListener('change',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
+ if('jdate' in d&&el.value){j.date=el.value;const t=tplById(j.tpl);if(t&&t.gen&&t.an)refreshGen(j,t);redrawJob(j);return}
+ if('tplsel' in d&&el.value.startsWith('lib:')){const t=libTplObj(el.value.slice(4));if(!t)return;j.tpl=t.id;if(t.an){initJob(j,t);redrawJob(j);return}j.loading=true;redrawJob(j);ensureTpl(t).then(()=>{j.loading=false;if(j.tpl===t.id){initJob(j,t);redrawJob(j)}}).catch(err=>{j.loading=false;j.lerr=err.message;redrawJob(j)})}},true);
+$('jobs').addEventListener('input',e=>{const j=jobOf(e.target);if(!j)return;const el=e.target,d=el.dataset;
+ if('f' in d){j.fe=j.fe||{};j.fe[d.f]=1}
+ if('rv' in d){const i=+d.rv;j.rd[i]={read:el.value};const t=tplById(j.tpl),x=t.an.steps.rows[i],ok=rdOk(x,el.value),k=el.closest('.gr');k.classList.toggle('bad',ok===false);const p=k.querySelector('[data-rk]');p.className='pill '+(ok===false?'bad':ok?'ok':'');p.textContent=ok===false?'Out of range':ok?'In range':el.value?'':'—';statusPill(j)}});
+$('goRepX').onclick=()=>{const js=[...JOBS.values()].filter(j=>tplById(j.tpl));reportXlsx(js.map(recOf),`PPM_summary_${js.length}_machines_${js[0]?js[0].date:todayS()}`)};
+
+/* ---- history: filters, ZIP, reports ---- */
+function histShown(){const q=norm($('hq').value),toks=q.split(' ').filter(Boolean),f=$('hFrom').value,t=$('hTo').value,r=$('hRes').value,dp=$('hDep').value;
+ return HIST.filter(h=>{if(f&&h.date<f||t&&h.date>t)return false;const ok=/Ready/.test(h.result)&&!(h.cm&&h.cm.yes);if(r==='ok'&&!ok||r==='bad'&&ok)return false;if(dp&&(h.a.dept||'')!==dp)return false;
+  const s=norm([h.a.name,h.a.id,h.a.serial,h.a.faid,h.by,h.tplName,h.date,h.a.dept].join(' '));return toks.every(x=>s.includes(x))}).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at)}
+function hDeps(){const sel=$('hDep'),cur=sel.value,ds=[...new Set(HIST.map(h=>h.a.dept||'').filter(Boolean))].sort();sel.innerHTML='<option value="">All departments</option>'+ds.map(d=>`<option ${d===cur?'selected':''}>${esc(d)}</option>`).join('')}
+function hTicked(){return[...document.querySelectorAll('[data-h]:checked')].map(c=>c.dataset.h)}
+function hPeriod(L){const f=$('hFrom').value,t=$('hTo').value;if(f||t)return(f?fmtD(f):'start')+' – '+(t?fmtD(t):'today');if(!L.length)return'';const ds=L.map(h=>h.date).sort();return fmtD(ds[0])+' – '+fmtD(ds[ds.length-1])}
+function hRecs(){const ids=hTicked();return ids.length?ids.map(id=>HIST.find(h=>h.id===id)).filter(Boolean):histShown()}
+['hFrom','hTo','hRes','hDep'].forEach(id=>$(id).addEventListener('change',drawHist));
+$('hZip').onclick=()=>histZip(hTicked());
+$('hRepX').onclick=()=>{const L=hRecs();reportXlsx(L,'PPM_report_'+(hPeriod(L)||todayS()).replace(/[^0-9A-Za-z]+/g,'_'))};
+$('hRepP').onclick=()=>{const L=hRecs();reportPdf(L,'PPM_report_'+(hPeriod(L)||todayS()).replace(/[^0-9A-Za-z]+/g,'_'),hPeriod(L))};
+async function histZip(ids){const js=ids.map(id=>HIST.find(h=>h.id===id)).filter(Boolean).map(jobFromRec);if(!js.length)return;const miss=js.find(j=>!tplById(j.tpl));if(miss)return toast('The form for '+miss.a.name+' no longer exists');
+ const P=await pdfLib().catch(e=>{toast(e.message);return null});if(!P)return;const Z=await zipLib(),z=new Z();
+ try{for(let i=0;i<js.length;i++){const j=js[i],b=baseName(j);toast(`Making ${i+1} of ${js.length}…`,1500);z.file(b+'_PPM_docket.docx',await fillDocx(j));const o=await P.PDFDocument.create();await docxPdfPages(o,await fillDocx(j,true));if(j.est)await estPdf(o,j);z.file(b+'_PPM.pdf',await o.save());await tick()}
+  save(`PPM_history_${js.length}_machines.zip`,await z.generateAsync({type:'blob'}));toast('ZIP ready')}catch(e){toast('Could not make the ZIP: '+(e.message||e),6000)}}
+
+/* ---- library tab ---- */
+function drawLib(){const info=$('libInfo');$('libAdm').hidden=!ME.admin;
+ if(!LIB){info.innerHTML=ME.admin?'The form library is not imported yet. Import the library pack (.zip) once – everyone with PPM Checklist can then use the forms.':'The form library is not imported yet – ask an admin to import it.';$('libBody').innerHTML='';return}
+ const cnt={};ASSETS.forEach(a=>{if(a._t&&a._t.lib)cnt[a._t.libId]=(cnt[a._t.libId]||0)+1});const mm=ASSETS.filter(a=>a._how==='model').length;
+ info.innerHTML=`<b>${LIB.templates.length}</b> forms from MEDEQUIP${LIB.at?' · imported '+esc(fmtD(new Date(LIB.at).toISOString().slice(0,10)))+(LIB.by?' by '+esc(LIB.by):''):''}. Each machine gets the form made for its make &amp; model when there is one (<b>${mm}</b> machines), otherwise a form for its type, otherwise the General PM checklist. The forms are kept private on this site.`;
+ const q=norm($('libQ').value),toks=q.split(' ').filter(Boolean);const L=LIB.templates.filter(m=>{const h=norm([m.cat,m.spec,m.file,m.note].join(' '));return toks.every(t=>h.includes(t))}).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)||a.cat.localeCompare(b.cat));
+ $('libBody').innerHTML=L.slice(0,300).map(m=>`<tr><td><b>${esc(titleC(m.cat))}</b>${m.note?`<div class="mut sm">${esc(m.note)}</div>`:''}</td><td>${esc(m.spec||'any make')}</td><td class="sm">${esc(m.file)}</td><td style="text-align:right">${cnt[m.id]||''}</td><td><button class="sm" data-libdl="${esc(m.id)}">⬇ Word</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No form matches.</td></tr>'}
+$('libQ').oninput=drawLib;
+$('libBody').addEventListener('click',async e=>{const b=e.target.closest('[data-libdl]');if(!b)return;const t=libTplObj(b.dataset.libdl);try{await ensureTpl(t);save(t.file,t.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}catch(err){toast(err.message)}});
+$('libUp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!ME.admin)return toast('Only an admin can import the library');if(!DB||!DB.putLibTpl)return toast('Not connected');
+ const pr=(i,n,m)=>{$('libProg').hidden=false;$('libProgI').style.width=Math.round(i/n*100)+'%';$('libInfo').textContent=m};
+ try{const Z=await zipLib(),z=await Z.loadAsync(f),ix=z.file('index.json');if(!ix)throw new Error('This is not the PPM library pack (no index.json inside)');const idx=JSON.parse(await ix.async('string'));
+  if(!Array.isArray(idx.templates)||!Array.isArray(idx.rules))throw new Error('The library pack is not in the expected format');
+  const n=idx.templates.length;for(let i=0;i<n;i++){const m=idx.templates[i],zf=z.file('tpl/'+m.id+'.docx');if(!zf)throw new Error('Missing form in the pack: '+m.file);const u8=await zf.async('uint8array');
+   await openDocx(u8);await DB.putLibTpl(m.id,B64.to(u8));pr(i+1,n+1,`Uploading form ${i+1} of ${n}: ${m.file}`)}
+  idx.at=Date.now();idx.by=ME.name||'';await DB.putLibIndex(idx);pr(1,1,'Done');LIB=idx;LIBT.clear();TPLS=TPLS.filter(t=>!t.lib);retag();drawLib();toast(`✅ Library imported – ${n} forms`,5000)}
+ catch(err){console.error(err);$('libInfo').textContent='⚠ '+(err.message||err);toast('Import stopped: '+(err.code||err.message||err),7000)}
+ finally{setTimeout(()=>{$('libProg').hidden=true},1500)}};
+
 /* ============ start ============ */
 function setSt(t,kind){const s=$('st');s.textContent=t;s.dataset.st=kind||'';s.style.background=kind==='bad'?'#b91c1c':kind==='warn'?'#b45309':'#ffffff22'}
 function useAssets(map){const L=[];for(const k in map){const a=map[k];if(!Array.isArray(a))continue;const o={_k:k};KEYS.forEach((key,i)=>o[key]=a[i]==null?'':String(a[i]));o._h=norm([o.name,o.id,o.faid,o.serial,o.dept,o.model,o.mfr,o.type].join(' '));L.push(o)}
@@ -685,7 +1008,7 @@ function useAssets(map){const L=[];for(const k in map){const a=map[k];if(!Array.
  for(const k of [...SEL])if(!AK.has(k))SEL.delete(k);drawChips();syncJobs();drawTpls()}
 function people(){const o=$('dBy'),cur=LS('by')||ME.name;const ns=[...new Set([ME.name,...NAMES].filter(Boolean))];o.innerHTML=ns.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')||'<option value="">—</option>'}
 $('dDate').value=todayS();$('dDate').max=todayS();
-window.__ppm={get JOBS(){return JOBS},get TPLS(){return TPLS},get HIST(){return HIST},get ASSETS(){return ASSETS},fillDocx,estRows,estStatus,analyse,openDocx,make};
+window.__ppm={get LIB(){return LIB},libPick,genCounts,jobStatus,recOf,get ME(){return ME},get JOBS(){return JOBS},get TPLS(){return TPLS},get HIST(){return HIST},get ASSETS(){return ASSETS},fillDocx,estRows,estStatus,analyse,openDocx,make};
 (async()=>{try{await loadTemplates([])}catch(e){console.warn(e)}drawTpls();search()})();
 </script>
 <script type="module">
@@ -701,20 +1024,25 @@ try{
   setRec:r=>fs.setDoc(fs.doc(db,'ppm_records',r.id),{id:r.id,key:r.key,date:r.date,at:r.at,by:r.by||'',data:JSON.stringify(r)}),
   setTpl:t=>fs.setDoc(fs.doc(db,'ppm_templates',t.id),{id:t.id,name:t.name,by:t.by,at:t.at,data:JSON.stringify(t)}),
   delTpl:id=>fs.deleteDoc(fs.doc(db,'ppm_templates',id)),
+  getLibIndex:async()=>{const d=await fs.getDoc(fs.doc(db,'ppm_lib','_index'));return d.exists()?JSON.parse(d.data().data):null},
+  getLibTpl:async id=>{const d=await fs.getDoc(fs.doc(db,'ppm_lib','t_'+id));return d.exists()?d.data().b64:null},
+  putLibTpl:(id,b64)=>fs.setDoc(fs.doc(db,'ppm_lib','t_'+id),{id,b64,at:Date.now()}),
+  putLibIndex:idx=>fs.setDoc(fs.doc(db,'ppm_lib','_index'),{at:idx.at,by:idx.by||'',n:idx.templates.length,data:JSON.stringify(idx)}),
   loadHist:async()=>{const s=await fs.getDocs(fs.query(fs.collection(db,'ppm_records'),...[fs.orderBy('at','desc'),fs.limit&&fs.limit(2000)].filter(Boolean)));HIST=s.docs.map(d=>{try{return JSON.parse(d.data().data)}catch(e){return null}}).filter(Boolean);return HIST}};
  au.onAuthStateChanged(auth,async u=>{
   if(!u){setSt('Not signed in – open from the MAIR Biomed website','bad');GATE='Sign in on the MAIR Biomed website first, then open PPM Checklist from there.';search();return}
   setSt('Loading…');
-  try{const me=await fs.getDoc(fs.doc(db,'users',u.uid));if(me.exists())ME.name=me.data().name||''}catch(e){}
+  try{const me=await fs.getDoc(fs.doc(db,'users',u.uid));if(me.exists()){ME.name=me.data().name||'';ME.admin=me.data().role==='admin'}}catch(e){}
   try{const r=await fs.getDoc(fs.doc(db,'public','roster'));NAMES=((r.exists()&&r.data().users)||[]).map(x=>x.name).filter(Boolean)}catch(e){}
   people();
   let tpls=[];try{const s=await fs.getDocs(fs.collection(db,'ppm_templates'));tpls=s.docs.map(d=>{try{return JSON.parse(d.data().data)}catch(e){return null}}).filter(Boolean);DB=window.DB_IMPL;CLOUD.ok=true}
   catch(e){console.warn('templates',e);if(/permission/.test(e.code||'')){setSt('No access to PPM Checklist','bad');GATE='Your account is not ticked for PPM Checklist. Ask an admin to tick it in Team &amp; access.';search();return}}
   await loadTemplates(tpls);
+  try{LIB=await window.DB_IMPL.getLibIndex()}catch(e){console.warn('library',e)}
   try{await DB.loadHist()}catch(e){console.warn('history',e)}
   try{const s=await fs.getDocs(fs.collection(db,'asset_tracker_chunks'));const map={};s.docs.forEach(d=>{const r=(d.data()||{}).rows||{};for(const k in r)map[k]=r[k]});useAssets(map);setSt(ASSETS.length.toLocaleString()+' machines','ok')}
   catch(e){console.warn('assets',e);setSt('Asset list not available','bad');GATE='The Asset Tracker list could not be loaded ('+esc(e.code||e.message)+').';search()}
-  drawHist();
+  drawHist();drawLib();
  });
 }catch(e){console.warn(e);setSt('Offline','bad')}
 </script></body></html>
